@@ -1,5 +1,5 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
-import { homeScreen } from './home-screen.js?v=cards-3';
+import { homeScreen } from './home-screen.js?v=cards-4';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -156,12 +156,14 @@ function recordCta(item) {
   }[item.type];
   return item.type === 'online' ? ['repeat', 'Обратиться повторно', 'telemed'] : ['repeat', 'Записаться ещё раз', 'brand'];
 }
-function withCta(item, body, cls) {
+function withCta(item, body, cls, meta = '') {
   const [name, label, tone] = recordCta(item);
-  return `<div class="${cls} order-card-cta">${link(`order/${item.id}`, body, 'order-card-link')}${action(name, label, `button order-cta ${tone}`, item.id)}</div>`;
+  return `<div class="${cls} order-card-cta">${link(`order/${item.id}`, body, 'order-card-link')}${action(name, label, `button order-cta ${tone}`, item.id)}${meta}</div>`;
 }
 
 // Record card (agreed with Artem 2026-12-04): status → title + patient → who/where with photo → one context line → attention → one CTA.
+// Demo record IDs: stable 11-digit numbers derived from the record id.
+const recordId = (item) => item.reference && /^\d+$/.test(item.reference) ? item.reference : String(90897620000 + [...item.id].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) % 9973, 7));
 const plural = (n, one, few, many) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many}`;
 function relativeDay(item) {
   const days = Math.round((Date.parse(item.date) - demoToday) / 864e5);
@@ -203,9 +205,10 @@ function orderCard(item) {
   const reason = attentionReason(item);
   const attention = reason && !reason.startsWith('Результаты готовы') && !reason.startsWith('Готова часть') ? attentionLine(item) : '';
   const body = `<div class="order-top">${recordStatus(item)}${uiIcon('chevron')}</div>
-    <div class="order-title"><h3>${item.listTitle || item.title}</h3><span class="order-patient">${avatar(item.patient)}${escape(patient?.full || '')}</span></div>
+    <div class="order-title"><h3>${item.listTitle || item.title}</h3></div>
     ${recordWho(item)}${context ? `<div class="order-context">${context}</div>` : ''}${attention}`;
-  return withCta(item, body, `order-card${item.group === 'requests' ? ' request-card' : ''}`);
+  const meta = `<div class="order-card-meta"><div><b>Пациент:</b> ${escape(patient?.full || '')}</div><div><b>ID записи:</b> ${recordId(item)}${action('copy-order', `<span class="sr-only">Скопировать ID записи</span>${icon('copy', 16)}`, 'order-copy', item.id)}</div></div>`;
+  return withCta(item, body, `order-card${item.group === 'requests' ? ' request-card' : ''}`, meta);
 }
 
 function recordDays(items, newestFirst) {
@@ -349,7 +352,7 @@ function orderRewards(points) {
 }
 
 function orderMeta(item) {
-  return `<footer class="order-meta"><div><b>Пациент:</b> ${escape(profiles[item.patient].full)}</div>${item.method ? `<div><b>Подтверждение:</b> ${item.method}</div>` : ''}${item.created ? `<div><b>Запись от:</b> ${item.created}</div>` : ''}${item.reference ? `<div class="order-reference"><span><b>ID записи:</b> ${item.reference}</span>${action('copy-order', `<span class="sr-only">Скопировать номер записи</span>${orderAsset('order-copy')}`, 'order-icon-button', item.id)}</div>` : ''}</footer>`;
+  return `<footer class="order-meta"><div><b>Пациент:</b> ${escape(profiles[item.patient].full)}</div>${item.method ? `<div><b>Подтверждение:</b> ${item.method}</div>` : ''}${item.created ? `<div><b>Запись от:</b> ${item.created}</div>` : ''}${true ? `<div class="order-reference"><span><b>ID записи:</b> ${recordId(item)}</span>${action('copy-order', `<span class="sr-only">Скопировать номер записи</span>${orderAsset('order-copy')}`, 'order-icon-button', item.id)}</div>` : ''}</footer>`;
 }
 
 function orderButton(name, label, tone, item) {
@@ -794,7 +797,7 @@ const actions = {
   'order-phone': (id) => openSheet('Телефон клиники', `<p>${findOrder(id).phone}</p><p>Демонстрационный номер</p>`),
   'order-support': () => openSheet('Поддержка', '<p>В приложении здесь открывается чат поддержки по заказу.</p>'),
   'copy-order': async (id) => {
-    const reference = findOrder(id).reference;
+    const reference = recordId(findOrder(id));
     try { await navigator.clipboard.writeText(reference); showNote('Номер записи скопирован'); }
     catch { openSheet('Номер записи', `<p>${reference}</p>`); }
   },

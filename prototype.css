@@ -611,3 +611,13 @@ a.order-cta { display: flex; align-items: center; justify-content: center; }
 .order-card .order-attention { margin-top: 12px; }
 .order-context > span { flex: 1 1 auto; min-width: 0; }
 :root:not([data-theme="dark"]) .order-attention { color: #226a70; }
+/* Record card spacing (Artem): one 12px rhythm inside, meta under the CTA like «Запись в МП» 15061:9316 */
+.order-card-link { gap: 12px; }
+.order-card .order-title, .order-card .order-who, .order-card .order-context, .order-card .order-attention { margin-top: 0; }
+.order-card .order-title h3 { margin: 0; }
+.order-card-cta > .order-cta { margin-top: 4px; }
+.order-card-meta { display: grid; gap: 2px; padding: 12px 16px 0; color: var(--content-base-hint, #929297); font-size: 12px; line-height: 18px; }
+:root:not([data-theme="dark"]) .order-card-meta { color: #6e6f74; }
+.order-card-meta b { font-weight: 600; }
+.order-card-meta > div { display: flex; align-items: center; gap: 4px; }
+.order-copy { display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -6px 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }

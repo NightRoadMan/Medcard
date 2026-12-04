@@ -610,3 +610,4 @@ a.order-cta { display: flex; align-items: center; justify-content: center; }
 .order-card .order-state { border-radius: 16px; padding: 6px 12px; font-size: 13px; }
 .order-card .order-attention { margin-top: 12px; }
 .order-context > span { flex: 1 1 auto; min-width: 0; }
+:root:not([data-theme="dark"]) .order-attention { color: #226a70; }

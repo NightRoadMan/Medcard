@@ -43,20 +43,21 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .status-bar { height: 44px; display: flex; padding: 0 23px 0 28px; align-items: center; justify-content: space-between; background: var(--background-surface-base); font: 650 14px/1 -apple-system, BlinkMacSystemFont, sans-serif; }
 .device-status { background: url('./assets/status-right.svg') center right / contain no-repeat; width: 66px; height: 12px; }
 .main-head { background: var(--background-surface-base); padding: 4px 0 0; }
-.medcard-head { padding-bottom: 12px; border-radius: 0 0 24px 24px; }
-.heading-row { min-height: 52px; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding-inline: var(--screen-gutter); }
+.family-head { padding-bottom: 8px; border-radius: 0 0 24px 24px; }
 .outside-head { padding: 10px var(--screen-gutter) 20px; }
-.patient-chips { position: relative; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px var(--screen-gutter) 8px; }
-.patient-chip { display: inline-flex; align-items: center; flex-shrink: 0; gap: 8px; min-height: 40px; padding: 5px 12px 5px 7px; border: 1px solid var(--border-base-strong); border-radius: 20px; background: var(--background-wrapper-base-tint-default); color: var(--content-base-normal); font-size: 14px; line-height: 20px; font-weight: 600; }
+.section-switch { display: flex; align-items: center; gap: 20px; margin-inline: var(--screen-gutter); border-bottom: 1px solid var(--border-base-normal); }
+.section-switch h1, .section-switch > a { font-size: 22px; font-weight: 700; line-height: 28px; }
+.section-switch a { display: flex; position: relative; align-items: center; min-height: 48px; color: var(--content-base-soft); }
+.section-switch a[aria-current="page"] { color: var(--content-base-normal); }
+.section-switch a[aria-current="page"]::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; border-radius: 2px; background: var(--background-level-commercial-accent-normal); }
+.patient-chips { display: flex; align-items: center; gap: 8px; padding: 8px var(--screen-gutter) 0; }
+.patient-chip { display: inline-flex; align-items: center; min-width: 0; gap: 8px; min-height: 40px; padding: 5px 12px 5px 7px; border: 1px solid var(--border-base-strong); border-radius: 20px; background: var(--background-wrapper-base-tint-default); color: var(--content-base-normal); font-size: 14px; line-height: 20px; font-weight: 600; }
+.patient-chip:first-child { flex-shrink: 0; }
 .patient-chip[aria-pressed="true"] { border-color: var(--border-brand-normal); background: var(--background-wrapper-brand-tint-default); color: var(--content-brand-strong); }
-.patient-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.patient-add { justify-content: center; width: 40px; padding: 0; }
-.patient-add:hover { background: var(--background-level-base-tint-normal); }
+.patient-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.patient-chips .patient-picker { flex: 0 0 auto; margin-inline-start: auto; font-size: 13px; }
 .avatar { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
 .patient-chip .avatar { width: 24px; height: 24px; }
-.section-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 4px var(--screen-gutter) 0; border-radius: 16px; background: var(--background-level-base-tint-normal); }
-.section-switch a { display: grid; place-items: center; min-height: 36px; padding: 8px 12px; border: 1px solid transparent; border-radius: inherit; color: var(--content-base-soft); font-size: 14px; font-weight: 600; line-height: 16px; font-feature-settings: "liga" 0; }
-.section-switch a[aria-current="page"] { background: var(--background-surface-raised); border-color: var(--border-base-strong); color: var(--content-base-normal); }
 .content { display: grid; align-content: start; gap: 20px; padding: 16px var(--screen-gutter); }
 .content.medical-islands { gap: 8px; padding: 8px 0 0; }
 .medical-island, .medical-islands .empty { min-width: 0; padding: 16px var(--screen-gutter); border: 0; border-radius: 24px; background: var(--background-surface-raised); }
@@ -70,7 +71,11 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .medical-island:not(.medical-list) > .file-row:last-child { padding-bottom: 0; }
 .medical-history .history-row { padding-inline: 0; }
 .medical-history > .section-head { padding-bottom: 8px; }
-.content.records { gap: 24px; padding-top: 0; }
+.content.records { gap: 8px; padding-top: 12px; }
+.record-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.record-heading .record-filter { flex: 0 0 auto; margin-inline-start: auto; border: 1px solid var(--border-base-normal); }
+.record-filter[data-filtered="false"] { background: var(--background-surface-raised); }
+.record-filter[data-filtered="true"] { border-color: transparent; background: var(--background-level-base-accent-solid); color: var(--content-on-inverted); }
 .record-timeline, .record-group, .record-days, .record-day { display: grid; min-width: 0; }
 .record-timeline { gap: 36px; }
 .record-group { gap: 16px; }
@@ -83,10 +88,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
   line-height: 20px;
 }
 .detail-content { gap: 16px; }
-.filters { display: flex; align-items: center; gap: 8px; margin-inline: calc(-1 * var(--screen-gutter)); padding: 12px var(--screen-gutter); background: var(--background-surface-base); border-radius: 0 0 24px 24px; overflow-x: auto; scrollbar-width: none; }
 .chip { min-height: 44px; display: inline-flex; gap: 5px; align-items: center; justify-content: center; padding: 5px 12px; border-radius: 20px; color: var(--content-base-soft); background: var(--background-wrapper-base-tint-default); font-size: 13px; line-height: 16px; font-weight: 600; white-space: nowrap; }
-.filters .chip { flex-shrink: 0; min-height: 32px; padding: 8px 16px; border-radius: 16px; color: var(--content-base-normal); font-feature-settings: "liga" 0; }
-.filters .chip[aria-pressed="true"] { background: var(--background-level-base-accent-solid); color: var(--content-on-inverted); }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .stack { display: grid; gap: 8px; }
 .panel, .order-card, .paper { background: var(--background-surface-raised); border: 1px solid var(--border-base-normal); border-radius: 16px; }
@@ -331,13 +333,18 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 @media (min-width: 560px) {
   .app { box-shadow: 0 0 0 1px var(--border-base-normal), 0 0 75px color-mix(in srgb, var(--prototype-shadow-color) 8%, transparent); }
 }
-@media (max-width: 390px) {
-  .filters .chip { padding-inline: 11px; }
+@media (max-width: 400px) {
+  .patient-chips { gap: 6px; }
+  .patient-chip { gap: 5px; padding-inline: 6px; font-size: 12px; }
+  .patient-chip .avatar { width: 22px; height: 22px; }
+  .patient-chips .patient-picker { gap: 3px; font-size: 12px; }
+  .patient-picker .icon { width: 14px; height: 14px; }
 }
 @media (max-width: 350px) {
   :root { --screen-gutter: 12px; }
   .chip { padding-inline: 9px; }
-  .filters .chip { padding-inline: 8px; }
+  .patient-chips { gap: 4px; }
+  .patient-chip { gap: 4px; padding-inline: 4px; }
 }
 @media print {
   body, .app { background: var(--background-surface-base); }

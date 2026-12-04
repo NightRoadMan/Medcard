@@ -72,7 +72,7 @@
     --home-brand-gradient-end: var(--background-level-brand-tint-normal);
   }
 
-  [data-theme="dark"] :is(.filters .chip[aria-pressed="true"], .notice) {
+  [data-theme="dark"] :is(.record-filter[data-filtered="true"], .notice) {
     color: var(--content-inverse);
   }
 

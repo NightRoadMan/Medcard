@@ -77,19 +77,10 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .record-days { gap: 24px; margin: 0; padding: 0; list-style: none; }
 .record-day { gap: 8px; }
 .record-date {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   color: var(--content-base-soft);
   font-size: 13px;
   font-weight: 650;
   line-height: 20px;
-}
-.record-date::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--border-base-strong);
 }
 .detail-content { gap: 16px; }
 .filters { display: flex; align-items: center; gap: 8px; margin-inline: calc(-1 * var(--screen-gutter)); padding: 12px var(--screen-gutter); background: var(--background-surface-base); border-radius: 0 0 24px 24px; overflow-x: auto; scrollbar-width: none; }

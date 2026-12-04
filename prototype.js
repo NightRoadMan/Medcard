@@ -14,7 +14,8 @@ const saved = (() => { try { return JSON.parse(localStorage.getItem(storageKey))
 const state = {
   patient: profiles[saved.patient] ? saved.patient : 'self', kind: 'all', listMode: 'reports', period: '6', query: '',
   edited: saved.edited || {}, uploaded: saved.uploaded || [], updated: saved.updated || {},
-  orders: saved.orders || {}, dates: saved.dates || {}, messages: [], sheetData: null,
+  orders: saved.orders || {}, dates: saved.dates || {}, uploadedDocuments: saved.uploadedDocuments || [],
+  messages: [], sheetData: null,
 };
 
 const paths = {
@@ -59,11 +60,11 @@ const rowsOf = (doc) => Object.entries({ ...Object.fromEntries(doc.rows.map((row
 const refOf = (row) => row.incomparable ? null : row.range || markers[row.key].range;
 const unitOf = (row) => row.unit || markers[row.key].unit;
 const stateOf = (row) => { const ref = refOf(row); return !ref ? ['Без референса', 'neutral'] : row.value < ref[0] ? ['Ниже нормы', 'warn'] : row.value > ref[1] ? ['Выше нормы', 'warn'] : ['В норме', 'good']; };
-const patientDocs = () => docList().filter((doc) => doc.patient === state.patient).sort((a, b) => b.date.localeCompare(a.date));
+const patientDocs = () => docList().reverse().filter((doc) => doc.patient === state.patient).sort((a, b) => b.date.localeCompare(a.date));
 const statusMap = { ready: ['Расшифровка готова', 'good'], processing: ['Расшифровка готовится', 'neutral'], error: ['Не удалось расшифровать', 'warn'] };
 
 function persist() {
-  try { localStorage.setItem(storageKey, JSON.stringify({ patient: state.patient, edited: state.edited, uploaded: state.uploaded, updated: state.updated, orders: state.orders, dates: state.dates })); } catch { /* The current session still works. */ }
+  try { localStorage.setItem(storageKey, JSON.stringify({ patient: state.patient, edited: state.edited, uploaded: state.uploaded, updated: state.updated, orders: state.orders, dates: state.dates, uploadedDocuments: state.uploadedDocuments })); } catch { /* The current session still works. */ }
 }
 
 function titleBar(title, back = '', right = '') {
@@ -129,13 +130,22 @@ function fileRow(dest, title, detail, glyph = 'file', extra = '') {
   return link(dest, `<span class="row-icon ${glyph}">${glyphMarkup}</span><span class="row-text"><strong>${title}</strong><span>${detail}</span>${extra}</span>${uiIcon('chevron')}`, 'file-row');
 }
 
+const medicalCollections = {
+  document: { title: 'Документы', label: 'Документ', detail: 'Справки, выписки и другие файлы', glyph: 'folder' },
+  conclusion: { title: 'Заключения', label: 'Заключение', detail: 'После приёмов и консультаций', glyph: 'clipboard' },
+  exam: { title: 'Результаты обследований', label: 'Результат обследования', detail: 'ЭКГ, УЗИ и другие обследования', glyph: 'file' },
+};
+
 function medcard() {
-  const latest = patientDocs().find((doc) => doc.status === 'ready');
+  const results = patientDocs();
+  const latest = results.slice(0, 3);
   return `${mainHead('medcard')}<div class="content medical-islands">
-    <section class="medical-island analyzes-card"><div class="analyzes-top"><h2>Анализы</h2><p>Результаты и динамика показателей</p></div><div class="analyzes-actions">${button('labs', 'Все анализы')}${action('upload', `${uiIcon('plus')} Добавить`, 'button secondary')}</div></section>
-    ${latest ? `<section class="medical-island">${sectionHead('Последний результат')}${reportRow(latest)}</section>` : empty('Анализов пока нет', 'Добавьте файл с результатами.', 'vial')}
-    <section class="medical-island">${sectionHead('Медицинские данные')}${fileRow('collection/conclusion', 'Заключения', 'После приёмов и консультаций', 'clipboard')}${fileRow('collection/document', 'Документы', 'Справки, выписки и другие файлы', 'folder')}${fileRow('collection/exam', 'Результаты обследований', 'ЭКГ, УЗИ и другие обследования', 'file')}</section>
-  </div>`;
+    <section class="medical-island medical-list analyzes-card" aria-labelledby="analyzes-title">
+      <h2 id="analyzes-title">${link('labs', `<span class="glyph lab">${icon('vial')}</span><span class="row-text"><strong>Анализы <span class="analyzes-count" aria-label="Результатов: ${results.length}">${fmt(results.length)}</span></strong><span>Результаты и динамика показателей</span></span>${icon('chevron', 20)}`, 'file-row analyzes-link')}</h2>
+      ${latest.length ? `<section class="analyzes-recent" aria-labelledby="analyzes-recent-title"><h3 id="analyzes-recent-title">Последние результаты</h3>${latest.map(reportRow).join('')}</section>` : '<p class="analyzes-empty">Здесь появятся результаты анализов.</p>'}
+    </section>
+    ${Object.entries(medicalCollections).map(([key, { title, detail, glyph }]) => `<div class="medical-island medical-list">${fileRow(`collection/${key}`, title, detail, glyph)}</div>`).join('')}
+  </div><div class="medcard-add">${action('add-medical-item', `${icon('plus', 20)} Добавить`, 'button primary full')}</div>`;
 }
 
 function reportRow(doc) {
@@ -323,15 +333,20 @@ function markerPage(key) {
   return `${titleBar('Показатель', 'labs')}<div class="content medical-islands"><section class="medical-island medical-copy marker-head"><h2>${marker.name}${key === 'tsh' ? ' (ТТГ)' : ''}</h2>${recent ? `<div class="big-number">${fmt(recent.row.value)} <small>${unitOf(recent.row)}</small></div>${badge(...stateOf(recent.row))}<p>${dateText(recent.doc.date)} · ${recent.doc.source}</p>${ref ? `<div class="ref-line"><span>Референс из бланка</span><strong>${fmt(ref[0])}–${fmt(ref[1])} ${unitOf(recent.row)}</strong></div>` : ''}` : '<p>Нет измерений с датой и сопоставимыми единицами.</p>'}</section><section class="medical-island medical-copy graph-card"><h2>Динамика</h2><div class="segmented" aria-label="Период динамики">${[['6', '6 месяцев'], ['12', '1 год'], ['all', 'Всё время']].map(([id, label]) => action('period', label, state.period === id ? 'selected' : '', id)).join('')}</div>${chart(filtered, ref)}${ref && filtered.length ? '<div class="chart-legend"><i></i> Референс последнего бланка</div>' : ''}</section><section class="medical-island medical-history">${sectionHead('История измерений')}${filtered.length ? filtered.map(historyRow).join('') : '<p class="panel-note">В этом периоде нет измерений.</p>'}</section>${others.length ? `<section class="medical-island medical-history">${sectionHead('Вне графика')}${others.map(historyRow).join('')}</section>` : ''}<div class="medical-island medical-copy"><h2>Что показывает</h2><p>${marker.about}</p>${discussion}</div></div>`;
 }
 
-const collections = { conclusion: 'Заключения', document: 'Документы', exam: 'Результаты обследований' };
-function collection(key) {
-  const doc = documents[key];
-  return `${titleBar(collections[key], 'medcard')}<div class="content medical-islands">${doc.patient === state.patient ? `<div class="medical-island medical-list">${fileRow(`document/${key}`, doc.title, `${dateText(doc.date)} · ${doc.source}`, 'file')}</div>` : empty('Здесь пока пусто', 'Документы появятся в профиле этого пациента.')}</div>`;
+function findMedicalDocument(id) {
+  if (Object.hasOwn(documents, id)) return { ...documents[id], category: id };
+  return state.uploadedDocuments.find((doc) => doc.id === id);
 }
 
-function documentPage(key, original = false) {
-  const doc = documents[key];
-  return `${titleBar(original ? 'Исходный документ' : doc.type, `collection/${key}`)}<div class="content medical-islands"><div class="medical-island medical-copy"><h2>${doc.title}</h2><p>${dateText(doc.date, true)} · ${doc.source}</p><p>Пациент · ${profiles[doc.patient].full}</p>${original ? '<p class="panel-note">Демонстрационный документ</p>' : button(`document/${key}/original`, 'Открыть исходный документ', 'secondary full')}</div>${!original && doc.appointment ? `<div class="medical-island medical-list">${fileRow(`order/${doc.appointment}`, 'К записи', 'Связанный приём', 'calendar')}</div>` : ''}</div>`;
+function collection(key) {
+  const entries = [...state.uploadedDocuments.filter((doc) => doc.category === key).reverse(), { ...documents[key], id: key }]
+    .filter((doc) => doc.patient === state.patient);
+  return `${titleBar(medicalCollections[key].title, 'medcard')}<div class="content medical-islands">${entries.length ? `<div class="medical-island medical-list">${entries.map((doc) => fileRow(`document/${doc.id}`, escape(doc.title), `${dateText(doc.date)} · ${doc.source}`, 'file')).join('')}</div>` : empty('Здесь пока пусто', 'Документы появятся в профиле этого пациента.')}</div>`;
+}
+
+function documentPage(doc, id, original = false) {
+  const back = original ? `document/${id}` : `collection/${doc.category}`;
+  return `${titleBar(original ? 'Исходный документ' : doc.type, back)}<div class="content medical-islands"><div class="medical-island medical-copy"><h2>${escape(doc.title)}</h2><p>${dateText(doc.date, true)} · ${doc.source}</p><p>Пациент · ${escape(profiles[doc.patient].full)}</p>${original ? '<p class="panel-note">Демонстрационный документ</p>' : button(`document/${id}/original`, 'Открыть исходный документ', 'secondary full')}</div>${!original && doc.appointment ? `<div class="medical-island medical-list">${fileRow(`order/${doc.appointment}`, 'К записи', 'Связанный приём', 'calendar')}</div>` : ''}</div>`;
 }
 
 function original(doc) {
@@ -357,7 +372,8 @@ function unavailable() {
 function render(move = false) {
   const [page, id, sub] = route();
   const record = page === 'order' ? findOrder(id) : ['report', 'original'].includes(page) ? findDoc(id) : null;
-  const patient = record?.patient || (page === 'document' && documents[id]?.patient);
+  const medicalDocument = page === 'document' ? findMedicalDocument(id) : null;
+  const patient = record?.patient || medicalDocument?.patient;
   if (patient && patient !== state.patient) { state.patient = patient; persist(); }
   const views = {
     home: homeScreen, records, medcard, labs,
@@ -365,13 +381,14 @@ function render(move = false) {
     report: () => record ? reportPage(record) : unavailable(),
     original: () => record ? original(record) : unavailable(),
     marker: () => markers[id] ? markerPage(id) : unavailable(),
-    collection: () => documents[id] ? collection(id) : unavailable(),
-    document: () => documents[id] ? documentPage(id, sub === 'original') : unavailable(),
+    collection: () => Object.hasOwn(medicalCollections, id) ? collection(id) : unavailable(),
+    document: () => medicalDocument ? documentPage(medicalDocument, id, sub === 'original') : unavailable(),
     chat: () => chat(id, sub),
   };
   const root = ['home', 'records', 'medcard', ...Object.keys(outerPages)].includes(page);
   tabbar.hidden = !root;
   shell.classList.toggle('has-tabbar', root);
+  shell.classList.toggle('has-medcard-add', page === 'medcard');
   shell.classList.toggle('paper-home-active', page === 'home');
   if (root) footer(page === 'medcard' ? 'records' : page);
   screen.innerHTML = views[page]?.() || (outerPages[page] ? outerPage(page) : unavailable());
@@ -399,8 +416,26 @@ function openEdit(key) {
   const row = rowsOf(doc).find((row) => row.key === marker);
   openSheet(row ? 'Изменить значение' : 'Добавить показатель', `<form id="edit-form" class="form-stack">${row ? `<p>${markers[marker].name}</p>` : `<label>Показатель<select name="marker">${Object.entries(markers).filter(([id]) => !rowsOf(doc).some((entry) => entry.key === id)).map(([id, m]) => `<option value="${id}">${m.name}</option>`).join('')}</select></label>`}<label>Значение${row ? `, ${unitOf(row)}` : ''}<input name="value" inputmode="decimal" value="${row ? fmt(row.value) : ''}" required placeholder="0,00" pattern="[0-9]+([.,][0-9]+)?"></label>${row ? link(`original/${id}`, `${icon('file', 18)} Сверить с бланком`, 'text-button') : ''}<button class="button primary full" type="submit">Сохранить</button>${row ? action('remove-value', 'Удалить значение', 'button quiet danger full', key) : ''}</form>`, { id, marker });
 }
+function patientSelect() {
+  const options = Object.entries(profiles).map(([id, profile]) => `<option value="${escape(id)}" ${state.patient === id ? 'selected' : ''}>${escape(profile.full)}</option>`).join('');
+  return `<label>Пациент<select name="patient">${options}</select></label>`;
+}
+
+function addMedicalItem() {
+  const option = (handler, label, glyph, key) => action(handler,
+    `<span class="glyph ${glyph === 'vial' ? 'lab' : 'soft'}">${icon(glyph, 22)}</span><span>${label}</span>${icon('chevron', 20)}`,
+    'sheet-option medcard-option', key);
+  const documentOptions = Object.entries(medicalCollections).map(([key, { label, glyph }]) => option('add-medical-document', label, glyph, key)).join('');
+  openSheet('Что добавить?', `<div class="sheet-options">${option('upload', 'Анализ', 'vial')}${documentOptions}</div>`);
+}
+
+function addMedicalDocument(category) {
+  const { label, glyph } = medicalCollections[category];
+  openSheet(label, `<form id="medical-document-form" class="form-stack">${patientSelect()}<div class="upload-preview">${icon(glyph, 23)}<div><strong>${documents[category].title}</strong><small>Демонстрационный файл</small></div></div><button class="button primary full" type="submit">Добавить</button></form>`, { category });
+}
+
 function uploadForm(replace, source) {
-  openSheet('Проверьте пациента', `<form id="upload-form" class="form-stack"><p>Результат добавится в Медкарту выбранного пациента.</p><label>Пациент<select name="patient">${Object.entries(profiles).map(([id, p]) => `<option value="${id}" ${state.patient === id ? 'selected' : ''}>${p.full}</option>`).join('')}</select></label><div class="upload-preview">${icon(source === 'photo' ? 'image' : 'file', 23)}<div><strong>${source === 'photo' ? 'Фото результата' : 'Демонстрационный бланк'}</strong><small>Будут использованы данные примера</small></div></div><label>Сценарий расшифровки<select name="outcome"><option value="ready">Читаемый бланк</option><option value="error">Нечитаемый бланк</option></select></label><button class="button primary full" type="submit">Добавить анализ</button></form>`, { replace, source });
+  openSheet('Проверьте пациента', `<form id="upload-form" class="form-stack"><p>Результат добавится в Медкарту выбранного пациента.</p>${patientSelect()}<div class="upload-preview">${icon(source === 'photo' ? 'image' : 'file', 23)}<div><strong>${source === 'photo' ? 'Фото результата' : 'Демонстрационный бланк'}</strong><small>Будут использованы данные примера</small></div></div><label>Сценарий расшифровки<select name="outcome"><option value="ready">Читаемый бланк</option><option value="error">Нечитаемый бланк</option></select></label><button class="button primary full" type="submit">Добавить анализ</button></form>`, { replace, source });
 }
 function recordMessage(text) {
   if (!text.trim()) return;
@@ -443,6 +478,8 @@ const actions = {
   },
   'lab-mode': (id) => { state.listMode = id; render(); document.querySelector(`[data-action="lab-mode"][data-value="${id}"]`).focus({preventScroll:true}); },
   period: (id) => { state.period = id; render(); document.querySelector(`[data-action="period"][data-value="${id}"]`).focus({preventScroll:true}); },
+  'add-medical-item': addMedicalItem,
+  'add-medical-document': addMedicalDocument,
   upload: (id) => openSheet('Добавить анализ', `<p>Выберите, откуда добавить результат.</p><div class="sheet-options">${action('upload-source', `${icon('file', 24)} <span>Выбрать файл</span>${uiIcon('chevron')}`, 'sheet-option', `file/${id}`)}${action('upload-source', `${icon('image', 24)} <span>Добавить фото</span>${uiIcon('chevron')}`, 'sheet-option', `photo/${id}`)}</div>`),
   'upload-source': (key) => { const [source, id] = key.split('/'); uploadForm(id, source); },
   'finish-demo': (id) => { const doc = findDoc(id); state.updated[id] = { ...state.updated[id], status: doc.outcome || 'ready' }; persist(); render(); },
@@ -519,11 +556,28 @@ document.addEventListener('input', (event) => {
 
 document.addEventListener('submit', (event) => {
   const { id } = event.target;
-  if (!['chat-form', 'edit-form', 'upload-form', 'date-form', 'reschedule-form'].includes(id)) return;
+  if (!['chat-form', 'edit-form', 'upload-form', 'medical-document-form', 'date-form', 'reschedule-form'].includes(id)) return;
   event.preventDefault();
   const fields = new FormData(event.target);
   const data = state.sheetData;
   if (id === 'chat-form') { recordMessage(fields.get('prompt')); return; }
+  if (id === 'medical-document-form') {
+    const { category } = data;
+    const doc = {
+      id: `document-${crypto.getRandomValues(new Uint32Array(2)).join('-')}`,
+      category,
+      patient: fields.get('patient'),
+      title: documents[category].title,
+      date: new Date(demoToday).toISOString().slice(0, 10),
+      source: 'Добавлено вручную',
+      type: medicalCollections[category].label,
+    };
+    state.uploadedDocuments.push(doc);
+    persist();
+    history.pushState({ prototype: true }, '', href(`document/${doc.id}`));
+    window.dispatchEvent(new Event('hashchange'));
+    return;
+  }
   if (id === 'edit-form') {
     const marker = data.marker || fields.get('marker');
     const old = rowsOf(findDoc(data.id)).find((row) => row.key === marker);

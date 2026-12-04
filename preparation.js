@@ -19,17 +19,17 @@ const testAdvice = new Map([
 
 export function preparationContent(tests, icon, escape) {
   const general = rules.map(([glyph, title, copy]) => `<section class="medical-island preparation-row">
-    ${icon(glyph, 20)}<div><h2>${title}</h2><p>${copy}</p></div>
+    ${icon(glyph, 20)}<div><h3>${title}</h3><p>${copy}</p></div>
   </section>`).join('');
   const ordered = tests?.length ? `<section class="medical-island preparation-row">
-    ${icon('vial', 20)}<div><h2>Анализы в заказе</h2>
+    ${icon('vial', 20)}<div><h3>Анализы в заказе</h3>
       <ul>${tests.map((test) => {
         const advice = testAdvice.get(test);
         return `<li><strong>${escape(test)}</strong>${advice ? `<p>${advice}</p>` : ''}</li>`;
       }).join('')}</ul>
     </div>
   </section>` : '';
-  return `<div class="content medical-islands preparation-content">
+  return `<div class="content medical-islands preparation-content" tabindex="0" role="region" aria-labelledby="sheet-title">
     ${general}
     ${ordered}
     <div class="medical-island"><aside class="informer preparation-note">

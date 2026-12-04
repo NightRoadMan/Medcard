@@ -220,7 +220,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .has-medcard-add .notice { bottom: calc(var(--tabbar-height) + 68px); }
 .button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border-radius: 16px; font-weight: 600; text-align: center; font-size: 14px; line-height: 16px; }
 .button:where(.record-filter-actions *) { line-height: 18px; }
-.medcard-add .button { min-height: 56px; border-radius: 20px; font-size: 16px; }
+.button.large, .medcard-add .button { min-height: 56px; border-radius: 20px; font-size: 16px; }
 .button.primary { background: var(--background-wrapper-brand-accent-default); color: var(--content-on-inverted); }
 .button.primary:hover { background: color-mix(in srgb, var(--background-wrapper-brand-accent-default) 86%, var(--content-inverse)); }
 .button.secondary { background: var(--background-wrapper-brand-tint-default); color: var(--content-brand-strong); }

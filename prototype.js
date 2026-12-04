@@ -60,7 +60,7 @@ const fmt = (value) => numberFormatter.format(value);
 const route = () => (location.hash.slice(2) || 'home').split('/');
 const href = (dest) => `#/${dest}`;
 const link = (dest, content, cls = '', label = '') => `<a href="${href(dest)}" class="${cls}"${label ? ` aria-label="${escape(label)}"` : ''}>${content}</a>`;
-const action = (name, content, cls = '', data = '') => `<button type="button" class="${cls}" data-action="${name}"${data ? ` data-value="${escape(data)}"` : ''}>${content}</button>`;
+const action = (name, content, cls = '', data = '', hasDialog = false) => `<button type="button" class="${cls}" data-action="${name}"${data ? ` data-value="${escape(data)}"` : ''}${hasDialog ? ' aria-haspopup="dialog"' : ''}>${content}</button>`;
 const button = (dest, content, type = 'primary') => link(dest, content, `button ${type}`);
 const badge = (content, tone = 'neutral') => `<span class="badge ${tone}">${content}</span>`;
 const sectionHead = (title, right = '') => `<div class="section-head"><h2>${title}</h2>${right}</div>`;
@@ -160,9 +160,7 @@ function recordCta(item) {
 function withCta(item, body, cls, meta = '') {
   const [name, label, tone] = recordCta(item);
   const buttonClass = `button order-cta ${tone}`;
-  const recordAction = name === 'preparation'
-    ? link(`preparation/${item.id}`, label, buttonClass)
-    : action(name, label, buttonClass, item.id);
+  const recordAction = action(name, label, buttonClass, item.id, name === 'preparation');
   return `<div class="${cls} order-card-cta">${link(`order/${item.id}`, body, 'order-card-link')}${recordAction}${meta}</div>`;
 }
 
@@ -421,7 +419,7 @@ function labOrderDetails(item) {
     <div class="order-title"><h2>${item.title}</h2>${prices}</div>
     ${item.pointsUsed ? `<div class="lab-order-paid">${orderAsset('order-points')} Оплачено частично баллами</div>` : ''}
     ${labOrderResults(item, doc)}
-    ${item.status === 'Отменена' ? '' : link(`preparation/${item.id}`, '<span class="order-prep-art"><img src="./assets/order-preparation.png" alt=""></span><span>Подготовка к анализам</span>' + uiIcon('chevron'), 'order-prep')}
+    ${item.status === 'Отменена' ? '' : action('preparation', '<span class="order-prep-art"><img src="./assets/order-preparation.png" alt=""></span><span>Подготовка к анализам</span>' + uiIcon('chevron'), 'order-prep', item.id, true)}
     ${orderPlace(item)}${orderRewards(item.reward)}${item.status === 'Отменена' ? '' : orderMap(item)}
     <div class="button-stack order-actions">
       ${manageOrder(item)}
@@ -434,14 +432,6 @@ function labOrderDetails(item) {
 
 function orderPage(item) {
   return item.type === 'lab' ? labOrderDetails(item) : visitDetails(item);
-}
-
-function preparationPage(orderId) {
-  const item = findOrder(orderId);
-  const labOrder = item?.type === 'lab' ? item : null;
-  const back = labOrder ? `order/${labOrder.id}` : 'records';
-  return `${titleBar('Подготовка к анализам', back)}${preparationContent(labOrder?.tests, icon, escape)}
-    <div class="preparation-footer"><a href="${href(back)}" class="button primary full" data-back>Отлично</a></div>`;
 }
 
 function reportPage(doc) {
@@ -627,7 +617,6 @@ function render(move = false) {
   const views = {
     home: homeScreen, records, medcard, labs, about: aboutPage,
     order: () => record ? orderPage(record) : unavailable(),
-    preparation: () => preparationPage(id),
     report: () => record ? reportPage(record) : unavailable(),
     original: () => record ? original(record) : unavailable(),
     marker: () => markers[id] ? markerPage(id) : unavailable(),
@@ -745,6 +734,12 @@ function setOrder(id, values) {
 }
 const actions = {
   close: () => sheet.close(),
+  preparation: (id) => {
+    const order = findOrder(id);
+    if (order?.type !== 'lab') return;
+    openSheet('Подготовка к анализам', `${preparationContent(order.tests, icon, escape)}
+      <div class="button-stack preparation-actions">${action('close', 'Понятно', 'button primary large full')}</div>`);
+  },
   'about-section': (title) => showNote(`Раздел «${title}» в прототипе не заполняется`),
   patient: () => openSheet('Выберите пациента', profileChoices()),
   'choose-profile': chooseProfile,
@@ -876,7 +871,7 @@ function showRoute() {
 
 function navigate(hash, anchor) {
   const entry = { ...history.state };
-  if (['home', 'records', 'medcard', 'labs', 'marker'].includes(route()[0]) || anchor?.matches('.order-prep')) {
+  if (['home', 'records', 'medcard', 'labs', 'marker'].includes(route()[0])) {
     const { patient, recordKinds, recordPatients, query, listMode } = state;
     const focusHref = anchor?.getAttribute('href');
     entry.view = { patient, recordKinds, recordPatients, query, listMode, scrollY: deviceScroll.scrollTop, focusHref, focusIndex: linksTo(focusHref).indexOf(anchor) };

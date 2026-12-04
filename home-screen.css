@@ -199,3 +199,77 @@
 /* Medcard tile in «Еще сервисы», from the Paper home screen (node 4YJ-0) */
 .paper-home-medcard-tile { color: inherit; text-decoration: none; }
 .paper-home-layer-medcard { background-image: url('./assets/home/medcard.png'); background-position: 50%; background-size: cover; box-sizing: border-box; filter: saturate(200%); height: 66px; left: calc(50% + 11.75px); position: absolute; top: calc(50% + 3px); translate: -50% -50%; width: 66px; }
+
+/* Paper frame 4OU-0, checked on 2026-12-04: exact colours and sizes from the design.
+   Light theme uses the literal Paper values; dark theme falls back to the semantic tokens. */
+.paper-home {
+  --ph-ink: #070707;
+  --ph-brand-text: #31858c;
+  --ph-telemed: #7d3bee;
+  --ph-hint: #929297;
+  --ph-info-end: #b2d8ff;
+}
+:root[data-theme="dark"] .paper-home {
+  --ph-ink: var(--content-base-normal);
+  --ph-brand-text: var(--content-brand-strong);
+  --ph-telemed: var(--content-telemed-normal);
+  --ph-hint: var(--content-base-soft);
+  --ph-info-end: var(--background-level-info-tint-normal);
+}
+.paper-home :is(.paper-home-layer-52, .paper-home-layer-78, .paper-home-layer-90, .paper-home-layer-97, .paper-home-layer-101,
+  .paper-home-layer-112, .paper-home-layer-121, .paper-home-layer-124, .paper-home-layer-126, .paper-home-layer-132,
+  .paper-home-layer-136, .paper-home-layer-146, .paper-home-layer-156, .paper-clinic-tile) { color: var(--ph-ink); }
+.paper-home :is(.paper-home-layer-54, .paper-home-layer-142) { color: var(--ph-brand-text); }
+.paper-home .paper-home-layer-55 path { fill: var(--ph-brand-text); stroke: var(--ph-brand-text); }
+.paper-home .paper-home-layer-80 { color: var(--ph-telemed); }
+.paper-home .paper-home-layer-162 { color: var(--ph-hint); }
+.paper-home .paper-home-layer-161 path { stroke: var(--ph-hint); }
+
+/* Promo banners: white titles on colour, yellow «Подробнее», orange / red timers in white chips. */
+.paper-home :is(.paper-home-layer-7, .paper-home-layer-37) {
+  background-image: linear-gradient(in oklab 133.38deg, var(--home-info-gradient-start, #66a3ff) -2.5%, var(--home-info-gradient-start, #66a3ff) 44.53%, var(--ph-info-end) 98.63%);
+}
+.paper-home .paper-home-layer-13 { color: #f3aa00; }
+.paper-home :is(.paper-home-layer-14, .paper-home-layer-26, .paper-home-layer-30, .paper-home-layer-40, .paper-home-layer-48) { color: #fff; }
+.paper-home .paper-home-layer-16 { color: #ffc63d; }
+.paper-home .paper-home-layer-41 { color: #ffc83d; }
+.paper-home .paper-home-layer-6 .paper-home-layer-18 path,
+.paper-home .paper-home-layer-44 .paper-home-layer-18 path { stroke: #ffc63d; }
+.paper-home .paper-home-layer-37 .paper-home-layer-18 path { stroke: #ffc83d; }
+.paper-home .paper-home-layer-19 .paper-home-layer-18 path { stroke: #fff; }
+.paper-home .paper-home-layer-25 { color: #ff7777; }
+.paper-home .paper-home-layer-24 path[stroke] { stroke: #ff7777; }
+.paper-home .paper-home-layer-30 { width: 57px; white-space: pre; }
+.paper-home .paper-home-layer-30::after { content: ' '; }
+
+/* «новое» badges: white on red. */
+.paper-home :is(.paper-home-layer-69) { color: #fff; }
+
+/* Clinic tiles: two rows of content-sized tiles, text on two lines, 64 px picture on the right. */
+.paper-home .paper-clinic-tiles { display: flex; flex-direction: column; gap: 8px; width: max-content; }
+.paper-home .paper-clinic-row { display: flex; align-items: center; gap: 8px; }
+.paper-home .paper-clinic-tile {
+  display: flex;
+  align-items: flex-start;
+  min-height: 0;
+  height: 72px;
+  padding: 8px 0 0 8px;
+  background: var(--background-level-base-tint-normal);
+  color: var(--ph-ink);
+  overflow: visible;
+}
+.paper-home .paper-clinic-tile > span:first-child { flex-shrink: 0; white-space: pre; }
+.paper-home .paper-clinic-tile > .paper-home-layer-60 { border-radius: 0 0 12px 0; }
+.paper-home .paper-clinic-tile .paper-home-layer-68 { right: -2px; top: -2px; }
+
+/* Tools row: four 80 px tiles with 16 px gaps, labels may overhang like in Paper. */
+.paper-home .paper-tool-tiles { display: flex; gap: 16px; width: 370px; }
+.paper-home .paper-tool-tiles > div { width: 80px; flex-shrink: 0; }
+.paper-home .paper-tool-tiles .paper-home-layer-97 { width: 81px; }
+.paper-home .paper-tool-tiles .paper-home-layer-101 { width: 80px; }
+.paper-home .paper-tool-tiles .paper-home-layer-112 { width: 96px; }
+
+/* Prescriptions: title line + one detail line, fixed 104 px cards, Paper shadow and pill. */
+.paper-home .paper-home-prescription-detail { display: inline; text-wrap: wrap; }
+.paper-home .paper-home-layer-135 { height: 104px; min-height: 0; gap: 0; }
+:root:not([data-theme="dark"]) .paper-home :is(.paper-home-layer-135, .paper-home-layer-145) { box-shadow: rgba(63, 64, 69, .12) 0 18px 32px -2px; outline-color: #eaebed; }

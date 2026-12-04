@@ -1,5 +1,5 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
-import { homeScreen } from './home-screen.js?v=medcard-tile';
+import { homeScreen } from './home-screen.js?v=paper-match-1';
 
 const screen = document.querySelector('#screen');
 const tabbar = document.querySelector('#tabbar');
@@ -99,11 +99,11 @@ function mainHead(section) {
 
 const mainTabItems = [['home', 'Главная', 'home'], ['records', 'Мои записи', 'records'], ['online', 'Онлайн-<br>консультации', 'chat'], ['tracker', 'Трекер<br>здоровья', 'tracker'], ['profile', 'Профиль', 'profile']];
 function footer(active) {
-  tabbar.innerHTML = mainTabItems.map(([id, title, asset]) => {
+  tabbar.innerHTML = '<div class="tabbar-pill">' + mainTabItems.map(([id, title, asset]) => {
     const selected = active === id;
     const variant = id === 'home' && selected ? '-active' : id === 'records' && !selected ? '-inactive' : '';
     return `<a href="${href(id)}"${selected ? ' aria-current="page"' : ''}><span class="tab-icon"><img src="./assets/tab-${asset}${variant}.svg" width="24" height="24" alt=""></span><span>${title}</span></a>`;
-  }).join('');
+  }).join('') + '</div>';
 }
 
 const recordTypes = [['doctor', 'Приемы'], ['online', 'Онлайн'], ['lab', 'Анализы']];

@@ -135,31 +135,35 @@ export function homeScreen() {
             </div>
             <div class="paper-rail paper-rail-clinics" tabindex="0" role="region" aria-label="Категории клиник">
               <div class="paper-clinic-tiles">
+                <div class="paper-clinic-row">
                 <button class="paper-clinic-tile" type="button" data-action="demo-search">
-                  <span>Приёмы врачей</span>
+                  <span>Приёмы <br>врачей</span>
                   <span class="paper-home-layer-60" aria-hidden="true"><span class="paper-home-layer-61"></span></span>
                 </button>
                 <button class="paper-clinic-tile" type="button" data-action="demo-search">
-                  <span>Диагно&shy;стика</span>
+                  <span>Диагно-<br>стика</span>
                   <span class="paper-home-layer-60" aria-hidden="true"><span class="paper-home-layer-63"></span></span>
                 </button>
                 <button class="paper-clinic-tile" type="button" data-action="demo-search">
-                  <span>Мед. услуги</span>
+                  <span>Мед. <br>услуги</span>
                   <span class="paper-home-layer-60" aria-hidden="true"><span class="paper-home-layer-64"></span></span>
                 </button>
+                </div>
+                <div class="paper-clinic-row">
                 <button class="paper-clinic-tile" type="button" data-action="demo-search">
-                  <span>Сдача анализов</span>
+                  <span>Сдача<br>анализов</span>
                   <span class="paper-home-layer-60" aria-hidden="true"><span class="paper-home-layer-67"></span></span>
                   <span class="paper-home-layer-68"><span class="paper-home-layer-69">новое</span></span>
                 </button>
                 <button class="paper-clinic-tile" type="button" data-action="demo-search">
-                  <span>Стомато&shy;логия</span>
+                  <span>Стоматоло-<br>гия</span>
                   <span class="paper-home-layer-60" aria-hidden="true"><span class="paper-home-layer-70"></span></span>
                 </button>
                 <button class="paper-clinic-tile" type="button" data-action="demo-search">
-                  <span>Космето&shy;логия</span>
+                  <span>Космето-<br>логия</span>
                   <span class="paper-home-layer-60" aria-hidden="true"><span class="paper-home-layer-71"></span></span>
                 </button>
+                </div>
               </div>
             </div>
           </section>
@@ -312,8 +316,7 @@ export function homeScreen() {
               <div class="paper-home-layer-135">
                 <div class="paper-home-layer-5">
                   <div class="paper-home-layer-136">
-                    <span class="paper-home-layer-137">Анализы по назначению:</span><br>
-                    <span class="paper-home-prescription-detail">Общий анализ крови, тест на антитела к коронавирусу</span>
+                    <span class="paper-home-layer-137">Анализы по назначению:</span> <span class="paper-home-prescription-detail">Общий анализ крови, тест на антитела к коронавирусу</span>
                   </div>
                   <div class="paper-home-layer-138">
                     <svg class="paper-home-layer-139" aria-hidden="true" viewBox="0 0 16 23" width="16" height="23" xmlns="http://www.w3.org/2000/svg" overflow="visible"><path d="M15.000 0.000C15.552 0.000 16.000 0.448 16.000 1.000C16.000 1.552 15.552 2.000 15.000 2.000L13.500 2.000L13.500 17.500C13.500 20.552 11.052 23.000 8.000 23.000C4.948 23.000 2.500 20.552 2.500 17.500L2.500 2.000L1.000 2.000C0.448 2.000 0.000 1.552 0.000 1.000C0.000 0.448 0.448 0.000 1.000 0.000L15.000 0.000ZM6.725 6.851C6.244 6.713 5.516 6.700 4.823 6.746C4.711 6.754 4.602 6.763 4.500 6.772L4.500 7.770C4.794 7.599 5.135 7.500 5.500 7.500C6.605 7.500 7.500 8.395 7.500 9.500C7.500 10.605 6.605 11.500 5.500 11.500C5.135 11.500 4.794 11.400 4.500 11.229L4.500 17.500C4.500 19.448 6.052 21.000 8.000 21.000C9.948 21.000 11.500 19.448 11.500 17.500L11.500 13.412C11.343 13.468 11.176 13.500 11.000 13.500C10.172 13.500 9.500 12.828 9.500 12.000C9.500 11.172 10.172 10.500 11.000 10.500C11.176 10.500 11.343 10.532 11.500 10.587L11.500 7.265C10.776 7.454 9.734 7.652 8.818 7.483C8.322 7.392 7.977 7.282 7.656 7.167C7.340 7.054 7.102 6.959 6.725 6.851ZM9.500 17.500C10.052 17.500 10.500 17.948 10.500 18.500C10.500 19.052 10.052 19.500 9.500 19.500C8.948 19.500 8.500 19.052 8.500 18.500C8.500 17.948 8.948 17.500 9.500 17.500ZM7.000 13.500C7.828 13.500 8.500 14.172 8.500 15.000C8.500 15.828 7.828 16.500 7.000 16.500C6.172 16.500 5.500 15.828 5.500 15.000C5.500 14.172 6.172 13.500 7.000 13.500ZM4.500 4.766C4.562 4.761 4.626 4.754 4.691 4.750C5.420 4.702 6.442 4.689 7.275 4.928C7.734 5.059 8.068 5.190 8.329 5.283C8.585 5.375 8.823 5.451 9.182 5.517C9.649 5.603 10.342 5.503 11.019 5.324C11.193 5.278 11.355 5.229 11.500 5.183L11.500 2.000L4.500 2.000L4.500 4.766Z" fill-rule="nonzero" fill="var(--content-brand-normal)"></path></svg>

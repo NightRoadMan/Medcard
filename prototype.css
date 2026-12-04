@@ -393,3 +393,19 @@ button.file-row { width: 100%; border: 0; background: none; font: inherit; color
 .about-row .row-text { flex: 1; }
 .about-count { color: var(--content-base-light); font-size: 14px; font-weight: 600; line-height: 20px; }
 .about-count.complete { color: var(--content-positive-strong); }
+
+/* Tab bar from Paper frame 4OU-0: 360 px glass pill, 9/11 labels, active label in commercial yellow. */
+.tabbar { height: var(--tabbar-height); padding: 16px 21px max(25px, env(safe-area-inset-bottom)); align-items: flex-end; background: linear-gradient(0deg in oklab, var(--background-surface-canvas) 0%, color-mix(in srgb, var(--background-surface-canvas) 0%, transparent) 82%); }
+.tabbar::before { content: none; }
+.tabbar-pill { display: flex; align-items: center; width: 360px; max-width: 100%; padding: 4px; border-radius: 1000px; overflow: clip; background: color-mix(in srgb, var(--background-surface-canvas) 60%, transparent); backdrop-filter: blur(8px); box-shadow: rgb(40, 40, 40) 0 40px 10px -40px inset, rgb(40, 40, 40) 0 -40px 10px -40px inset, rgb(230, 230, 230) 0 40px 30px -40px inset; }
+.tabbar a { flex: 0 0 auto; width: 76px; height: 54px; justify-content: center; gap: .5px; padding: 6px 6px 7px; font-size: 9px; line-height: 11px; color: var(--content-base-normal); }
+.tabbar a + a { margin-left: -8px; }
+.tabbar a:nth-child(1) { width: 72px; }
+.tabbar a:nth-child(3) { flex: 0 0 auto; width: 86px; }
+.tabbar a:nth-child(5) { width: 74px; }
+.tabbar a[aria-current] { border-radius: 100px; background: #ededed; box-shadow: rgb(40, 40, 40) 0 40px 10px -40px inset, rgb(40, 40, 40) 0 -40px 10px -40px inset, rgb(230, 230, 230) 0 40px 30px -40px inset; mix-blend-mode: multiply; }
+.tabbar a[aria-current="page"] span:last-child { color: var(--content-commercial-normal); }
+:root:not([data-theme="dark"]) .tabbar a { color: #070707; }
+:root[data-theme="dark"] .tabbar-pill { box-shadow: none; background: color-mix(in srgb, var(--background-surface-raised) 70%, transparent); }
+:root[data-theme="dark"] .tabbar a[aria-current] { background: var(--background-wrapper-base-accent-default); box-shadow: none; mix-blend-mode: normal; }
+.tabbar .tab-icon { height: 28px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }

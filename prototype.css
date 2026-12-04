@@ -61,14 +61,6 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .main-head { background: var(--white); padding: 4px 0 0; }
 .heading-row { min-height: 52px; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding-inline: 16px; }
 .outside-head { padding: 10px 16px 19px; }
-.home-head { padding: 3px 16px 17px; }
-.home-head h1 { font-size: 30px; letter-spacing: -1.05px; line-height: 36px; }
-.location { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; color: var(--soft); font-size: 12px; font-weight: 600; }
-.location .icon { color: var(--teal); }
-.home-search { padding: 18px 14px; background: var(--teal-soft); border-color: #d7eced; }
-.home-search-field { width: 100%; justify-content: flex-start; font-size: 12px; text-align: left; }
-.home-services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.home-services > * { min-height: 88px; display: grid; place-items: center; align-content: center; gap: 5px; border: 1px solid var(--line); border-radius: 15px; background: var(--white); font-size: 12px; }
 .patient-button { min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 5px; border-radius: 24px; font-size: 14px; font-weight: 600; }
 .avatar { display: inline-grid; flex-shrink: 0; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--teal-soft); color: #236d74; font-size: 14px; font-weight: 600; }
 .avatar.child { background: #f5e7d0; color: #76551c; }

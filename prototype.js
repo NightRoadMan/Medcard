@@ -1,4 +1,5 @@
 import { profiles, appointments, markers, reports, documents } from './prototype-data.js';
+import { homeScreen } from './home-screen.js';
 
 const screen = document.querySelector('#screen');
 const tabbar = document.querySelector('#tabbar');
@@ -237,9 +238,8 @@ function chat(type, id) {
   return `${titleBar('ИИ-врач', dest)}<div class="content detail-content chat"><div class="chat-context">${icon('sparkle', 20)}<div><strong>${escape(context.title || context.name)}</strong><small>Контекст обсуждения</small></div></div><div class="messages" aria-live="polite"><div class="message reply">О чём хотите узнать? Можно спросить о показателях, референсах или динамике.</div>${state.messages.map(({ text, from }) => `<div class="message ${from}">${escape(text)}</div>`).join('')}</div>${!state.messages.length ? `<div class="suggestions">${action('ask', 'Что значит референс?', 'chip', 'Что значит референс?')}${action('ask', 'Как читать динамику?', 'chip', 'Как читать динамику?')}</div>` : ''}<form id="chat-form" class="chat-form"><input name="prompt" autocomplete="off" required placeholder="Написать сообщение" aria-label="Сообщение"><button type="submit" class="circle" aria-label="Отправить">${icon('send', 20)}</button></form><small class="chat-note">Демонстрация · ответы подготовлены заранее</small></div>`;
 }
 
-const outerPages = { home: ['Главная', 'Найдите врача или клинику', 'search'], online: ['Онлайн-консультации', 'Предстоящие консультации', 'online'], tracker: ['Трекер здоровья', 'Показатели и динамика', 'trend'], profile: ['Профиль', 'Профили пациентов', 'person'] };
+const outerPages = { online: ['Онлайн-консультации', 'Предстоящие консультации', 'online'], tracker: ['Трекер здоровья', 'Показатели и динамика', 'trend'], profile: ['Профиль', 'Профили пациентов', 'person'] };
 function outerPage(key) {
-  if (key === 'home') return `<header class="main-head home-head"><div class="location">${icon('pin', 16)} Санкт-Петербург</div><h1>НаПоправку</h1></header><div class="content detail-content"><div class="home-search panel padded"><h2>Найдите врача или клинику</h2>${action('demo-search', `${icon('search', 20)} Врач, специальность или клиника`, 'search-field home-search-field')}</div><div class="home-services"><button data-action="demo-search" type="button"><span class="glyph mint">${icon('doctor', 23)}</span><strong>К врачу</strong></button>${link('online', `<span class="glyph online">${icon('online', 23)}</span><strong>Онлайн</strong>`)}<button data-action="demo-search" type="button"><span class="glyph lab">${icon('vial', 23)}</span><strong>Анализы</strong></button></div></div>`;
   const [title, heading, glyph] = outerPages[key];
   return `<header class="main-head outside-head"><h1>${title}</h1></header><div class="content detail-content"><div class="panel padded"><div class="glyph mint">${icon(glyph)}</div><h2>${heading}</h2>${key === 'profile' ? action('patient', 'Выбрать пациента', 'button secondary full') : ''}</div><div class="panel list-panel">${fileRow('records', 'Мои записи', 'Записи, документы и результаты', 'calendar')}</div></div>`;
 }
@@ -253,7 +253,7 @@ function render(move = false) {
   const patient = record?.patient || (page === 'document' && documents[id]?.patient);
   if (patient && patient !== state.patient) { state.patient = patient; persist(); }
   const views = {
-    records, medcard, labs,
+    home: homeScreen, records, medcard, labs,
     order: () => record ? orderPage(record) : unavailable(),
     report: () => record ? reportPage(record) : unavailable(),
     original: () => record ? original(record) : unavailable(),
@@ -262,9 +262,10 @@ function render(move = false) {
     document: () => documents[id] ? documentPage(id, sub === 'original') : unavailable(),
     chat: () => chat(id, sub),
   };
-  const root = ['records', 'medcard', ...Object.keys(outerPages)].includes(page);
+  const root = ['home', 'records', 'medcard', ...Object.keys(outerPages)].includes(page);
   tabbar.hidden = !root;
   shell.classList.toggle('has-tabbar', root);
+  shell.classList.toggle('paper-home-active', page === 'home');
   if (root) footer(page === 'medcard' ? 'records' : page);
   screen.innerHTML = views[page]?.() || (outerPages[page] ? outerPage(page) : unavailable());
   if (move) { screen.focus({ preventScroll: true }); window.scrollTo(0, 0); }

@@ -1,0 +1,177 @@
+/* Exact geometry from the 402 px Paper artboard. The prototype owns the footer. */
+.paper-home-viewport { container-type: inline-size; overflow: clip; }
+.paper-home-active > .status-bar { display: none; }
+.paper-home-active #screen { min-height: 100dvh; }
+.paper-home-content { position: relative; z-index: 1; }
+.paper-home-header { z-index: 2; }
+.paper-home { zoom: calc(100cqw / 402px); }
+.paper-home :where(h2, button) { margin: 0; padding: 0; font: inherit; letter-spacing: inherit; text-align: start; }
+.paper-home :where(button) { border: 0; background: transparent; color: inherit; }
+.paper-rail { overflow-x: auto; scrollbar-width: none; max-width: 402px; }
+.paper-rail:focus-visible { outline-offset: -3px; }
+.paper-rail-promotions, .paper-rail-clinics, .paper-rail-more { width: 402px; margin-inline: -16px; padding-inline: 16px; }
+.paper-rail-promotions { padding-right: 16px; }
+.paper-rail-clinics, .paper-rail-more { padding-top: 3px; margin-top: -3px; }
+.paper-rail-more > div { width: max-content; }
+.paper-home-layer-1 { background-color: #F4F5F6; box-sizing: border-box; font-size: 12px; font-synthesis: none; line-height: 16px; -moz-osx-font-smoothing: grayscale; overflow: clip; overflow-wrap: anywhere; position: relative; -webkit-font-smoothing: antialiased; width: 402px; }
+.paper-home-layer-2 { background-color: #FFC63D; box-sizing: border-box; height: 204px; left: calc(50% + 0px); position: absolute; top: 0px; translate: -50%; width: 402px; }
+.paper-home-layer-3 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding-top: 144px; }
+.paper-home-layer-4 { align-items: start; background-color: #FFFFFF; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; overflow: clip; padding: 16px; width: 402px; }
+.paper-home-layer-5 { align-items: start; align-self: stretch; box-sizing: border-box; display: flex; gap: 8px; }
+.paper-home-layer-6 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; width: 328px; }
+.paper-home-layer-7 { align-items: start; align-self: stretch; background-image: linear-gradient(in oklab 133.38deg, #66A3FF -2.5%, #66A3FF 44.53%, #B2D8FF 98.63%); border-radius: 12px; box-sizing: border-box; display: flex; overflow: clip; position: relative; }
+.paper-home-layer-8 { border-bottom-right-radius: 18px; bottom: 0px; box-sizing: border-box; height: 98px; overflow: clip; position: absolute; right: 0px; width: 104px; }
+.paper-home-layer-9 { left: 6.1006px; top: 12.5494px; width: 90.97px; height: 87.3px; display: inline-block; overflow: visible; position: absolute; }
+.paper-home-layer-10 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 12px; padding-bottom: 8px; padding-left: 16px; padding-top: 10px; position: relative; width: 252px; z-index: 2; }
+.paper-home-layer-11 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; position: relative; width: 236px; }
+.paper-home-layer-12 { align-items: center; background-color: #FFFFFF; border-radius: 8px; box-sizing: border-box; display: flex; gap: 4px; padding-block: 4px; padding-inline: 8px; position: relative; }
+.paper-home-layer-13 { align-content: center; box-sizing: border-box; color: #F3AA00; flex-shrink: 0; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 12px; font-weight: 600; line-height: 16px; width: max-content; }
+.paper-home-layer-14 { align-content: center; align-self: stretch; box-sizing: border-box; color: #FFFFFF; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 14px; font-weight: 600; line-height: 16px; position: relative; width: 236px; }
+.paper-home-layer-15 { align-items: center; box-sizing: border-box; display: flex; gap: 4px; position: relative; }
+.paper-home-layer-16 { align-content: center; box-sizing: border-box; color: #FFC63D; flex-shrink: 0; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 14px; font-weight: 600; line-height: 16px; width: max-content; }
+.paper-home-layer-17 { box-sizing: border-box; flex-shrink: 0; height: 16px; overflow: clip; position: relative; width: 16px; }
+.paper-home-layer-18 { width: round(39.7748%, 1px); height: round(39.7748%, 1px); left: 46.875%; top: 21.875%; display: inline-block; overflow: visible; rotate: 45deg; position: absolute; transform-origin: 0% 0%; }
+.paper-home-layer-19 { align-items: start; background-color: #FF7777; border-radius: 12px; box-sizing: border-box; display: flex; flex-shrink: 0; gap: 4px; overflow: clip; position: relative; width: 328px; }
+.paper-home-layer-20 { align-items: start; box-sizing: border-box; display: flex; flex-basis: 328px; flex-direction: column; flex-grow: 1; flex-shrink: 1; gap: 6px; height: 98px; min-width: 0px; padding-bottom: 12px; padding-top: 10px; z-index: 1; }
+.paper-home-layer-21 { align-items: start; align-self: stretch; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding-inline: 16px; }
+.paper-home-layer-22 { align-items: center; background-color: #FFFFFF; border-radius: 8px; box-sizing: border-box; display: flex; gap: 4px; padding-block: 4px; padding-inline: 8px; }
+.paper-home-layer-23 { box-sizing: border-box; flex-shrink: 0; height: 16px; position: relative; width: 16px; }
+.paper-home-layer-24 { width: round(66.6667%, 1px); height: round(75%, 1px); left: 16.6667%; top: 12.5%; display: inline-block; overflow: visible; position: absolute; }
+.paper-home-layer-25 { align-content: center; box-sizing: border-box; color: #FF7777; flex-shrink: 0; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 12px; font-weight: 600; line-height: 16px; width: max-content; }
+.paper-home-layer-26 { align-content: center; align-self: stretch; box-sizing: border-box; color: #FFFFFF; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 14px; font-weight: 600; line-height: 16px; width: 296px; }
+.paper-home-layer-27 { text-decoration: line-through 1px; text-underline-position: from-font; }
+.paper-home-layer-28 { font-weight: 700; }
+.paper-home-layer-29 { align-items: center; box-sizing: border-box; display: flex; gap: 4px; }
+.paper-home-layer-30 { align-content: center; box-sizing: border-box; color: #FFFFFF; flex-shrink: 0; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 14px; font-weight: 600; line-height: 16px; width: max-content; }
+.paper-home-layer-31 { bottom: 0px; box-sizing: border-box; height: 96px; position: absolute; right: -4px; width: 104px; }
+.paper-home-layer-32 { box-sizing: border-box; height: round(163.586%, 1px); left: 0.40377%; position: absolute; top: -4.0858%; width: round(151.103%, 1px); }
+.paper-home-layer-33 { width: round(67.1192%, 1px); height: round(67.1638%, 1px); left: 99.9997%; top: 100%; display: inline-block; overflow: visible; rotate: -180deg; position: absolute; transform-origin: 0% 0%; }
+.paper-home-layer-34 { width: round(67.1186%, 1px); height: round(67.1629%, 1px); left: 0.00011%; top: 0.0006%; display: inline-block; overflow: visible; position: absolute; }
+.paper-home-layer-35 { box-sizing: border-box; height: round(67.1639%, 1px); left: 0%; position: absolute; top: 0%; width: round(67.1187%, 1px); }
+.paper-home-layer-36 { box-sizing: border-box; height: round(34.6796%, 1px); left: 19.372%; position: absolute; top: 27.1194%; width: round(34.3045%, 1px); }
+.paper-home-layer-37 { align-items: start; background-image: linear-gradient(in oklab 133.38deg, #66A3FF -2.5%, #66A3FF 44.53%, #B2D8FF 98.63%); border-radius: 18px; box-sizing: border-box; display: flex; flex-shrink: 0; height: 98px; overflow: clip; width: 328px; }
+.paper-home-layer-38 { align-items: start; box-sizing: border-box; display: flex; flex-basis: 224px; flex-direction: column; flex-grow: 1; flex-shrink: 1; gap: 12px; height: 98px; min-width: 0px; padding-bottom: 14px; padding-inline: 16px; padding-top: 10px; z-index: 2; }
+.paper-home-layer-39 { align-items: start; align-self: stretch; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; position: relative; }
+.paper-home-layer-40 { align-content: center; align-self: stretch; box-sizing: border-box; color: #FFFFFF; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 14px; font-weight: 600; line-height: 16px; position: relative; width: 192px; }
+.paper-home-layer-41 { align-content: center; box-sizing: border-box; color: #FFC83D; flex-shrink: 0; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 14px; font-weight: 600; line-height: 16px; width: max-content; }
+.paper-home-layer-42 { border-bottom-right-radius: 18px; box-sizing: border-box; flex-shrink: 0; height: 98px; overflow: clip; position: relative; width: 104px; z-index: 1; }
+.paper-home-layer-43 { left: 3.9995px; top: 6.4727px; width: 104px; height: 116.59px; display: inline-block; overflow: visible; position: absolute; }
+.paper-home-layer-44 { background-image: linear-gradient(in oklab 49.26999999999998deg, #399FAE 38.27%, #88C5CE 96.5%); border-radius: 18px; box-sizing: border-box; flex-shrink: 0; height: 98px; overflow: clip; position: relative; width: 326px; }
+.paper-home-layer-45 { box-sizing: border-box; height: 118px; left: 225px; position: absolute; top: -1px; width: 105px; }
+.paper-home-layer-46 { background-image: url('./assets/home/school-kit.png'); background-position: 50%; background-size: cover; box-sizing: border-box; height: 100%; left: 0%; position: absolute; top: 0%; width: 100%; }
+.paper-home-layer-47 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; left: 16px; position: absolute; top: calc(50% + 1px); translate: 0px -50%; width: 232px; }
+.paper-home-layer-48 { align-content: center; align-self: stretch; box-sizing: border-box; color: #FFFFFF; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 14px; font-weight: 600; line-height: 16px; position: relative; width: 232px; }
+.paper-home-layer-49 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; width: 402px; }
+.paper-home-layer-50 { align-items: start; background-color: #FFFFFF; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 16px; width: 402px; }
+.paper-home-layer-51 { align-items: start; align-self: stretch; box-sizing: border-box; display: flex; gap: 4px; }
+.paper-home-layer-52 { box-sizing: border-box; color: #070707; flex-shrink: 0; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 16px; font-weight: 600; line-height: 20px; width: max-content; }
+.paper-home-layer-53 { align-items: center; box-sizing: border-box; display: flex; }
+.paper-home-layer-54 { box-sizing: border-box; color: #31858C; flex-shrink: 0; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 16px; font-weight: 600; line-height: 20px; width: max-content; }
+.paper-home-layer-55 { width: 9px; height: 4px; left: calc(50% + 0px); top: calc(50% + 0px); display: inline-block; overflow: visible; translate: -50% -50%; position: absolute; }
+.paper-home-layer-56 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; width: 635px; }
+.paper-home-layer-57 { align-items: center; box-sizing: border-box; display: flex; gap: 8px; }
+.paper-home-layer-58 { align-items: start; background-color: #F4F5F6; border-radius: 12px; box-sizing: border-box; display: flex; overflow: clip; padding-left: 8px; padding-top: 8px; }
+.paper-home-layer-59 { box-sizing: border-box; color: #070707; flex-shrink: 0; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 13px; font-weight: 600; line-height: 15px; white-space: pre-wrap; width: max-content; }
+.paper-home-layer-60 { box-sizing: border-box; flex-shrink: 0; height: 64px; overflow: clip; position: relative; width: 64px; }
+.paper-home-layer-61 { background-image: url('./assets/home/doctors.png'); background-position: 0% 0%; background-repeat: no-repeat; background-size: 100% 122.1%; bottom: 0px; box-sizing: border-box; height: 69px; left: calc(50% - 2px); position: absolute; translate: -50%; width: 84px; }
+.paper-home-layer-62 { box-sizing: border-box; color: #070707; flex-shrink: 0; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 13px; font-weight: 600; line-height: 15px; width: max-content; }
+.paper-home-layer-63 { background-image: url('./assets/home/diagnostics.png'); background-position: 50%; background-size: cover; box-sizing: border-box; height: 98px; left: calc(50% + 15px); position: absolute; top: -12px; translate: -50%; width: 98px; }
+.paper-home-layer-64 { background-image: url('./assets/home/medical-services.png'); background-position: 50%; background-size: cover; bottom: -1px; box-sizing: border-box; filter: contrast(111%); height: 66px; position: absolute; right: -4px; width: 66px; }
+.paper-home-layer-65 { box-sizing: border-box; flex-shrink: 0; height: 72px; position: relative; width: 138px; }
+.paper-home-layer-66 { align-items: start; background-color: #F4F5F6; border-radius: 12px; box-sizing: border-box; display: flex; left: 0px; overflow: clip; padding-left: 8px; padding-top: 8px; position: absolute; top: 0px; }
+.paper-home-layer-67 { background-image: url('./assets/home/lab-tests.png'); background-position: 50%; background-size: cover; box-sizing: border-box; height: 64px; position: absolute; right: 0px; top: calc(50% + 5px); translate: 0px -50%; width: 64px; }
+.paper-home-layer-68 { align-items: center; background-color: #FF7777; border-radius: 300px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; justify-content: center; padding-block: 1px; padding-inline: 3px; position: absolute; right: -2px; top: -2px; }
+.paper-home-layer-69 { align-self: stretch; box-sizing: border-box; color: #FFFFFF; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 9px; font-weight: 600; line-height: 10px; text-align: center; width: 30px; }
+.paper-home-layer-70 { background-image: url('./assets/home/dentistry.png'); background-position: 50%; background-size: cover; box-sizing: border-box; height: 92px; left: calc(50% + 0px); position: absolute; top: calc(50% + 16px); translate: -50% -50%; width: 92px; }
+.paper-home-layer-71 { background-image: url('./assets/home/cosmetology.png'); background-position: 50%; background-size: cover; box-sizing: border-box; height: 67px; position: absolute; right: 0px; top: 3px; width: 67px; }
+.paper-home-layer-72 { align-items: center; background-color: #FFFFFF; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 16px; width: 402px; }
+.paper-home-layer-73 { align-items: start; align-self: stretch; box-sizing: border-box; display: flex; gap: 16px; }
+.paper-home-layer-74 { box-sizing: border-box; flex-shrink: 0; height: 104px; position: relative; width: 177px; }
+.paper-home-layer-75 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; height: 104px; left: 0px; overflow: clip; position: absolute; top: 0px; width: 177px; }
+.paper-home-layer-76 { align-self: stretch; background-color: #F4F5F6; border-radius: 12px; box-sizing: border-box; flex-basis: 104px; flex-grow: 1; flex-shrink: 1; min-height: 0px; position: relative; }
+.paper-home-layer-77 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; left: 8px; position: absolute; top: 8px; width: 118px; }
+.paper-home-layer-78 { align-self: stretch; box-sizing: border-box; color: #070707; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 14px; font-weight: 600; line-height: 16px; width: 118px; }
+.paper-home-layer-79 { box-sizing: border-box; color: #5D5E63; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 10px; font-weight: 500; line-height: 12px; white-space: pre-wrap; width: max-content; }
+.paper-home-layer-80 { bottom: 8px; box-sizing: border-box; color: #7D3BEE; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 12px; font-weight: 600; left: 8px; line-height: 14px; position: absolute; width: max-content; }
+.paper-home-layer-81 { bottom: 0px; box-sizing: border-box; height: 72px; position: absolute; right: 0px; width: 72px; }
+.paper-home-layer-82 { background-image: url('./assets/home/online-chat.png'); background-position: 50%; background-size: cover; bottom: 0px; box-sizing: border-box; filter: saturate(200%); height: 65px; left: 0px; position: absolute; width: 67px; }
+.paper-home-layer-83 { align-items: start; align-self: stretch; background-color: #F4F5F6; border-radius: 12px; box-sizing: border-box; display: flex; flex-basis: 177px; flex-grow: 1; flex-shrink: 1; min-width: 0px; overflow: clip; padding-left: 8px; padding-top: 8px; position: relative; }
+.paper-home-layer-84 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 4px; width: 118px; }
+.paper-home-layer-85 { align-items: start; align-self: stretch; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; }
+.paper-home-layer-86 { align-self: stretch; box-sizing: border-box; color: #5D5E63; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 10px; font-weight: 500; line-height: 12px; width: 118px; }
+.paper-home-layer-87 { background-image: url('./assets/home/health-tracker.png'); background-position: 0% 100%; background-repeat: no-repeat; background-size: 100% 101.32%; box-sizing: border-box; height: 72px; left: 0px; position: absolute; top: 0px; width: 72px; }
+.paper-home-layer-88 { align-items: start; align-self: stretch; background-color: #FFFFFF; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; padding: 16px; }
+.paper-home-layer-89 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; width: 370px; }
+.paper-home-layer-90 { box-sizing: border-box; color: #070707; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 16px; font-weight: 600; line-height: 20px; width: max-content; }
+.paper-home-layer-91 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; height: 80px; justify-content: space-between; width: 370px; }
+.paper-home-layer-92 { align-items: center; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 2px; width: 80px; }
+.paper-home-layer-93 { box-sizing: border-box; flex-shrink: 0; height: 54px; position: relative; width: 64px; }
+.paper-home-layer-94 { background-color: #F4F5F6; border-radius: 12px; box-sizing: border-box; height: 54px; left: 0px; overflow: clip; position: absolute; top: 0px; width: 64px; }
+.paper-home-layer-95 { background-image: url('./assets/home/booking-assistant.png'); background-position: 50%; background-repeat: no-repeat; background-size: contain; box-sizing: border-box; height: 72px; left: -3.13px; position: absolute; top: -4px; width: 72px; }
+.paper-home-layer-96 { align-items: center; background-color: #FF7777; border-radius: 300px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; justify-content: center; padding-block: 1px; padding-inline: 3px; position: absolute; right: -8px; top: -2px; }
+.paper-home-layer-97 { box-sizing: border-box; color: #070707; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 11px; font-weight: 500; line-height: 12px; text-align: center; width: 81px; }
+.paper-home-layer-98 { align-items: center; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 2px; position: relative; width: 80px; }
+.paper-home-layer-99 { background-color: #F4F5F6; border-radius: 12px; box-sizing: border-box; flex-shrink: 0; height: 54px; overflow: clip; position: relative; width: 64px; z-index: 1; }
+.paper-home-layer-100 { background-image: url('./assets/home/case-conference.png'); background-position: 50%; background-size: cover; box-sizing: border-box; height: 56px; left: 0px; position: absolute; top: 0px; width: 64px; }
+.paper-home-layer-101 { align-self: stretch; box-sizing: border-box; color: #070707; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 11px; font-weight: 500; line-height: 12px; text-align: center; width: 80px; z-index: 2; }
+.paper-home-layer-102 { align-items: center; background-color: #8037FC; border-radius: 300px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; justify-content: center; padding-block: 1px; padding-inline: 3px; position: absolute; right: 0.5px; top: -2px; }
+.paper-home-layer-103 { align-self: stretch; box-sizing: border-box; color: #FFFFFF; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 9px; font-weight: 600; line-height: 10px; text-align: center; width: 36px; }
+.paper-home-layer-104 { background-image: url('./assets/home/ai-doctor.png'); background-position: 50%; background-repeat: no-repeat; background-size: contain; box-sizing: border-box; height: 75.41px; left: -3.13px; position: absolute; rotate: -17.54deg; top: 8.72px; transform-origin: 0% 0%; width: 75.41px; }
+.paper-home-layer-105 { left: 3.7012px; top: 3.9846px; width: 18.54px; height: 18.54px; display: inline-block; border-radius: 30.12px; overflow: visible; position: absolute; background-color: #FFFFFF; }
+.paper-home-layer-106 { background-color: #F4F5F6; border-radius: 12px; box-sizing: border-box; flex-shrink: 0; height: 54px; overflow: clip; position: relative; width: 64px; }
+.paper-home-layer-107 { background-color: #FFFFFF; box-sizing: border-box; height: 37.6px; left: 16.39px; position: absolute; rotate: -7.54deg; top: 20.81px; transform-origin: 0% 0%; width: 11px; }
+.paper-home-layer-108 { box-sizing: border-box; height: 85.65px; left: -16.25px; position: absolute; top: -8px; width: 115.13px; }
+.paper-home-layer-109 { box-sizing: border-box; height: 85.65px; left: 0px; position: absolute; top: 0px; width: 115.13px; }
+.paper-home-layer-110 { background-image: url('./assets/home/questionnaires.png'); background-position: 50%; background-size: cover; box-sizing: border-box; height: 70.45px; left: 0px; position: absolute; rotate: -8.72deg; top: 16.02px; transform-origin: 0% 0%; width: 105.67px; }
+.paper-home-layer-111 { width: 8.52px; height: 11.41px; left: 63.93px; top: 15.09px; display: inline-block; overflow: visible; rotate: 20.3deg; position: absolute; transform-origin: 0% 0%; }
+.paper-home-layer-112 { box-sizing: border-box; color: #070707; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 11px; font-weight: 500; line-height: 12px; text-align: center; width: 96px; }
+.paper-home-layer-113 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; width: 370px; }
+.paper-home-layer-114 { align-items: start; align-self: stretch; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; }
+.paper-home-layer-115 { align-items: start; align-self: stretch; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
+.paper-home-layer-116 { align-items: start; align-self: stretch; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; }
+.paper-home-layer-117 { background-color: #F4F5F6; border-radius: 12px; box-sizing: border-box; flex-shrink: 0; height: 56px; overflow: clip; position: relative; width: 64px; }
+.paper-home-layer-118 { background-image: url('./assets/home/medcard.png'); background-position: 50%; background-size: cover; box-sizing: border-box; filter: saturate(200%); height: 66px; left: calc(50% + 11.75px); position: absolute; top: calc(50% + 3px); translate: -50% -50%; width: 66px; }
+.paper-home-layer-119 { align-self: stretch; box-sizing: border-box; color: #070707; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 11px; font-weight: 500; line-height: 12px; text-align: center; width: 80px; }
+.paper-home-layer-120 { background-image: url('./assets/home/bmi-calculator.png'); background-position: 50%; background-size: cover; box-sizing: border-box; filter: contrast(113%) saturate(115%); height: 104.46px; left: -37.06px; position: absolute; top: -14.82px; width: 104.46px; }
+.paper-home-layer-121 { box-sizing: border-box; color: #070707; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 11px; font-weight: 500; line-height: 12px; text-align: center; width: 80px; }
+.paper-home-layer-122 { align-items: center; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 2px; width: 80.5px; }
+.paper-home-layer-123 { background-image: url('./assets/home/favorites.png'); background-position: 50%; background-size: cover; box-sizing: border-box; height: 84px; left: calc(50% + 1.25px); position: absolute; top: calc(50% + 1px); translate: -50% -50%; width: 63px; }
+.paper-home-layer-124 { align-self: stretch; box-sizing: border-box; color: #070707; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 11px; font-weight: 500; line-height: 12px; text-align: center; width: 80.5px; }
+.paper-home-layer-125 { background-image: url('./assets/home/quizzes.png'); background-position: 50%; background-size: cover; box-sizing: border-box; height: 68.42px; left: 11.94px; position: absolute; top: -6.21px; width: 68.42px; }
+.paper-home-layer-126 { align-self: stretch; box-sizing: border-box; color: #070707; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 11px; font-weight: 500; line-height: 12px; text-align: center; white-space: pre-wrap; width: 80px; }
+.paper-home-layer-127 { background-image: url('./assets/home/loyalty.png'); background-position: 50%; background-size: cover; box-sizing: border-box; height: 71px; left: 3.75px; position: absolute; top: -1px; width: 71px; }
+.paper-home-layer-128 { background-image: url('./assets/home/invite.png'); background-position: 50%; background-size: cover; box-sizing: border-box; height: 80px; left: -20.75px; position: absolute; top: -6px; width: 80px; }
+.paper-home-layer-129 { background-image: url('./assets/home/articles.png'); background-position: 50%; background-size: cover; box-sizing: border-box; filter: brightness(109%) contrast(105%) saturate(112%); height: 66.41px; left: calc(50% + 0px); position: absolute; top: 2.79px; translate: -50%; width: 66.41px; }
+.paper-home-layer-130 { align-items: start; align-self: stretch; background-color: #FFFFFF; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.paper-home-layer-131 { align-items: center; align-self: stretch; box-sizing: border-box; display: flex; gap: 4px; position: relative; }
+.paper-home-layer-132 { box-sizing: border-box; color: #070707; flex-shrink: 0; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 16px; font-weight: 600; line-height: 20px; width: max-content; z-index: 1; }
+.paper-home-layer-133 { box-sizing: border-box; flex-shrink: 0; height: 24px; position: relative; width: 24px; z-index: 2; }
+.paper-home-layer-134 { width: round(20.8333%, 1px); height: round(41.6667%, 1px); left: 41.6667%; top: 29.1667%; display: inline-block; overflow: visible; position: absolute; }
+.paper-home-layer-135 { align-items: start; background-color: #FFFFFF; border-radius: 20px; box-shadow: #3F40451F 0px 18px 32px -2px; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; height: 104px; justify-content: space-between; outline: 0.5px solid #EAEBED; outline-offset: -0.5px; overflow: clip; padding: 12px; width: 370px; }
+.paper-home-layer-136 { box-sizing: border-box; color: #070707; flex-basis: 0%; flex-grow: 1; flex-shrink: 1; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 12px; line-height: 18px; min-width: 0px; width: 314px; }
+.paper-home-layer-137 { font-size: 16px; }
+.paper-home-layer-138 { box-sizing: border-box; flex-shrink: 0; height: 24px; overflow: clip; position: relative; width: 24px; }
+.paper-home-layer-139 { width: 16px; height: 23px; left: 3.5px; top: 0.5px; display: inline-block; overflow: visible; position: absolute; }
+.paper-home-layer-140 { align-items: start; align-self: stretch; box-sizing: border-box; display: flex; justify-content: space-between; }
+.paper-home-layer-141 { align-items: center; background-color: #F2F9F9; border-radius: 16px; box-sizing: border-box; display: flex; gap: 4px; height: 24px; overflow: clip; padding-inline: 8px; }
+.paper-home-layer-142 { align-content: center; box-sizing: border-box; color: #31858C; flex-shrink: 0; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 13px; font-weight: 600; line-height: 16px; text-align: center; width: max-content; }
+.paper-home-layer-143 { box-sizing: border-box; flex-shrink: 0; height: 24px; position: relative; width: 24px; }
+.paper-home-layer-144 { left: 0px; top: 0px; width: 24px; height: 24px; display: inline-block; overflow: visible; position: absolute; }
+.paper-home-layer-145 { align-items: start; background-color: #FFFFFF; border-radius: 20px; box-shadow: #3F40451F 0px 18px 32px -2px; box-sizing: border-box; display: flex; flex-basis: 181px; flex-direction: column; flex-grow: 1; flex-shrink: 1; height: 104px; justify-content: space-between; min-width: 0px; outline: 0.5px solid #EAEBED; outline-offset: -0.5px; overflow: clip; padding: 12px; }
+.paper-home-layer-146 { box-sizing: border-box; color: #070707; flex-basis: 0%; flex-grow: 1; flex-shrink: 1; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 12px; line-height: 18px; min-width: 0px; width: 125px; }
+.paper-home-layer-147 { align-items: start; align-self: stretch; box-sizing: border-box; display: flex; justify-content: center; }
+.paper-home-layer-148 { width: round(37.5%, 1px); height: round(37.5%, 1px); left: 31.25%; top: 31.25%; display: inline-block; overflow: visible; position: absolute; }
+.paper-home-layer-149 { align-items: start; background-color: #FFC63D; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; left: 0px; overflow: clip; padding-bottom: 8px; position: absolute; top: 0px; width: 402px; }
+.paper-home-layer-150 { align-items: start; align-self: stretch; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px; }
+.paper-home-layer-151 { align-self: stretch; box-sizing: border-box; flex-shrink: 0; height: 44px; overflow: clip; position: relative; }
+.paper-home-layer-152 { box-sizing: border-box; height: 30px; left: 91px; position: absolute; top: 0px; width: 219px; }
+.paper-home-layer-153 { left: 320.667px; top: 19.3304px; width: 66.66px; height: 11.34px; display: inline-block; overflow: visible; position: absolute; }
+.paper-home-layer-154 { box-sizing: border-box; height: 21px; left: 21px; position: absolute; top: 14px; width: 54px; }
+.paper-home-layer-155 { border-radius: 32px; box-sizing: border-box; height: 21px; left: 0px; position: absolute; top: 0px; width: 54px; }
+.paper-home-layer-156 { box-sizing: border-box; color: #070707; font-family: "SF Pro", system-ui, sans-serif; font-size: 15px; font-variation-settings: "wght" 600; font-weight: 600; left: 8px; letter-spacing: 0.374px; line-height: 18px; position: absolute; top: 2px; width: max-content; }
+.paper-home-layer-157 { align-items: center; align-self: stretch; box-sizing: border-box; display: flex; gap: 12px; padding-inline: 16px; }
+.paper-home-layer-158 { align-items: start; box-sizing: border-box; display: flex; flex-basis: 370px; flex-grow: 1; flex-shrink: 1; gap: 8px; min-width: 0px; }
+.paper-home-layer-159 { align-items: center; box-sizing: border-box; display: flex; flex-basis: 370px; flex-grow: 1; flex-shrink: 1; gap: 12px; height: 48px; justify-content: center; min-width: 0px; }
+.paper-home-layer-160 { align-items: center; background-color: #FFFFFF; border-radius: 16px; box-sizing: border-box; display: flex; flex-basis: 370px; flex-grow: 1; flex-shrink: 1; gap: 8px; justify-content: center; min-width: 0px; outline: 2px solid #FFDA70; outline-offset: -2px; overflow: clip; padding: 12px; }
+.paper-home-layer-161 { width: round(70.8333%, 1px); height: round(70.8333%, 1px); left: 12.5%; top: 12.5%; display: inline-block; overflow: visible; position: absolute; }
+.paper-home-layer-162 { align-content: end; box-sizing: border-box; color: #929297; flex-shrink: 0; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 16px; line-height: 24px; width: max-content; }

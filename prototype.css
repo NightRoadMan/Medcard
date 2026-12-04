@@ -70,12 +70,27 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .medical-island:not(.medical-list) > .file-row:last-child { padding-bottom: 0; }
 .medical-history .history-row { padding-inline: 0; }
 .medical-history > .section-head { padding-bottom: 8px; }
-.content.records { gap: 16px; padding-top: 0; }
-.record-group, .record-day { display: grid; }
-.record-group { gap: 12px; }
-.record-group + .record-group { margin-top: 8px; }
+.content.records { gap: 24px; padding-top: 0; }
+.record-timeline, .record-group, .record-days, .record-day { display: grid; min-width: 0; }
+.record-timeline { gap: 36px; }
+.record-group { gap: 16px; }
+.record-days { gap: 24px; margin: 0; padding: 0; list-style: none; }
 .record-day { gap: 8px; }
-.record-date { color: var(--content-base-soft); font-size: 12px; font-weight: 600; line-height: 16px; }
+.record-date {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--content-base-soft);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 20px;
+}
+.record-date::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-base-strong);
+}
 .detail-content { gap: 16px; }
 .filters { display: flex; align-items: center; gap: 8px; margin-inline: calc(-1 * var(--screen-gutter)); padding: 12px var(--screen-gutter); background: var(--background-surface-base); border-radius: 0 0 24px 24px; overflow-x: auto; scrollbar-width: none; }
 .chip { min-height: 44px; display: inline-flex; gap: 5px; align-items: center; justify-content: center; padding: 5px 12px; border-radius: 20px; color: var(--content-base-soft); background: var(--background-wrapper-base-tint-default); font-size: 13px; line-height: 16px; font-weight: 600; white-space: nowrap; }

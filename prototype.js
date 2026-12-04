@@ -92,7 +92,7 @@ function footer(active) {
 
 const kinds = [['all', 'Все'], ['doctor', 'Приемы'], ['online', 'Онлайн'], ['lab', 'Анализы']];
 const appointmentType = { doctor: 'Очный приём', lab: 'Анализы', online: 'Онлайн-консультация' };
-const timelineDate = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const timelineDate = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 function orderTone(item) {
   if (item.group === 'requests' || item.labState === 'partial') return 'progress';
   return item.doc || item.group === 'upcoming' ? 'good' : 'neutral';
@@ -115,18 +115,21 @@ function orderCard(item) {
 function recordDays(items, newestFirst) {
   const ordered = items.sort((a, b) => (newestFirst ? -1 : 1) * (a.date.localeCompare(b.date) || a.time.localeCompare(b.time)));
   return [...Map.groupBy(ordered, (item) => item.date)].map(([day, entries]) => {
-    const label = timelineDate.format(new Date(day)).replace(/\sг\.$/, '').replace(/\./g, '');
-    return `<div class="record-day"><time class="record-date" datetime="${day}">${label}</time>${entries.map(orderCard).join('')}</div>`;
+    const label = timelineDate.format(new Date(day)).replace(/\sг\.$/, '');
+    return `<li class="record-day"><time class="record-date" datetime="${day}">${label}</time>${entries.map(orderCard).join('')}</li>`;
   }).join('');
 }
 
 function records() {
   const groups = [['requests', 'Заявки'], ['upcoming', 'Предстоящие'], ['history', 'История']];
   const list = appointments.map((item) => findOrder(item.id)).filter((item) => item.patient === state.patient && (state.kind === 'all' || item.type === state.kind));
-  return `${mainHead('records')}<div class="content records"><div class="filters" role="group" aria-label="Фильтры записей">${kinds.map(([key, title]) => `<button type="button" class="chip" aria-pressed="${key === state.kind}" data-action="kind" data-value="${key}">${title}</button>`).join('')}</div>${list.length ? groups.map(([key, title]) => {
+  const filters = kinds.map(([key, title]) => `<button type="button" class="chip" aria-pressed="${key === state.kind}" data-action="kind" data-value="${key}">${title}</button>`).join('');
+  const timeline = groups.map(([key, title]) => {
     const group = list.filter((item) => item.group === key);
-    return group.length ? `<section class="record-group">${sectionHead(title)}${recordDays(group, key === 'history')}</section>` : '';
-  }).join('') : empty('Записей пока нет', 'Выберите другой фильтр или пациента.', 'calendar')}</div>`;
+    if (!group.length) return '';
+    return `<section class="record-group" aria-labelledby="records-${key}"><h2 id="records-${key}">${title}</h2><ol class="record-days" role="list">${recordDays(group, key === 'history')}</ol></section>`;
+  }).join('');
+  return `${mainHead('records')}<div class="content records"><div class="filters" role="group" aria-label="Фильтры записей">${filters}</div>${timeline ? `<div class="record-timeline">${timeline}</div>` : empty('Записей пока нет', 'Выберите другой фильтр или пациента.', 'calendar')}</div>`;
 }
 
 function fileRow(dest, title, detail, glyph = 'file', extra = '') {

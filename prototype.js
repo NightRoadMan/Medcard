@@ -92,15 +92,16 @@ function orderTone(item) {
   if (item.group === 'requests' || item.labState === 'partial') return 'progress';
   return item.doc || item.group === 'upcoming' ? 'good' : 'neutral';
 }
+const recordSymbol = '<span class="icon record-symbol" aria-hidden="true"></span>';
 function requestCard(item) {
-  return link(`order/${item.id}`, `<div class="order-top">${badge(orderAsset('request-sent') + item.status, 'request-sent')}${uiIcon('chevron')}</div>
+  return link(`order/${item.id}`, `<div class="order-top">${badge(recordSymbol + item.status, 'request-sent')}${uiIcon('chevron')}</div>
     <div class="order-label"><div class="order-title"><h3>${item.title}</h3><span>${fmt(item.price)} ₽</span></div><span>${item.doctor} · ${item.place}</span></div>
     <div class="order-note">Предварительная запись · ${item.time}</div>`, 'order-card request-card');
 }
 
 function orderCard(item) {
   if (item.group === 'requests') return requestCard(item);
-  const typeIcon = { online: () => orderAsset('record-chat'), doctor: () => icon('calendar', 16), lab: () => icon('vial', 16) }[item.type]();
+  const typeIcon = { online: () => recordSymbol, doctor: () => icon('calendar', 16), lab: () => icon('vial', 16) }[item.type]();
   const subtitle = item.type === 'online' ? item.doctor || item.place : [item.doctor, item.place].filter(Boolean).join(' · ');
   const note = [item.group === 'upcoming' && item.time, item.status, item.group === 'upcoming' && item.method !== 'Онлайн' && item.method].filter(Boolean).join(' · ');
   return link(`order/${item.id}`, `<div class="order-top">${badge(typeIcon + appointmentType[item.type], `order-type ${item.type}`)}${uiIcon('chevron')}</div><div class="order-label"><h3>${item.listTitle || item.title}</h3><span>${subtitle}</span></div><div class="order-note">${note}</div>`, 'order-card');
@@ -299,7 +300,11 @@ function chart(points, ref) {
   const last = coord.length - 1;
   const middle = coord.findIndex(([x]) => x >= (left + right) / 2 - 30 && x <= (left + right) / 2 + 30);
   const labels = [0, ...(middle > 0 && middle < last ? [middle] : []), ...(last > 0 ? [last] : [])];
-  return `<svg class="chart" viewBox="0 0 324 161" role="img" aria-label="Динамика: ${ordered.map(({ row, doc }) => `${dateText(doc.date)}, ${fmt(row.value)}`).join('; ')}">${ref ? `<rect x="${left}" y="${y(ref[1])}" width="${right - left}" height="${y(ref[0]) - y(ref[1])}" rx="4" class="chart-ref"/>` : ''}${ticks.map((tick) => `<path d="M${left} ${y(tick)}H${right}" class="chart-grid" stroke-dasharray="3 4"/><text x="1" y="${y(tick) + 3}">${fmt(Number(tick.toPrecision(3)))}</text>`).join('')}${coord.length > 1 ? `<polyline points="${coord.map((pair) => pair.join(',')).join(' ')}" fill="none" class="chart-line" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}${coord.map(([x, yy], i) => `<circle cx="${x}" cy="${yy}" r="${i === coord.length - 1 ? 5 : 3.5}" fill="${i === coord.length - 1 ? '#31858c' : '#fff'}" class="chart-line" stroke-width="2"/>`).join('')}${labels.map((i) => `<text x="${coord[i][0]}" y="153" text-anchor="${coord.length === 1 || i !== 0 && i !== coord.length - 1 ? 'middle' : i === 0 ? 'start' : 'end'}">${dateText(ordered[i].doc.date)}</text>`).join('')}</svg>`;
+  const dots = coord.map(([x, y], i) => {
+    const latest = i === last;
+    return `<circle cx="${x}" cy="${y}" r="${latest ? 5 : 3.5}" class="chart-point${latest ? ' latest' : ''}" stroke-width="2"/>`;
+  }).join('');
+  return `<svg class="chart" viewBox="0 0 324 161" role="img" aria-label="Динамика: ${ordered.map(({ row, doc }) => `${dateText(doc.date)}, ${fmt(row.value)}`).join('; ')}">${ref ? `<rect x="${left}" y="${y(ref[1])}" width="${right - left}" height="${y(ref[0]) - y(ref[1])}" rx="4" class="chart-ref"/>` : ''}${ticks.map((tick) => `<path d="M${left} ${y(tick)}H${right}" class="chart-grid" stroke-dasharray="3 4"/><text x="1" y="${y(tick) + 3}">${fmt(Number(tick.toPrecision(3)))}</text>`).join('')}${coord.length > 1 ? `<polyline points="${coord.map((pair) => pair.join(',')).join(' ')}" fill="none" class="chart-line" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}${dots}${labels.map((i) => `<text x="${coord[i][0]}" y="153" text-anchor="${coord.length === 1 || i !== 0 && i !== coord.length - 1 ? 'middle' : i === 0 ? 'start' : 'end'}">${dateText(ordered[i].doc.date)}</text>`).join('')}</svg>`;
 }
 
 function markerPage(key) {

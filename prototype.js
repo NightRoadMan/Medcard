@@ -1,5 +1,5 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
-import { homeScreen } from './home-screen.js?v=iphone-frame-2';
+import { homeScreen } from './home-screen.js?v=iphone-frame-3';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');

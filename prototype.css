@@ -84,7 +84,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
   scroll-padding-block-end: var(--screen-bottom-padding);
   scrollbar-width: none;
 }
-.device-scroll > .status-bar { flex-shrink: 0; }
+.device-scroll > .status-bar { flex-shrink: 0; position: sticky; top: 0; z-index: 6; }
 #screen { flex: 1 0 auto; outline: none; padding-bottom: var(--screen-bottom-padding); }
 .has-tabbar { --screen-bottom-padding: max(105px, calc(87px + env(safe-area-inset-bottom))); }
 .has-medcard-add { --screen-bottom-padding: calc(var(--tabbar-height) + 58px); }
@@ -502,12 +502,16 @@ button.file-row { width: 100%; border: 0; background: none; font: inherit; color
 
 /* iPhone mockup (iPhone 16 Pro: 402×874 pt screen). Desktop only; on a phone the prototype fills the screen. */
 @media (min-width: 560px) and (min-height: 700px) {
-  :root { --device-frame-width: 426px; --device-bezel: 12px; --device-radius: 67px; }
-  .app { max-height: calc(874px + 2 * var(--device-bezel)); margin-block: auto; border-color: #050505; box-shadow: 0 0 0 2px #3c3c3e, 0 0 0 3px #1c1c1e, 0 30px 80px color-mix(in srgb, #000 22%, transparent); }
+  :root { --device-frame-width: 426px; --device-bezel: 12px; --device-radius: 67px; --device-vertical-inset: max(var(--device-gutter), calc((100dvh - 898px - var(--theme-picker-row)) / 2)); }
+  .app { max-height: calc(874px + 2 * var(--device-bezel)); border-color: #050505; box-shadow: 0 0 0 2px #3c3c3e, 0 0 0 3px #1c1c1e, 0 30px 80px color-mix(in srgb, #000 22%, transparent); }
   .app::before { content: ''; position: absolute; z-index: 20; top: 11px; left: 50%; translate: -50% 0; width: 126px; height: 37px; border-radius: 20px; background: #000; pointer-events: none; }
   .status-bar { height: 54px; padding: 0 32px 0 44px; }
   .app::after { content: ''; position: absolute; z-index: 20; bottom: 8px; left: 50%; translate: -50% 0; width: 134px; height: 5px; border-radius: 3px; background: #000; pointer-events: none; }
   :root[data-theme="dark"] .app::after { background: #fff; }
+  .paper-home-active .status-bar { height: 44px; padding: 0 32px 0 44px; }
+  /* The sheet is a top-layer dialog, so it carries its own home indicator. */
+  .sheet::after { content: ''; position: absolute; bottom: 8px; left: 50%; translate: -50% 0; width: 134px; height: 5px; border-radius: 3px; background: #000; pointer-events: none; }
+  :root[data-theme="dark"] .sheet::after { background: #fff; }
 }
 @media (max-width: 559.98px), (max-height: 699.98px) {
   :root { --device-gutter: 0px; --device-bezel: 0px; --device-radius: 0px; --device-frame-width: 100vw; }

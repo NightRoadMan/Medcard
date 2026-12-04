@@ -4,6 +4,22 @@
 .paper-home-active #screen { min-height: 100dvh; }
 .paper-home-content { position: relative; z-index: 1; }
 .paper-home-header { z-index: 2; }
+.paper-home-medcard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 32px);
+  min-height: 56px;
+  margin-inline: 16px;
+  padding: 4px 12px;
+  border-radius: 16px;
+  background: var(--background-surface-raised);
+  color: var(--content-base-normal);
+  font-size: 16px;
+  font-weight: 600;
+}
+.paper-home-medcard span { flex: 1; }
+.paper-home-medcard img { object-fit: contain; flex-shrink: 0; }
 .paper-home { zoom: calc(100cqw / 402px); }
 .paper-home :where(h2, button) { margin: 0; padding: 0; font: inherit; letter-spacing: inherit; text-align: start; }
 .paper-home :where(button) { border: 0; background: transparent; color: inherit; }
@@ -151,8 +167,6 @@
 .paper-home-layer-115 { align-items: start; align-self: stretch; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
 .paper-home-layer-116 { align-items: start; align-self: stretch; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; }
 .paper-home-layer-117 { background-color: var(--background-level-base-tint-normal); border-radius: 12px; box-sizing: border-box; flex-shrink: 0; height: 56px; overflow: clip; position: relative; width: 64px; }
-.paper-home-layer-118 { background-image: url('./assets/home/medcard.png'); background-position: 50%; background-size: cover; box-sizing: border-box; filter: saturate(200%); height: 66px; left: calc(50% + 11.75px); position: absolute; top: calc(50% + 3px); translate: -50% -50%; width: 66px; }
-.paper-home-layer-119 { align-self: stretch; box-sizing: border-box; color: var(--content-base-normal); font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 11px; font-weight: 500; line-height: 12px; text-align: center; width: 80px; }
 .paper-home-layer-120 { background-image: url('./assets/home/bmi-calculator.png'); background-position: 50%; background-size: cover; box-sizing: border-box; filter: contrast(113%) saturate(115%); height: 104.46px; left: -37.06px; position: absolute; top: -14.82px; width: 104.46px; }
 .paper-home-layer-121 { box-sizing: border-box; color: var(--content-base-normal); font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 11px; font-weight: 500; line-height: 12px; text-align: center; width: 80px; }
 .paper-home-layer-122 { align-items: center; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 2px; width: 80.5px; }

@@ -136,6 +136,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .analyzes-recent, .analyzes-empty { border-top: 1px solid var(--border-base-normal); }
 .analyzes-recent h3 { padding-top: 12px; font-size: 14px; }
 .analyzes-empty { padding-block: 12px; color: var(--content-base-soft); }
+.analyzes-card .analyzes-all { width: 100%; justify-content: space-between; border-top: 1px solid var(--border-base-normal); }
 .medcard-add { position: fixed; z-index: 5; inset-inline: 0; bottom: calc(var(--tabbar-height) - 12px); width: min(100%, 430px); margin-inline: auto; padding: 8px 16px; }
 .has-medcard-add .notice { bottom: calc(var(--tabbar-height) + 60px); }
 .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border-radius: 16px; font-weight: 600; text-align: center; font-size: 14px; line-height: 18px; }
@@ -214,6 +215,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .paper p { margin-top: 10px; color: var(--content-base-soft); font-size: 10px; }
 .chat-context { display: flex; align-items: center; gap: 8px; color: var(--content-brand-strong); background: var(--background-level-brand-tint-normal); border-radius: 12px; padding: 10px 12px; }
 .chat-context > div { display: grid; }
+.chat-restart { justify-self: end; }
 .messages { display: grid; gap: 10px; }
 .message { max-width: 85%; border-radius: 15px 15px 15px 4px; padding: 10px 12px; background: var(--background-surface-raised); font-size: 13px; overflow-wrap: anywhere; }
 .message.user { justify-self: end; border-radius: 15px 15px 4px 15px; background: var(--background-level-brand-tint-normal); }
@@ -232,6 +234,9 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .profile-choice-name { flex: 1; display: grid; min-width: 0; overflow-wrap: anywhere; }
 .profile-choice > .icon { color: var(--content-brand-normal); }
 .form-stack { display: grid; gap: 10px; }
+.form-context { display: grid; gap: 4px; margin: 0; color: var(--content-base-soft); }
+.form-context > div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; }
+.form-context dd { margin: 0; color: var(--content-base-normal); overflow-wrap: anywhere; }
 .form-stack label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; }
 .form-stack :is(input, select) { width: 100%; min-height: 48px; padding: 8px 12px; background: var(--background-wrapper-controls-base); border: 1px solid var(--border-base-strong); border-radius: 12px; }
 .upload-preview { display: flex; align-items: center; gap: 9px; padding: 9px; border: 1px solid var(--border-base-normal); border-radius: 12px; color: var(--content-brand-normal); }
@@ -292,10 +297,9 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .lab-order-paid { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 12px 16px; border-radius: 12px; background: var(--background-level-commercial-tint-strong); color: var(--content-base-normal); font-weight: 600; }
 .lab-order-results { display: grid; }
 .lab-order-row { display: flex; min-height: 66px; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-base-normal); }
-.lab-order-result { flex: 1; align-self: stretch; display: flex; align-items: center; gap: 12px; padding-block: 8px; }
-.lab-order-result span { display: grid; font-size: 14px; line-height: 18px; }
-.lab-order-result strong { font-weight: 500; }
-.lab-order-result small { color: var(--content-brand-strong); }
+.lab-order-result { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; padding-block: 8px; }
+.lab-order-result > span { display: grid; gap: 4px; font-size: 14px; line-height: 18px; overflow-wrap: anywhere; }
+.lab-order-blank { flex: 0 0 auto; font-size: 12px; }
 .lab-order-wait { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 0; color: var(--content-base-soft); font-size: 12px; }
 .order-lab-empty { display: grid; gap: 8px; padding: 12px 0; border-block: 1px solid var(--border-base-normal); color: var(--content-base-soft); }
 .order-lab-empty h3 { color: var(--content-base-normal); }

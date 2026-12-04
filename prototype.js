@@ -81,16 +81,14 @@ function mainHead(section) {
   const sections = [['records', 'Записи'], ['medcard', 'Медкарта']].map(([key, title]) =>
     key === section ? `<h1><a href="${href(key)}" aria-current="page">${title}</a></h1>` : `<a href="${href(key)}">${title}</a>`
   ).join('');
-  const secondPatient = state.patient === 'self' ? 'child' : state.patient;
-  const patients = ['self', secondPatient].map((id) => {
-    const profile = profiles[id];
+  const patients = Object.entries(profiles).map(([id, profile]) => {
     const label = id === 'self' ? `${profile.full} (Я)` : profile.name;
     return `<button type="button" class="patient-chip" aria-pressed="${id === state.patient}" data-action="choose-profile" data-value="${escape(id)}" title="${escape(label)}">${avatar(id)}<span class="patient-name">${escape(label)}</span></button>`;
   }).join('');
   return `<header class="main-head family-head">
     <nav class="section-switch" aria-label="Разделы">${sections}</nav>
     <div class="patient-chips" role="group" aria-label="Пациент">
-      ${patients}<button type="button" class="text-button patient-picker" data-action="manage-profiles" aria-haspopup="dialog">Профили${icon('down', 16)}</button>
+      ${patients}<button type="button" class="patient-chip patient-add" data-action="add-profile" aria-haspopup="dialog" aria-label="Добавить пациента">${icon('plus', 20)}</button>
     </div>
   </header>`;
 }
@@ -421,6 +419,7 @@ function unavailable() {
 }
 
 function render(move = false) {
+  const previousPatientScroll = screen.querySelector('.patient-chips')?.scrollLeft ?? 0;
   const [page, id, sub] = route();
   const record = page === 'order' ? findOrder(id) : ['report', 'original'].includes(page) ? findDoc(id) : null;
   const medicalDocument = page === 'document' ? findMedicalDocument(id) : null;
@@ -443,6 +442,16 @@ function render(move = false) {
   shell.classList.toggle('paper-home-active', page === 'home');
   if (root) footer(page === 'medcard' ? 'records' : page);
   screen.innerHTML = views[page]?.() || (outerPages[page] ? outerPage(page) : unavailable());
+  const patientChips = screen.querySelector('.patient-chips');
+  const activeChip = patientChips?.querySelector('[aria-pressed="true"]');
+  if (activeChip) {
+    const gutter = parseFloat(getComputedStyle(patientChips).paddingInlineStart);
+    const left = activeChip.offsetLeft - gutter;
+    const nextChip = activeChip.nextElementSibling;
+    const lastChip = nextChip?.matches('.patient-add') ? nextChip : activeChip;
+    const right = lastChip.offsetLeft + lastChip.offsetWidth + gutter;
+    patientChips.scrollLeft = Math.min(left, Math.max(previousPatientScroll, right - patientChips.clientWidth));
+  }
   if (move) { screen.focus({ preventScroll: true }); window.scrollTo(0, 0); }
 }
 
@@ -535,7 +544,6 @@ function setOrder(id, values) {
 const actions = {
   close: () => sheet.close(),
   patient: () => openSheet('Выберите пациента', profileChoices()),
-  'manage-profiles': () => openSheet('Профили пациентов', profileChoices() + action('add-profile', `${icon('plus', 20)} Добавить пациента`, 'button secondary full')),
   'choose-profile': chooseProfile,
   'add-profile': () => {
     openSheet('Добавить пациента', `<form id="add-profile-form" class="form-stack"><label>Имя<input name="name" autocomplete="off" maxlength="60" pattern=".*\\S.*" required autofocus></label><button class="button primary full" type="submit">Добавить</button></form>`);

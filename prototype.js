@@ -1,5 +1,5 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
-import { homeScreen } from './home-screen.js?v=flask-1';
+import { homeScreen } from './home-screen.js?v=copilot-1';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -472,7 +472,14 @@ function chat(type, id) {
   if (!context) return unavailable();
   const dest = type === 'report' ? `report/${id}` : `marker/${id}`;
   const messages = state.chats[discussionKey(type, id)] || [];
-  return `${titleBar('ИИ-врач', dest)}<div class="content detail-content chat"><div class="chat-context">${icon('sparkle', 20)}<div><strong>${escape(context.title || context.name)}</strong><small>Контекст обсуждения</small></div></div>${messages.length ? action('restart-chat', 'Начать заново', 'text-button chat-restart') : ''}<div class="messages" aria-live="polite"><div class="message reply">О чём хотите узнать? Можно спросить о показателях, референсах или динамике.</div>${messages.map(({ text, from }) => `<div class="message ${from}">${escape(text)}</div>`).join('')}</div>${!messages.length ? `<div class="suggestions">${action('ask', 'Что значит референс?', 'chip', 'Что значит референс?')}${action('ask', 'Как читать динамику?', 'chip', 'Как читать динамику?')}</div>` : ''}<form id="chat-form" class="chat-form"><input name="prompt" autocomplete="off" required placeholder="Написать сообщение" aria-label="Сообщение"><button type="submit" class="circle" aria-label="Отправить">${icon('send', 20)}</button></form><small class="chat-note">Демонстрация · ответы подготовлены заранее</small></div>`;
+  // Copilot style (Figma «Умный поиск. Copilot записи» 731:59001): plain bot text with avatar label, brand user bubbles, grey tag chips, outlined input.
+  const bot = (text) => `<div class="message reply"><div class="bot-label"><span class="bot-avatar" aria-hidden="true"></span>ИИ-врач</div><p>${text}</p></div>`;
+  return `${titleBar('ИИ-врач', dest)}<div class="content chat copilot">
+    <a class="chat-context" href="${href(dest)}">${type === 'report' ? '<span class="row-icon flask">' + flaskIcon(16) + '</span>' : `<span class="chat-context-icon">${icon('sparkle', 20)}</span>`}<span class="chat-context-text"><strong>${escape(context.title || context.name)}</strong><small>Контекст обсуждения</small></span>${uiIcon('chevron')}</a>
+    <div class="messages" aria-live="polite">${bot('О чём хотите узнать? Можно спросить о показателях, референсах или динамике.')}${messages.map(({ text, from }) => from === 'user' ? `<div class="message user">${escape(text)}</div>` : bot(escape(text))).join('')}</div>
+    ${!messages.length ? `<div class="suggestions">${action('ask', 'Что значит референс?', 'tag', 'Что значит референс?')}${action('ask', 'Как читать динамику?', 'tag', 'Как читать динамику?')}</div>` : action('restart-chat', 'Начать заново', 'tag chat-restart')}
+  </div>
+  <div class="chat-dock"><form id="chat-form" class="chat-form"><input name="prompt" autocomplete="off" required placeholder="Спросить ИИ-врача..." aria-label="Сообщение"><button type="submit" class="chat-send" aria-label="Отправить">${icon('send', 24)}</button></form><small class="chat-note">ИИ-врач объясняет результаты, а не ставит диагноз · демо, ответы подготовлены заранее</small></div>`;
 }
 
 const outerPages = { online: ['Онлайн-консультации', 'Предстоящие консультации', 'online'], tracker: ['Трекер здоровья', 'Показатели и динамика', 'trend'], profile: ['Профиль', 'Профили пациентов', 'person'] };

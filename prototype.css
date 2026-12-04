@@ -292,17 +292,6 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .paper th, .paper td { padding: 8px 0; border-top: 1px solid var(--border-base-normal); }
 .paper th + th, .paper td + td { text-align: right; padding-left: 6px; }
 .paper p { margin-top: 10px; color: var(--content-base-soft); font-size: 10px; }
-.chat-context { display: flex; align-items: center; gap: 8px; color: var(--content-brand-strong); background: var(--background-level-brand-tint-normal); border-radius: 12px; padding: 10px 12px; }
-.chat-context > div { display: grid; }
-.chat-restart { justify-self: end; }
-.messages { display: grid; gap: 10px; }
-.message { max-width: 85%; border-radius: 15px 15px 15px 4px; padding: 10px 12px; background: var(--background-surface-raised); font-size: 13px; overflow-wrap: anywhere; }
-.message.user { justify-self: end; border-radius: 15px 15px 4px 15px; background: var(--background-level-brand-tint-normal); }
-.suggestions { display: flex; gap: 7px; flex-wrap: wrap; }
-.chat-form { display: flex; gap: 7px; }
-.chat-form input { width: 100%; min-width: 0; border: 1px solid var(--border-base-normal); border-radius: 22px; padding: 7px 12px; }
-.chat-form .circle { background: var(--background-wrapper-brand-accent-default); color: var(--content-inverse); }
-.chat-note { text-align: center; }
 .sheet {
   --sheet-bottom: calc(var(--device-bottom) + var(--device-bezel));
   --sheet-top-limit: calc(var(--device-top) + var(--theme-picker-row) + var(--device-bezel));
@@ -522,3 +511,31 @@ button.file-row { width: 100%; border: 0; background: none; font: inherit; color
 /* Flask tile from Витрина (Figma 7211:61475): 32 px, radius 9.6, canvas fill, grey 16 px flask. */
 .row-icon.flask { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 9.6px; background: var(--background-surface-canvas); color: #929297; }
 :root[data-theme="dark"] .row-icon.flask { background: var(--background-level-base-tint-normal); color: var(--content-base-soft); }
+
+/* ИИ-врач in the Copilot style (Figma «Умный поиск. Copilot записи», 731:59001). */
+.content.chat.copilot { display: flex; flex-direction: column; gap: 16px; padding: 12px 16px 16px; background: var(--background-surface-base); flex: 1; }
+.chat-context { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--border-base-normal); border-radius: 16px; background: var(--background-surface-raised); box-shadow: 0 8px 24px -6px color-mix(in srgb, var(--prototype-shadow-color) 12%, transparent); color: var(--content-base-normal); }
+.chat-context-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9.6px; background: var(--background-level-brand-tint-normal); color: var(--content-brand-strong); flex: none; }
+.chat-context-text { display: grid; flex: 1; min-width: 0; }
+.chat-context-text strong { font-size: 16px; line-height: 20px; font-weight: 600; }
+.chat-context-text small { color: #929297; }
+.messages { display: grid; gap: 16px; }
+.message { font-size: 16px; line-height: 24px; font-weight: 500; font-feature-settings: "liga" 0; overflow-wrap: anywhere; color: var(--content-base-normal); }
+.message.reply { display: grid; gap: 4px; }
+.bot-label { display: flex; align-items: center; gap: 8px; color: #929297; font-size: 12px; line-height: 18px; font-weight: 500; }
+.bot-avatar { width: 24px; height: 24px; border-radius: 8.571px; background: url('./assets/home/ai-doctor.png') 50% 30% / 150% no-repeat, radial-gradient(circle at 30% 20%, #78d6b8, #61b8c7 52%, #4780d1); }
+.message.user { justify-self: end; max-width: calc(100% - 60px); padding: 12px 16px; border-radius: 16px 16px 4px 16px; background: var(--background-level-brand-accent-normal); color: var(--content-on-inverted); }
+.suggestions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 16px; background: var(--background-surface-canvas); color: var(--content-base-normal); font-size: 13px; line-height: 16px; font-weight: 600; }
+.chat-restart { align-self: flex-start; }
+.chat-dock { position: sticky; bottom: 0; display: grid; gap: 8px; padding: 12px 16px 8px; border-radius: 24px 24px 0 0; background: var(--background-surface-raised); }
+.chat-form { display: flex; align-items: center; gap: 8px; padding: 12px; border: 1.5px solid #399fae; border-radius: 16px; background: var(--background-wrapper-controls-base); }
+.chat-form input { flex: 1; min-width: 0; border: 0; padding: 0; background: none; outline: none; font-size: 16px; line-height: 24px; font-weight: 500; }
+.chat-form input::placeholder { color: #929297; }
+.chat-send { display: grid; place-items: center; color: #929297; }
+.chat-form:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, #399fae 20%, transparent); }
+.chat-form:has(input:valid) .chat-send { color: #399fae; }
+.chat-note { text-align: center; color: #929297; font-size: 10px; line-height: 16px; font-weight: 500; }
+#screen:has(.copilot) { display: flex; flex-direction: column; padding-bottom: 0; background: var(--background-surface-base); }
+.chat-dock { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+@media (min-width: 560px) and (min-height: 700px) { .chat-dock { padding-bottom: 26px; } }

@@ -615,8 +615,8 @@ const actions = {
     openSheet('Фильтры', `<form id="record-filter-form" class="record-filter-form">
       ${groups}
       <div class="record-filter-actions">
-        ${action('clear-record-filters', 'Сбросить', 'button secondary')}
-        <button type="submit" class="button primary">Применить</button>
+        <button type="submit" class="button primary full">Применить</button>
+        ${action('clear-record-filters', 'Сбросить', 'text-button record-filter-reset')}
       </div>
     </form>`);
   },

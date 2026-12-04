@@ -349,7 +349,13 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .record-filter-form legend { padding: 0; font-size: 14px; font-weight: 600; color: var(--content-base-soft); }
 .record-filter-form label { cursor: pointer; overflow-wrap: anywhere; }
 .record-filter-form input { width: 20px; height: 20px; flex-shrink: 0; margin: 0; accent-color: var(--content-brand-strong); }
-.record-filter-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+/* Filters bottom sheet in the storefront style: large title, stacked actions */
+.sheet-content:has(#record-filter-form) header h2 { font-size: 22px; line-height: 28px; font-weight: 700; }
+.record-filter-form legend { margin-bottom: 4px; }
+.record-filter-form .sheet-option { font-size: 16px; font-weight: 400; line-height: 24px; }
+.record-filter-actions { display: grid; gap: 4px; padding-top: 8px; }
+.record-filter-actions .button.primary { min-height: 56px; border-radius: 16px; font-size: 16px; }
+.record-filter-reset { justify-self: stretch; min-height: 48px; color: var(--content-brand-normal); font-size: 16px; font-weight: 600; }
 .sheet-option { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; font-size: 16px; font-weight: 600; text-align: left; }
 .sheet-option + .sheet-option { border-top: 1px solid var(--border-base-normal); }
 .sheet-option > span:not(.icon, .glyph) { flex: 1; }

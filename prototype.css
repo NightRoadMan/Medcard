@@ -136,7 +136,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .analyzes-recent, .analyzes-empty { border-top: 1px solid var(--border-base-normal); }
 .analyzes-recent h3 { padding-top: 12px; font-size: 14px; }
 .analyzes-empty { padding-block: 12px; color: var(--content-base-soft); }
-.medcard-add { position: fixed; z-index: 5; inset-inline: 0; bottom: calc(var(--tabbar-height) - 12px); width: min(100%, 430px); margin-inline: auto; padding: 8px 16px; background: var(--background-surface-canvas); }
+.medcard-add { position: fixed; z-index: 5; inset-inline: 0; bottom: calc(var(--tabbar-height) - 12px); width: min(100%, 430px); margin-inline: auto; padding: 8px 16px; }
 .has-medcard-add .notice { bottom: calc(var(--tabbar-height) + 60px); }
 .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border-radius: 16px; font-weight: 600; text-align: center; font-size: 14px; line-height: 18px; }
 .button.primary { background: var(--background-wrapper-brand-accent-default); color: var(--content-on-inverted); }

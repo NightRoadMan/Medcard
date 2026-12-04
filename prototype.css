@@ -74,9 +74,31 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .medical-history > .section-head { padding-bottom: 8px; }
 .content.records { gap: 8px; padding-top: 12px; }
 .record-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.record-heading .record-filter { flex: 0 0 auto; margin-inline-start: auto; border: 1px solid var(--border-base-normal); }
-.record-filter[data-filtered="false"] { background: var(--background-surface-raised); }
-.record-filter[data-filtered="true"] { border-color: transparent; background: var(--background-level-base-accent-solid); color: var(--content-on-inverted); }
+.record-heading .record-filter {
+  flex: 0 0 auto;
+  min-height: 32px;
+  margin-inline-start: auto;
+  padding: 8px;
+  gap: 4px;
+  border-radius: 16px;
+  background: var(--background-surface-raised);
+  color: var(--content-base-normal);
+  box-shadow: inset 0 0 0 1px var(--border-base-normal);
+  font-feature-settings: "liga" 0;
+}
+.record-heading .record-filter[data-filtered="true"] { box-shadow: inset 0 0 0 2px var(--border-commercial-normal); }
+.record-filter > .icon { color: var(--content-commercial-normal); }
+.record-filter-count, .record-filter-chevron { width: 16px; height: 16px; flex: 0 0 16px; }
+.record-filter-count {
+  display: grid;
+  place-items: center;
+  background: var(--content-commercial-normal);
+  color: var(--content-on-inverted);
+  mask: url('./assets/record-filter-indicator.svg') center no-repeat;
+  font-size: 11px;
+  font-weight: 500;
+}
+.record-filter-chevron { background: var(--content-base-light); mask: url('./assets/record-filter-chevron.svg') center no-repeat; }
 .record-timeline, .record-group, .record-days, .record-day { display: grid; min-width: 0; }
 .record-timeline { gap: 36px; }
 .record-group { gap: 16px; }
@@ -324,6 +346,11 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .chart-point.latest { fill: var(--content-brand-strong); }
 .sheet-grabber { justify-self: center; width: 36px; height: 4px; margin-bottom: 2px; border-radius: 4px; background: var(--border-base-strong); }
 .sheet-options { display: grid; }
+.record-filter-form { display: grid; gap: 16px; }
+.record-filter-form fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.record-filter-form label { cursor: pointer; }
+.record-filter-form input { width: 20px; height: 20px; flex-shrink: 0; margin: 0; accent-color: var(--content-brand-strong); }
+.record-filter-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .sheet-option { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; font-size: 16px; font-weight: 600; text-align: left; }
 .sheet-option + .sheet-option { border-top: 1px solid var(--border-base-normal); }
 .sheet-option > span:not(.icon, .glyph) { flex: 1; }

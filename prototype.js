@@ -14,7 +14,7 @@ const saved = (() => { try { return JSON.parse(localStorage.getItem(storageKey))
 const addedProfiles = saved.addedProfiles || {};
 const profiles = { ...demoProfiles, ...addedProfiles };
 const state = {
-  patient: Object.hasOwn(profiles, saved.patient) ? saved.patient : 'self', kind: 'all', listMode: 'reports', period: '6', query: '',
+  patient: Object.hasOwn(profiles, saved.patient) ? saved.patient : 'self', recordKinds: [], listMode: 'reports', period: '6', query: '',
   edited: saved.edited || {}, uploaded: saved.uploaded || [], updated: saved.updated || {},
   orders: saved.orders || {}, dates: saved.dates || {}, uploadedDocuments: saved.uploadedDocuments || [],
   chats: saved.chats || {}, sheetData: null,
@@ -102,7 +102,7 @@ function footer(active) {
   }).join('');
 }
 
-const kinds = [['all', 'Все типы'], ['doctor', 'Приемы'], ['online', 'Онлайн'], ['lab', 'Анализы']];
+const recordTypes = [['doctor', 'Приемы'], ['online', 'Онлайн'], ['lab', 'Анализы']];
 const appointmentType = { doctor: 'Очный приём', lab: 'Анализы', online: 'Онлайн-консультация' };
 const timelineDate = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 function orderStatusLabel(item) {
@@ -138,12 +138,17 @@ function recordDays(items, newestFirst) {
 }
 
 function records() {
-  const list = appointments.map((item) => findOrder(item.id)).filter((item) => item.patient === state.patient && (state.kind === 'all' || item.type === state.kind));
+  const selected = recordTypes.filter(([type]) => state.recordKinds.includes(type));
+  const list = appointments.map((item) => findOrder(item.id)).filter((item) =>
+    item.patient === state.patient && (!selected.length || state.recordKinds.includes(item.type)));
   const groups = [
     ['requests', 'Заявки'], ['upcoming', 'Предстоящие'], ['history', 'История'],
   ].map(([key, title]) => ({ key, title, items: list.filter((item) => item.group === key) })).filter(({ items }) => items.length);
-  const filterLabel = kinds.find(([key]) => key === state.kind)[1];
-  const filter = `<button type="button" class="chip record-filter" data-action="record-filters" data-filtered="${state.kind !== 'all'}" aria-label="Тип записи: ${filterLabel}" aria-haspopup="dialog">${icon('filter', 16)}${filterLabel}</button>`;
+  const [first] = selected;
+  const filterLabel = selected.length > 1 ? 'Типы' : first?.[1] || 'Все типы';
+  const selectionLabel = selected.length ? selected.map(([, label]) => label).join(', ') : filterLabel;
+  const indicator = selected.length ? `<span class="record-filter-count" aria-hidden="true">${selected.length}</span><span class="record-filter-chevron" aria-hidden="true"></span>` : '';
+  const filter = `<button type="button" class="chip record-filter" data-action="record-filters" data-filtered="${!!selected.length}" aria-label="Типы записи: ${selectionLabel}" aria-haspopup="dialog">${icon('filter', 16)}<span>${filterLabel}</span>${indicator}</button>`;
   const timeline = groups.map(({ key, title, items }, index) => {
     const heading = `<h2 id="records-${key}">${title}</h2>`;
     return `<section class="record-group" aria-labelledby="records-${key}">
@@ -474,7 +479,7 @@ function chooseProfile(id) {
   sheet.close();
   if (state.patient === id) return;
   state.patient = id;
-  state.kind = 'all';
+  state.recordKinds = [];
   state.query = '';
   persist();
   render();
@@ -550,17 +555,18 @@ const actions = {
     sheet.querySelector('[name="name"]').focus();
   },
   'record-filters': () => {
-    const options = kinds.map(([key, title]) => {
-      const selected = key === state.kind;
-      return `<button type="button" class="sheet-option" data-action="kind" data-value="${key}" aria-pressed="${selected}"><span>${title}</span>${selected ? icon('check', 19) : ''}</button>`;
-    }).join('');
-    openSheet('Тип записи', `<div class="sheet-options">${options}</div>`);
+    const options = recordTypes.map(([type, title]) =>
+      `<label class="sheet-option"><span>${title}</span><input type="checkbox" name="record-type" value="${type}"${state.recordKinds.includes(type) ? ' checked' : ''}></label>`).join('');
+    openSheet('Тип записи', `<form id="record-filter-form" class="record-filter-form">
+      <fieldset class="sheet-options"><legend class="sr-only">Типы записей</legend>${options}</fieldset>
+      <div class="record-filter-actions">
+        ${action('clear-record-filters', 'Сбросить', 'button secondary')}
+        <button type="submit" class="button primary">Применить</button>
+      </div>
+    </form>`);
   },
-  kind: (id) => {
-    state.kind = id;
-    sheet.close();
-    render();
-    screen.querySelector('[data-action="record-filters"]').focus({ preventScroll: true });
+  'clear-record-filters': () => {
+    for (const option of sheet.querySelectorAll('#record-filter-form input:checked')) option.checked = false;
   },
   'lab-mode': (id) => { state.listMode = id; render(); document.querySelector(`[data-action="lab-mode"][data-value="${id}"]`).focus({preventScroll:true}); },
   period: (id) => { state.period = id; render(); document.querySelector(`[data-action="period"][data-value="${id}"]`).focus({preventScroll:true}); },
@@ -629,8 +635,8 @@ function showRoute() {
   if (sheet.open) sheet.close();
   const { view, editDraft } = history.state || {};
   if (view) {
-    const { patient, kind, query, listMode } = view;
-    Object.assign(state, { patient, kind, query, listMode });
+    const { patient, recordKinds, kind, query, listMode } = view;
+    Object.assign(state, { patient, recordKinds: recordKinds ?? (kind && kind !== 'all' ? [kind] : []), query, listMode });
   }
   render(true);
   if (view) {
@@ -649,9 +655,9 @@ function showRoute() {
 function navigate(hash, anchor) {
   const entry = { ...history.state };
   if (['home', 'records', 'medcard', 'labs', 'marker'].includes(route()[0])) {
-    const { patient, kind, query, listMode } = state;
+    const { patient, recordKinds, query, listMode } = state;
     const focusHref = anchor?.getAttribute('href');
-    entry.view = { patient, kind, query, listMode, scrollY: window.scrollY, focusHref, focusIndex: linksTo(focusHref).indexOf(anchor) };
+    entry.view = { patient, recordKinds, query, listMode, scrollY: window.scrollY, focusHref, focusIndex: linksTo(focusHref).indexOf(anchor) };
   }
   if (anchor?.hasAttribute('data-verify-edit')) {
     const { id, marker } = state.sheetData;
@@ -687,9 +693,16 @@ document.addEventListener('input', (event) => {
 
 document.addEventListener('submit', (event) => {
   const { id } = event.target;
-  if (!['add-profile-form', 'chat-form', 'edit-form', 'upload-form', 'medical-document-form', 'date-form', 'reschedule-form'].includes(id)) return;
+  if (!['record-filter-form', 'add-profile-form', 'chat-form', 'edit-form', 'upload-form', 'medical-document-form', 'date-form', 'reschedule-form'].includes(id)) return;
   event.preventDefault();
   const fields = new FormData(event.target);
+  if (id === 'record-filter-form') {
+    state.recordKinds = fields.getAll('record-type');
+    sheet.close();
+    render();
+    screen.querySelector('[data-action="record-filters"]').focus({ preventScroll: true });
+    return;
+  }
   const data = state.sheetData;
   if (id === 'add-profile-form') {
     const name = fields.get('name').trim();

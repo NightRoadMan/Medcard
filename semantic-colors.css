@@ -32,7 +32,9 @@
   --border-base-normal: #eaebed;
   --border-base-strong: #d7d7d9;
   --border-brand-normal: #399fae;
+  --border-commercial-normal: #ffb700;
   --border-commercial-soft: #ffda70;
+  --content-base-light: #929297;
   --content-base-normal: #0d0d0d;
   --content-base-soft: #5d5e63;
   --content-brand-normal: #31858c;
@@ -80,7 +82,9 @@
     --border-base-normal: #3f4045;
     --border-base-strong: #5d5e63;
     --border-brand-normal: #61b7c6;
+    --border-commercial-normal: #ffc63d;
     --border-commercial-soft: #f3aa00;
+    --content-base-light: #7a7a7f;
     --content-base-normal: #ffffff;
     --content-base-soft: #aaaaaf;
     --content-brand-normal: #61b7c6;

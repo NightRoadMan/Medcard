@@ -586,3 +586,10 @@ a.order-cta { display: flex; align-items: center; justify-content: center; }
 .ai-actions .order-cta, .sheet-actions .order-cta, .lab-order-results > .order-cta, .ai-card > .order-cta { margin-inline: 0; width: 100%; }
 .medical-islands > .informer { border-radius: 24px; padding: 16px; }
 .informer .text-button { display: inline; padding: 0; min-height: 0; height: auto; font-size: inherit; line-height: inherit; }
+/* QA: contrast ≥ 4.5:1 in light theme, links in one row */
+:root:not([data-theme="dark"]) .order-cta.tint { color: #226a70; }
+:root:not([data-theme="dark"]) .ai-kicker, :root:not([data-theme="dark"]) .ai-link { color: #226a70; }
+:root:not([data-theme="dark"]) .ai-note { color: #6e6f74; }
+:root:not([data-theme="dark"]) .ai-flag-arrow.high { color: #a85400; }
+.ai-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.ai-links .ai-link { min-height: 36px; }

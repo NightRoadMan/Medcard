@@ -22,8 +22,8 @@ export const appointments = [
     address: 'Примерный проспект, 12', landmark: 'Северная · 1,3 км', collectionUntil: '19:30', price: 4585, originalPrice: 5085, pointsUsed: 500, reward: 200,
     tests: ['Клинический анализ крови с лейкоформулой', 'Ферритин', 'Тиреотропный гормон (ТТГ)'], created: '26 ноября 2026, 09:12', reference: 'ДЕМО-62044',
   },
-  { id: 'partial-lab', patient: 'self', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-12-01', time: '08:30', status: 'Часть результатов готова', doc: 'partial', labState: 'partial' },
-  { id: 'no-doc-lab', patient: 'self', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-11-08', time: '10:15', status: 'Бланк не передан', labState: 'withheld' },
+  { id: 'partial-lab', listHidden: true, patient: 'self', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-12-01', time: '08:30', status: 'Часть результатов готова', doc: 'partial', labState: 'partial' },
+  { id: 'no-doc-lab', listHidden: true, patient: 'self', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-11-08', time: '10:15', status: 'Бланк не передан', labState: 'withheld' },
   {
     id: 'oct-doctor', patient: 'self', group: 'history', type: 'doctor', title: 'Приём у терапевта', place: 'Клиника «Север»', date: '2026-10-16', time: '17:45', status: 'Завершена', conclusion: true,
     doctor: 'Марина Владимировна Соколова', specialty: 'Терапевт', portrait: true, price: 2500, address: 'Примерный проспект, 8', landmark: 'Северная · 250 м', phone: '+7 (000) 000-00-00', reward: 100, created: '14 октября 2026, 09:12',
@@ -32,8 +32,8 @@ export const appointments = [
     id: 'telemed-past', patient: 'self', group: 'history', type: 'online', title: 'Онлайн-консультация', specialty: 'Терапевт', place: 'НаПоправку', date: '2026-11-18', time: '20:00', status: 'Завершена', method: 'Онлайн',
     listTitle: 'Консультация терапевта', doctor: 'Марина Владимировна Соколова', portrait: true, price: 1290, created: '17 ноября 2026, 12:05',
   },
-  { id: 'cancelled', patient: 'self', group: 'history', type: 'doctor', title: 'Приём у эндокринолога', place: 'Клиника «Север»', date: '2026-09-08', time: '16:00', status: 'Отменена' },
-  { id: 'child-lab', patient: 'child', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-11-24', time: '09:00', status: 'Результаты готовы', doc: 'child-test' },
+  { id: 'cancelled', listHidden: true, patient: 'self', group: 'history', type: 'doctor', title: 'Приём у эндокринолога', place: 'Клиника «Север»', date: '2026-09-08', time: '16:00', status: 'Отменена' },
+  { id: 'child-lab', listHidden: true, patient: 'child', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-11-24', time: '09:00', status: 'Результаты готовы', doc: 'child-test' },
   { id: 'child-doctor', patient: 'child', group: 'upcoming', type: 'doctor', title: 'Приём у педиатра', place: 'Клиника «Север»', date: '2026-12-07', time: '15:30', status: 'Подтверждена', method: 'По телефону' },
 ];
 

@@ -1,5 +1,5 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
-import { homeScreen } from './home-screen.js?v=ai-1';
+import { homeScreen } from './home-screen.js?v=ai-2';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -154,7 +154,7 @@ function recordCta(item) {
     lab: ['preparation', 'Как подготовиться', 'tint'],
     doctor: ['directions', 'Как добраться', 'tint'],
   }[item.type];
-  return item.type === 'online' ? ['repeat', 'Обратиться повторно', 'telemed'] : ['repeat', 'Записаться еще раз', 'brand'];
+  return item.type === 'online' ? ['repeat', 'Обратиться повторно', 'telemed'] : ['repeat', 'Записаться ещё раз', 'brand'];
 }
 function withCta(item, body, cls) {
   const [name, label, tone] = recordCta(item);
@@ -187,7 +187,8 @@ function recordDays(items, newestFirst) {
 
 function records() {
   const { recordKinds, recordPatients } = state;
-  const list = appointments.map((item) => findOrder(item.id)).filter((item) =>
+  // Realistic demo list (Artem): 1 request, 3 upcoming, 3 past. Hidden edge cases stay reachable from Медкарта.
+  const list = appointments.map((item) => findOrder(item.id)).filter((item) => !item.listHidden &&
     (!recordPatients.length || recordPatients.includes(item.patient)) &&
     (!recordKinds.length || recordKinds.includes(item.type)));
   // «Заявки» holds one card: the newest request still waiting for the clinic.
@@ -407,7 +408,7 @@ function reportPage(doc) {
     const [label, style] = stateOf(row);
     const reference = refOf(row);
     return link(`marker/${row.key}`, `<div class="metric-copy"><strong>${markers[row.key].name}${row.key === 'tsh' ? ' (ТТГ)' : ''}</strong><small>${reference ? `${fmt(reference[0])}–${fmt(reference[1])} ${unitOf(row)}` : 'Референс не указан'}</small></div><div class="metric-number"><strong>${fmt(row.value)} <small>${unitOf(row)}</small></strong>${badge(label, style)}</div>${icon('chevron', 17)}`, 'measure');
-  }).join('')}</section>`).join('') || '<p>В этом результате пока нет значений.</p>'}</section>` : `<section class="medical-island medical-copy"><h2>${doc.status === 'error' ? 'Расшифровываем ещё раз' : 'Извлекаем показатели'}</h2><p>${doc.status === 'error' ? 'С первого раза бланк прочитать не удалось, мы уже запустили повторную расшифровку. Если фото нечёткое, его можно заменить.' : 'Бланк уже можно открыть. Показатели появятся после расшифровки.'}</p>${doc.status === 'error' ? action('upload', 'Заменить фото', 'button secondary full', doc.id) : action('finish-demo', 'Проверить расшифровку', 'button secondary full', doc.id)}</section>`;
+  }).join('')}</section>`).join('') || '<p>В этом результате пока нет значений.</p>'}</section>` : `<section class="medical-island medical-copy"><h2>${doc.status === 'error' ? 'Расшифровываем ещё раз' : 'Извлекаем показатели'}</h2><p>${doc.status === 'error' ? 'С первого раза бланк прочитать не удалось, мы уже запустили повторную расшифровку. Если файл нечёткий, его можно заменить.' : 'Бланк уже можно открыть. Показатели появятся после расшифровки.'}</p>${doc.status === 'error' ? action('upload', 'Заменить файл', 'button secondary full', doc.id) : action('finish-demo', 'Проверить расшифровку', 'button secondary full', doc.id)}</section>`;
   return `${titleBar('Результат анализа', 'labs')}<div class="content medical-islands">
     <section class="medical-island medical-copy result-head">${badge(`${icon(doc.status === 'ready' ? 'check' : 'clock', 15)}${status}`, tone)}<h2>${escape(doc.title)}</h2>${meta}${!doc.date ? action('set-date', 'Указать дату сдачи', 'text-button', doc.id) : ''}<p>${doc.source}</p></section>
     ${duplicateInformer(doc)}${doc.status === 'ready' ? insight : ''}
@@ -439,13 +440,12 @@ function upsell(subject, specialist, chronicKey) {
   return `<div class="ai-actions">
     ${action('upsell-chat', chatLabel, 'button order-cta telemed', subject)}
     ${action('upsell-book', `Записаться к ${specialist === 'эндокринолог' ? 'эндокринологу' : 'терапевту'}`, 'button order-cta tint', specialist)}
-    ${chronicKey ? action('repeat-plan', `${icon('calendar', 18)} Сдавать регулярно`, 'text-button ai-link', chronicKey) : ''}
-  </div>`;
+    </div>${chronicKey ? action('repeat-plan', `${icon('calendar', 18)} Сдавать регулярно`, 'text-button ai-link', chronicKey) : ''}`;
 }
 function aiShell(title, body, chatHref, stale, staleId) {
   return `<section class="medical-island ai-card" aria-label="Комментарий ИИ-врача">
     <div class="ai-head">${robot()}<div><span class="ai-kicker">${icon('sparkle', 14)} ИИ-врач</span><h2>${title}</h2></div></div>
-    ${stale ? `<p class="ai-text">Значения изменились. Обновите комментарий с учётом правок.</p>${action('refresh-ai', `${icon('refresh', 18)} Обновить комментарий`, 'button order-cta tint', staleId)}` : `${body}${link(chatHref, `${icon('sparkle', 16)} Спросить ИИ-врача`, 'text-button ai-link')}`}
+    ${stale ? `<p class="ai-text">Значения изменились. Обновите комментарий с учётом правок.</p>${action('refresh-ai', `${icon('refresh', 18)} Обновить комментарий`, 'button order-cta tint', staleId)}` : `${body.replace(/(<button[^>]*data-action="repeat-plan"[\s\S]*?<\/button>)?$/, (m) => `<div class="ai-links">${m}${link(chatHref, `${icon('sparkle', 16)} Спросить ИИ-врача`, 'text-button ai-link')}</div>`)}`}
     <p class="ai-note">Комментарий ИИ не является диагнозом. Решение о лечении принимает врач.</p>
   </section>`;
 }
@@ -470,7 +470,7 @@ function markerComment(key, recent, comparable, stale) {
   const body = tone === 'warn'
     ? `<p class="ai-text">Последнее значение ${trend ? `${trend}` : 'вне диапазона бланка'}. ${comparable.length > 2 ? 'До этого показатель был в норме, поэтому одно значение ещё не повод для выводов.' : ''}</p><h3 class="ai-sub">Что делать дальше</h3><ol class="ai-steps">${stepsFor(key, recent.row).map((step) => `<li>${step}</li>`).join('')}</ol>${upsell(`marker/${key}`, specialist, comparable.length > 2 ? key : '')}`
     : `<p class="ai-text">Показатель в норме${trend ? `, ${trend}` : ''}. Продолжайте сдавать его с той же периодичностью.</p>${upsell(`marker/${key}`, specialist, comparable.length > 2 ? key : '')}`;
-  return aiShell(tone === 'warn' ? `${markers[key].short}: ${label.toLocaleLowerCase('ru')}` : `${markers[key].short} в норме`, body, `chat/marker/${key}`, !!stale, stale?.doc.id);
+  return aiShell(tone === 'warn' ? `${markers[key].short} ${label.toLocaleLowerCase('ru')}` : `${markers[key].short} в норме`, body, `chat/marker/${key}`, !!stale, stale?.doc.id);
 }
 function duplicateInformer(doc) {
   if (!doc.duplicateOf) return '';
@@ -733,7 +733,7 @@ const actions = {
   'upload-anyway': (key) => {
     const [patient, twinId] = key.split('/'); const twin = findDoc(twinId);
     const id = `upload-${Date.now()}`;
-    state.uploaded.push({ id, patient, title: 'Анализы · ручная загрузка', date: twin.date, source: 'Ручная загрузка', status: 'ready', rows: twin.rows, duplicateOf: twin.id });
+    state.uploaded.push({ id, patient, title: 'Анализы · ручная загрузка', date: '2026-12-04', source: 'Ручная загрузка', status: 'ready', rows: twin.rows, duplicateOf: twin.id });
     persist(); sheet.close(); navigate(href(`report/${id}`));
   },
   'upsell-chat': (subject) => {

@@ -518,3 +518,7 @@ button.file-row { width: 100%; border: 0; background: none; font: inherit; color
   body { padding: 0; }
   .app { box-shadow: none; }
 }
+
+/* Flask tile from Витрина (Figma 7211:61475): 32 px, radius 9.6, canvas fill, grey 16 px flask. */
+.row-icon.flask { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 9.6px; background: var(--background-surface-canvas); color: #929297; }
+:root[data-theme="dark"] .row-icon.flask { background: var(--background-level-base-tint-normal); color: var(--content-base-soft); }

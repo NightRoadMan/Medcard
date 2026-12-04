@@ -1,6 +1,6 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
-import { homeScreen } from './home-screen.js?v=sheet-1';
+import { homeScreen } from './home-screen.js?v=sticky-1';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');

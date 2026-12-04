@@ -657,3 +657,8 @@ a.order-cta { display: flex; align-items: center; justify-content: center; }
 @media (prefers-reduced-motion: reduce) {
   .sheet[open], .sheet[open]::backdrop, .sheet.is-closing, .sheet.is-closing::backdrop { animation: none; }
 }
+
+/* «Мои записи» / «Медкарта»: the header stays pinned under the status bar while the list scrolls. */
+:root { --status-bar-height: 44px; }
+@media (min-width: 560px) and (min-height: 700px) { :root { --status-bar-height: 54px; } }
+.device-scroll .main-head { position: sticky; top: var(--status-bar-height); z-index: 5; }

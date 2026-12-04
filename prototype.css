@@ -129,12 +129,18 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .tabbar a[aria-current="page"] span:last-child { color: var(--content-base-normal); }
 .tab-icon { width: 24px; height: 24px; display: block; }
 .tab-icon img { display: block; }
+.analyzes-card > h2 { font: inherit; }
 .analyzes-card .analyzes-link { padding-block: 12px; }
-.analyzes-glyph { width: 32px; height: 32px; border-radius: 9.6px; background: var(--background-level-brand-tint-normal); color: var(--content-brand-normal); }
-.analyzes-glyph::before { content: ''; width: 16px; height: 16px; background: currentColor; mask: url("./assets/analyzes-flask.svg") center / contain no-repeat; }
-.analyzes-link .row-text > strong { font-size: 20px; line-height: 26px; font-weight: 700; }
-.analyzes-link .row-text > span { font-weight: 500; }
-.analyzes-count { display: inline-block; min-width: 24px; margin-inline-start: 3px; padding: 2px 6px; border-radius: 12px; background: var(--background-level-brand-tint-normal); color: var(--content-brand-strong); font-size: 12px; font-weight: 600; line-height: 18px; text-align: center; vertical-align: 2px; }
+.analyzes-illustration {
+  position: relative;
+  flex: 0 0 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 19.2px;
+  background: var(--background-level-base-tint-normal);
+}
+.analyzes-illustration img { position: absolute; top: -6px; left: -7px; }
+.analyzes-count { display: inline-block; min-width: 24px; margin-inline-start: 3px; padding: 2px 6px; border-radius: 12px; background: var(--background-level-brand-tint-normal); color: var(--content-brand-strong); font-size: 12px; font-weight: 600; line-height: 18px; text-align: center; vertical-align: middle; }
 .analyzes-recent, .analyzes-empty { border-top: 1px solid var(--border-base-normal); }
 .analyzes-recent h3 { padding-top: 12px; font-size: 14px; }
 .analyzes-empty { padding-block: 12px; color: var(--content-base-soft); }

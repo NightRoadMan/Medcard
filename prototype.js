@@ -161,7 +161,7 @@ function medcard() {
   const failed = results.filter((doc) => doc.status === 'error').slice(0, 3);
   return `${mainHead('medcard')}<div class="content medical-islands">
     <section class="medical-island medical-list analyzes-card" aria-labelledby="analyzes-title">
-      <h2 id="analyzes-title">${link('labs', `<span class="glyph analyzes-glyph" aria-hidden="true"></span><span class="row-text"><strong>Анализы <span class="analyzes-count" aria-label="Результатов: ${results.length}">${fmt(results.length)}</span></strong><span>Результаты и динамика показателей</span></span>${icon('chevron', 20)}`, 'file-row analyzes-link')}</h2>
+      <h2 id="analyzes-title">${link('labs', `<span class="analyzes-illustration"><img src="./assets/medcard-labs.webp" width="68" height="68" alt=""></span><span class="row-text"><strong>Анализы <span class="analyzes-count" aria-label="Результатов: ${results.length}">${fmt(results.length)}</span></strong><span>Результаты и динамика показателей</span></span>${icon('chevron', 20)}`, 'file-row analyzes-link')}</h2>
       ${ready.length ? `<section class="analyzes-recent" aria-labelledby="analyzes-recent-title"><h3 id="analyzes-recent-title">Готовые результаты</h3>${ready.map(reportRow).join('')}</section>` : '<p class="analyzes-empty">Здесь появятся готовые результаты анализов.</p>'}
       ${pending.length ? `<section class="analyzes-recent" aria-labelledby="analyzes-pending-title"><h3 id="analyzes-pending-title">Ожидают расшифровки</h3>${pending.map(reportRow).join('')}</section>` : ''}
       ${failed.length ? `<section class="analyzes-recent" aria-labelledby="analyzes-failed-title"><h3 id="analyzes-failed-title">Требуют внимания</h3>${failed.map(reportRow).join('')}</section>` : ''}

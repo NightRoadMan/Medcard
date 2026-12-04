@@ -1,5 +1,5 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
-import { homeScreen } from './home-screen.js?v=prescription-type';
+import { homeScreen } from './home-screen.js?v=medcard-tile';
 
 const screen = document.querySelector('#screen');
 const tabbar = document.querySelector('#tabbar');
@@ -119,18 +119,34 @@ function orderTone(item) {
   return item.doc || item.group === 'upcoming' ? 'good' : 'neutral';
 }
 const recordSymbol = '<span class="icon record-symbol" aria-hidden="true"></span>';
+const recentDays = 7;
+function attentionReason(item) {
+  if (item.status === 'Отменена') return '';
+  if (item.group === 'requests') return 'Клиника перезвонит, чтобы подтвердить время';
+  if (item.type !== 'lab') return '';
+  if (item.labState === 'withheld') return 'Бланк не передан. Добавьте его в Медкарту сами';
+  if (item.labState === 'partial') return 'Готова часть результатов';
+  if (item.doc && (demoToday - Date.parse(item.date)) / 864e5 <= recentDays) return 'Результаты готовы. Посмотрите расшифровку';
+  return '';
+}
+const attentionLine = (item) => {
+  const reason = attentionReason(item);
+  return reason ? `<div class="order-attention">${icon('info', 16)}<span>${reason}</span></div>` : '';
+};
+
 function requestCard(item) {
   return link(`order/${item.id}`, `<div class="order-top">${badge(recordSymbol + item.status, 'request-sent')}${uiIcon('chevron')}</div>
     <div class="order-label"><div class="order-title"><h3>${item.title}</h3><span>${fmt(item.price)} ₽</span></div><span>${item.doctor} · ${item.place}</span></div>
-    <div class="order-note">Предварительная запись · ${item.time}</div>`, 'order-card request-card');
+    <div class="order-note">Предварительная запись · ${item.time}</div>${attentionLine(item)}`, 'order-card request-card');
 }
 
 function orderCard(item) {
   if (item.group === 'requests') return requestCard(item);
   const typeIcon = { online: () => recordSymbol, doctor: () => icon('calendar', 16), lab: () => icon('vial', 16) }[item.type]();
   const subtitle = item.type === 'online' ? item.doctor || item.place : [item.doctor, item.place].filter(Boolean).join(' · ');
-  const note = [item.group === 'upcoming' && item.time, orderStatusLabel(item), item.group === 'upcoming' && item.method !== 'Онлайн' && item.method].filter(Boolean).join(' · ');
-  return link(`order/${item.id}`, `<div class="order-top">${badge(typeIcon + appointmentType[item.type], `order-type ${item.type}`)}${uiIcon('chevron')}</div><div class="order-label"><h3>${item.listTitle || item.title}</h3><span>${subtitle}</span></div><div class="order-note">${note}</div>`, 'order-card');
+  const flagged = !!attentionReason(item);
+  const note = [item.group === 'upcoming' && item.time, !flagged && orderStatusLabel(item), item.group === 'upcoming' && item.method !== 'Онлайн' && item.method].filter(Boolean).join(' · ');
+  return link(`order/${item.id}`, `<div class="order-top">${badge(typeIcon + appointmentType[item.type], `order-type ${item.type}`)}${uiIcon('chevron')}</div><div class="order-label"><h3>${item.listTitle || item.title}</h3><span>${subtitle}</span></div>${note ? `<div class="order-note">${note}</div>` : ''}${attentionLine(item)}`, 'order-card');
 }
 
 function recordDays(items, newestFirst) {
@@ -146,9 +162,10 @@ function records() {
   const list = appointments.map((item) => findOrder(item.id)).filter((item) =>
     (!recordPatients.length || recordPatients.includes(item.patient)) &&
     (!recordKinds.length || recordKinds.includes(item.type)));
+  const displayGroup = (item) => attentionReason(item) ? 'attention' : item.group;
   const groups = [
-    ['requests', 'Заявки'], ['upcoming', 'Предстоящие'], ['history', 'История'],
-  ].map(([key, title]) => ({ key, title, items: list.filter((item) => item.group === key) })).filter(({ items }) => items.length);
+    ['attention', 'Требует внимания'], ['upcoming', 'Предстоящие'], ['history', 'История'],
+  ].map(([key, title]) => ({ key, title, items: list.filter((item) => displayGroup(item) === key) })).filter(({ items }) => items.length);
   const count = recordPatients.length + recordKinds.length;
   const indicator = count ? `<span class="record-filter-count" aria-hidden="true">${count}</span><span class="record-filter-chevron" aria-hidden="true"></span><span id="record-filter-selection" class="sr-only">Выбрано: ${count}</span>` : '';
   const filter = `<button type="button" class="chip record-filter" data-action="record-filters" data-filtered="${count > 0}" aria-label="Фильтры"${count ? ' aria-describedby="record-filter-selection"' : ''} aria-haspopup="dialog">${icon('filter', 16)}<span>Фильтры</span>${indicator}</button>`;
@@ -156,7 +173,7 @@ function records() {
     const heading = `<h2 id="records-${key}">${title}</h2>`;
     return `<section class="record-group" aria-labelledby="records-${key}">
       ${index === 0 ? `<div class="record-heading">${heading}${filter}</div>` : heading}
-      <ol class="record-days" role="list">${recordDays(items, key === 'history')}</ol>
+      <ol class="record-days" role="list">${recordDays(items, key !== 'upcoming')}</ol>
     </section>`;
   }).join('');
   return `${mainHead('records')}<div class="content records">${timeline
@@ -188,7 +205,33 @@ function medcard() {
       ${latest.length ? `<section class="analyzes-recent" aria-labelledby="analyzes-recent-title"><h3 id="analyzes-recent-title">Последние результаты</h3>${latest.map(reportRow).join('')}</section>` : '<p class="analyzes-empty">Здесь появятся результаты анализов.</p>'}
     </section>
     ${Object.entries(medicalCollections).map(([key, { title, detail, glyph }]) => `<div class="medical-island medical-list">${fileRow(`collection/${key}`, title, detail, glyph, { illustration: key })}</div>`).join('')}
+    ${aboutCard()}
   </div><div class="medcard-add">${action('add-medical-item', `${icon('plus', 20)} Добавить`, 'button primary full')}</div>`;
+}
+
+const aboutSections = {
+  self: [['Параметры тела', 2, 2], ['Аллергические реакции', 1, 1], ['Хронические заболевания', 0, 1], ['Наследственные заболевания', 0, 1], ['Тип питания', 1, 1], ['Группа крови', 1, 1], ['Группа инвалидности', 0, 1], ['Прививки', 0, 1], ['Женское здоровье', 2, 5]],
+  child: [['Параметры тела', 2, 2], ['Аллергические реакции', 1, 1], ['Хронические заболевания', 0, 1], ['Наследственные заболевания', 0, 1], ['Тип питания', 1, 1], ['Группа крови', 0, 1], ['Группа инвалидности', 0, 1], ['Развитие', 0, 1], ['Прививки', 1, 1], ['Состояние при рождении', 3, 5]],
+};
+const aboutOf = (patient) => aboutSections[patient] || aboutSections.self.map(([title, , total]) => [title, 0, total]);
+function aboutProgress(patient) {
+  const sections = aboutOf(patient);
+  return [sections.filter(([, done, total]) => done === total).length, sections.length];
+}
+
+function aboutCard() {
+  const [done, total] = aboutProgress(state.patient);
+  return `<div class="medical-island medical-list about-card">${fileRow('about', 'О пациенте', `Заполнено ${done} из ${total} разделов. Врачам будет проще помочь`, 'person')}</div>`;
+}
+
+function aboutPage() {
+  const rows = aboutOf(state.patient).map(([title, done, total]) => action('about-section',
+    `<span class="row-text"><strong>${title}</strong></span><span class="about-count ${done === total ? 'complete' : ''}">${done}/${total}</span>${uiIcon('chevron')}`,
+    'file-row about-row', title)).join('');
+  return `${titleBar('О пациенте', 'medcard')}<div class="content medical-islands">
+    <section class="medical-island medical-copy"><h2>${escape(profiles[state.patient].full)}</h2><p>Эти данные видят врачи онлайн-консультаций. Их не нужно повторять на каждом приёме.</p></section>
+    <section class="medical-island medical-list" aria-label="Разделы анкеты">${rows}</section>
+  </div>`;
 }
 
 function reportRow(doc) {
@@ -434,7 +477,7 @@ function render(move = false) {
   const patient = (page === 'order' ? null : record?.patient) || medicalDocument?.patient;
   if (patient && patient !== state.patient) { state.patient = patient; persist(); }
   const views = {
-    home: homeScreen, records, medcard, labs,
+    home: homeScreen, records, medcard, labs, about: aboutPage,
     order: () => record ? orderPage(record) : unavailable(),
     report: () => record ? reportPage(record) : unavailable(),
     original: () => record ? original(record) : unavailable(),
@@ -552,6 +595,7 @@ function setOrder(id, values) {
 }
 const actions = {
   close: () => sheet.close(),
+  'about-section': (title) => showNote(`Раздел «${title}» в прототипе не заполняется`),
   patient: () => openSheet('Выберите пациента', profileChoices()),
   'choose-profile': chooseProfile,
   'add-profile': () => {
@@ -571,8 +615,8 @@ const actions = {
     openSheet('Фильтры', `<form id="record-filter-form" class="record-filter-form">
       ${groups}
       <div class="record-filter-actions">
-        ${action('clear-record-filters', 'Сбросить', 'button secondary')}
-        <button type="submit" class="button primary">Применить</button>
+        <button type="submit" class="button primary full">Применить</button>
+        ${action('clear-record-filters', 'Сбросить', 'text-button record-filter-reset')}
       </div>
     </form>`);
   },

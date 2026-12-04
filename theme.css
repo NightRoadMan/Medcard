@@ -1,0 +1,95 @@
+.theme-picker {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  width: min(100%, 430px);
+  margin: 0 auto;
+  padding: 8px 16px;
+  border: 0;
+}
+
+.theme-picker legend { padding: 0; }
+
+.theme-options {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border-base-normal);
+  border-radius: 12px;
+  background: var(--background-surface-raised);
+}
+
+.theme-options label {
+  position: relative;
+  cursor: pointer;
+}
+
+.theme-options span {
+  display: block;
+  padding: 8px 11px;
+  border-radius: 8px;
+  color: var(--content-base-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.theme-options input:checked + span {
+  background: var(--background-wrapper-base-accent-default);
+  color: var(--content-base-normal);
+}
+
+.theme-options input:focus-visible + span {
+  outline: 2px solid var(--content-brand-strong);
+  outline-offset: 1px;
+}
+
+@media (min-width: 800px) {
+  .theme-picker {
+    position: fixed;
+    inset-block-start: 20px;
+    inset-inline-start: calc(50% + 235px);
+    z-index: 4;
+    width: max-content;
+    padding: 0;
+  }
+}
+
+@media print {
+  .theme-picker { display: none; }
+}
+
+:root {
+  --prototype-shadow-color: var(--background-level-base-accent-solid);
+}
+
+@media screen {
+  :root[data-theme="dark"] {
+    --prototype-shadow-color: var(--background-surface-inset);
+    --home-info-gradient-start: var(--background-level-info-tint-soft);
+    --home-brand-gradient-start: var(--background-level-brand-tint-strong);
+    --home-brand-gradient-end: var(--background-level-brand-tint-normal);
+  }
+
+  [data-theme="dark"] :is(.filters .chip[aria-pressed="true"], .notice) {
+    color: var(--content-inverse);
+  }
+
+  /* These Home labels sit directly on bright accent surfaces in both modes. */
+  [data-theme="dark"] :is(.paper-home-layer-26, .paper-home-layer-30, .paper-home-layer-69, .paper-home-layer-103, .paper-home-layer-156) {
+    color: var(--content-inverse);
+  }
+
+  [data-theme="dark"] .paper-home-layer-19 .paper-home-layer-18 path {
+    stroke: var(--content-inverse);
+  }
+
+  [data-theme="dark"] :is(.device-status, .order-back img, .topbar .back img) {
+    filter: invert(1);
+  }
+
+  [data-theme="dark"] .tab-icon img:not([src$="tab-home-active.svg"], [src$="tab-records.svg"]) {
+    filter: brightness(0) invert(1);
+  }
+}

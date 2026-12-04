@@ -5,11 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <title>Медкарта — НаПоправку</title>
+  <script src="./theme.js"></script>
   <link rel="stylesheet" href="./semantic-colors.css">
   <link rel="stylesheet" href="./prototype.css">
   <link rel="stylesheet" href="./home-screen.css">
+  <link rel="stylesheet" href="./theme.css">
 </head>
 <body>
+  <fieldset class="theme-picker">
+    <legend class="sr-only">Тема прототипа</legend>
+    <div class="theme-options">
+      <label><input class="sr-only" type="radio" name="theme" value="light" checked><span>Светлая</span></label>
+      <label><input class="sr-only" type="radio" name="theme" value="dark"><span>Тёмная</span></label>
+    </div>
+  </fieldset>
   <div class="app" id="app">
     <div class="status-bar" aria-hidden="true"><strong>10:10</strong><span class="device-status"></span></div>
     <main id="screen" tabindex="-1"></main>

@@ -1,4 +1,4 @@
-/* Design Tokens [Semantic Version] · Semantic Colors · Light Mobile */
+/* Design Tokens [Semantic Version] · Semantic Colors */
 :root {
   --background-level-base-accent-solid: #0d0d0d;
   --background-level-base-tint-normal: #f4f5f6;
@@ -47,4 +47,52 @@
   --content-telemed-strong: #6b28e0;
   --content-warning-strong: #d9892d;
   --content-on-inverted: #ffffff;
+}
+
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --background-level-base-accent-solid: #ffffff;
+    --background-level-base-tint-normal: #313132;
+    --background-level-base-tint-soft: #29292a;
+    --background-level-brand-tint-normal: #213a3e;
+    --background-level-brand-tint-soft: #1f2f32;
+    --background-level-brand-tint-strong: #244549;
+    --background-level-commercial-tint-strong: #5d481f;
+    --background-level-info-tint-normal: #30456a;
+    --background-level-info-tint-soft: #28364a;
+    --background-level-positive-tint-normal: #355034;
+    --background-level-telemed-accent-normal: #9a5ffd;
+    --background-level-telemed-tint-normal: #3d2860;
+    --background-level-warning-tint-normal: #4b3424;
+    --background-surface-base: #1a1a1a;
+    --background-surface-canvas: #0d0d0d;
+    --background-surface-glass-opacity: #5d5e6380;
+    --background-surface-inset: #0d0d0d;
+    --background-surface-overlay-popover: #272728;
+    --background-surface-raised: #272728;
+    --background-wrapper-base-accent-default: #313132;
+    --background-wrapper-base-tint-default: #313132;
+    --background-wrapper-brand-tint-default: #213a3e;
+    --background-wrapper-controls-base: #1a1a1a;
+    --border-base-inverse: #171717;
+    --border-base-normal: #3f4045;
+    --border-base-strong: #5d5e63;
+    --border-brand-normal: #61b7c6;
+    --border-commercial-soft: #f3aa00;
+    --content-base-normal: #ffffff;
+    --content-base-soft: #aaaaaf;
+    --content-brand-normal: #61b7c6;
+    --content-brand-soft: #31858c;
+    --content-brand-strong: #88c5ce;
+    --content-commercial-normal: #ffc63d;
+    --content-commercial-strong: #ffda70;
+    --content-info-normal: #66a3ff;
+    --content-inverse: #1a1a1a;
+    --content-negative-strong: #ffbdbd;
+    --content-positive-strong: #baebb9;
+    --content-telemed-normal: #9a5ffd;
+    --content-telemed-strong: #c6a5fe;
+    --content-warning-strong: #ffdfba;
+  }
 }

@@ -175,16 +175,11 @@ const medicalCollections = {
 
 function medcard() {
   const results = patientDocs();
-  const ready = results.filter((doc) => doc.status === 'ready').slice(0, 3);
-  const pending = results.filter((doc) => doc.status === 'processing').slice(0, 3);
-  const failed = results.filter((doc) => doc.status === 'error').slice(0, 3);
+  const latest = results.slice(0, 3);
   return `${mainHead('medcard')}<div class="content medical-islands">
     <section class="medical-island medical-list analyzes-card" aria-labelledby="analyzes-title">
       <h2 id="analyzes-title">${link('labs', `${medcardIllustration('labs')}<span class="row-text"><strong>Анализы <span class="analyzes-count" aria-label="Результатов: ${results.length}">${fmt(results.length)}</span></strong><span>Результаты и динамика показателей</span></span>${icon('chevron', 20)}`, 'file-row analyzes-link')}</h2>
-      ${ready.length ? `<section class="analyzes-recent" aria-labelledby="analyzes-recent-title"><h3 id="analyzes-recent-title">Готовые результаты</h3>${ready.map(reportRow).join('')}</section>` : '<p class="analyzes-empty">Здесь появятся готовые результаты анализов.</p>'}
-      ${pending.length ? `<section class="analyzes-recent" aria-labelledby="analyzes-pending-title"><h3 id="analyzes-pending-title">Ожидают расшифровки</h3>${pending.map(reportRow).join('')}</section>` : ''}
-      ${failed.length ? `<section class="analyzes-recent" aria-labelledby="analyzes-failed-title"><h3 id="analyzes-failed-title">Требуют внимания</h3>${failed.map(reportRow).join('')}</section>` : ''}
-      ${link('labs', 'Все анализы' + icon('chevron', 16), 'text-button analyzes-all')}
+      ${latest.length ? `<section class="analyzes-recent" aria-labelledby="analyzes-recent-title"><h3 id="analyzes-recent-title">Последние результаты</h3>${latest.map(reportRow).join('')}</section>` : '<p class="analyzes-empty">Здесь появятся результаты анализов.</p>'}
     </section>
     ${Object.entries(medicalCollections).map(([key, { title, detail, glyph }]) => `<div class="medical-island medical-list">${fileRow(`collection/${key}`, title, detail, glyph, { illustration: key })}</div>`).join('')}
   </div><div class="medcard-add">${action('add-medical-item', `${icon('plus', 20)} Добавить`, 'button primary full')}</div>`;

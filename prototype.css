@@ -469,21 +469,21 @@ button.file-row { width: 100%; border: 0; background: none; font: inherit; color
 .tabbar { --tab-fade: #f4f5f6; height: var(--tabbar-height); padding: 16px 0 max(25px, env(safe-area-inset-bottom)); align-items: flex-end; background: linear-gradient(0deg, var(--tab-fade) 0%, color-mix(in srgb, var(--tab-fade) 0%, transparent) 81.553%); }
 :root[data-theme="dark"] .tabbar { --tab-fade: #1a1a1a; }
 .tabbar::before { content: none; }
-.tabbar-pill { display: flex; align-items: center; width: 360px; max-width: calc(100% - 8px); flex-shrink: 0; padding: 4px; border-radius: 1000px; overflow: clip; backdrop-filter: blur(8px);
+.tabbar-pill { display: flex; align-items: center; width: calc(100% - 42px); flex-shrink: 0; padding: 4px; border-radius: 1000px; overflow: clip; backdrop-filter: blur(8px);
   /* Figma renders the «Glass Effect» inset shadows as a light rim: white top line, #eeeff1 body, white bottom highlight (sampled from the 439:109521 render). */
   background: linear-gradient(180deg, #fefefe 0, #f6f8f9 1px, #f1f3f3 3px, #eeeff1 6px, #eeeff1 50px, #f6f8f9 55px, #fdfdff 58px, #fff 59px, #fff 100%); }
 :root[data-theme="dark"] .tabbar-pill { background: var(--background-surface-glass-opacity); box-shadow: inset 0 40px 10px -40px #282828, inset 0 -40px 10px -40px #282828, inset 0 40px 30px -40px #e6e6e6; }
-.tabbar a { position: relative; display: block; flex: 0 0 auto; width: 76px; height: 54px; padding: 0; font-size: 8px; line-height: 10px; font-weight: 500; text-align: center; color: var(--content-base-normal); }
+.tabbar a { position: relative; display: block; flex: 76 1 0; min-width: 0; width: auto; height: 54px; padding: 0; font-size: 8px; line-height: 10px; font-weight: 500; text-align: center; color: var(--content-base-normal); }
 :root[data-theme="dark"] .tabbar a { font-size: 9px; line-height: 11px; }
 .tabbar a + a { margin-left: -8px; }
-.tabbar a:nth-child(1) { width: 72px; }
-.tabbar a:nth-child(5) { width: 74px; }
+.tabbar a:nth-child(1) { flex-grow: 72; }
+.tabbar a:nth-child(5) { flex-grow: 74; }
 .tabbar .tab-icon { position: absolute; left: 6px; right: 6px; top: 3.25px; width: auto; height: 28px; display: flex; align-items: center; justify-content: center; }
 .tabbar a > span:last-child { position: absolute; left: 6px; right: 6px; top: 34.75px; }
 .tabbar a:nth-child(1) .tab-icon { top: 3px; }
 .tabbar a:nth-child(1) > span:last-child { top: 34.5px; }
 .tabbar a:is(:nth-child(3), :nth-child(4)) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5px; padding: 6px 6px 7px; }
-.tabbar a:nth-child(3) { width: 86px; }
+.tabbar a:nth-child(3) { flex-grow: 86; }
 .tabbar a:is(:nth-child(3), :nth-child(4)) :is(.tab-icon, span:last-child) { position: relative; left: auto; right: auto; top: auto; width: 100%; flex-shrink: 0; }
 .tabbar a[aria-current] { border-radius: 100px; background: #e2e3e4; }
 :root[data-theme="dark"] .tabbar a[aria-current] { background: rgba(13, 13, 13, .55); }
@@ -499,9 +499,18 @@ button.file-row { width: 100%; border: 0; background: none; font: inherit; color
 .order-cta.telemed { background: var(--background-level-telemed-accent-normal); }
 
 
-@media (max-width: 424px) {
-  .tabbar { padding-inline: 8px; }
-  .tabbar-pill a:nth-child(n) { flex: 1 1 0; width: auto; margin-left: 0; padding-inline: 2px; }
-  .tabbar-pill a:nth-child(3) { flex: 1.15 1 0; }
-  .tabbar-pill a:not(:nth-child(3), :nth-child(4)) > span:last-child { inset-inline: 2px; }
+
+/* iPhone mockup (iPhone 16 Pro: 402×874 pt screen). Desktop only; on a phone the prototype fills the screen. */
+@media (min-width: 560px) and (min-height: 700px) {
+  :root { --device-frame-width: 426px; --device-bezel: 12px; --device-radius: 67px; }
+  .app { max-height: calc(874px + 2 * var(--device-bezel)); margin-block: auto; border-color: #050505; box-shadow: 0 0 0 2px #3c3c3e, 0 0 0 3px #1c1c1e, 0 30px 80px color-mix(in srgb, #000 22%, transparent); }
+  .app::before { content: ''; position: absolute; z-index: 20; top: 11px; left: 50%; translate: -50% 0; width: 126px; height: 37px; border-radius: 20px; background: #000; pointer-events: none; }
+  .status-bar { height: 54px; padding: 0 32px 0 44px; }
+  .app::after { content: ''; position: absolute; z-index: 20; bottom: 8px; left: 50%; translate: -50% 0; width: 134px; height: 5px; border-radius: 3px; background: #000; pointer-events: none; }
+  :root[data-theme="dark"] .app::after { background: #fff; }
+}
+@media (max-width: 559.98px), (max-height: 699.98px) {
+  :root { --device-gutter: 0px; --device-bezel: 0px; --device-radius: 0px; --device-frame-width: 100vw; }
+  body { padding: 0; }
+  .app { box-shadow: none; }
 }

@@ -1,5 +1,5 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
-import { homeScreen } from './home-screen.js?v=ai-2';
+import { homeScreen } from './home-screen.js?v=cards-2';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -161,20 +161,51 @@ function withCta(item, body, cls) {
   return `<div class="${cls} order-card-cta">${link(`order/${item.id}`, body, 'order-card-link')}${action(name, label, `button order-cta ${tone}`, item.id)}</div>`;
 }
 
-function requestCard(item) {
-  return withCta(item, `<div class="order-top">${badge(recordSymbol + item.status, 'request-sent')}${uiIcon('chevron')}</div>
-    <div class="order-label"><div class="order-title"><h3>${item.title}</h3><span>${fmt(item.price)} ₽</span></div><span>${item.doctor} · ${item.place}</span></div>
-    <div class="order-note">Предварительная запись · ${item.time}</div>${attentionLine(item)}`, 'order-card request-card');
+// Record card (agreed with Artem 2026-12-04): status → title + patient → who/where with photo → one context line → attention → one CTA.
+const plural = (n, one, few, many) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many}`;
+function relativeDay(item) {
+  const days = Math.round((Date.parse(item.date) - demoToday) / 864e5);
+  return days === 0 ? 'Сегодня' : days === 1 ? 'Завтра' : days === 2 ? 'Послезавтра' : dateText(item.date);
 }
-
+const metro = (item) => item.landmark ? `м. ${item.landmark.replace(' · ', ', ')}` : '';
+function recordStatus(item) {
+  if (item.group === 'requests') return badge(recordSymbol + item.status, 'request-sent');
+  if (item.status === 'Отменена') return badge(`${icon('close', 14)}Отменена`, 'warn order-state');
+  if (item.group === 'upcoming') return badge(`${icon('check', 14)}${item.status}`, 'good order-state');
+  return badge(orderStatusLabel(item), 'neutral order-state');
+}
+function recordWho(item) {
+  const photo = item.photo ? `records/${item.photo}` : item.portrait ? 'records/doctor-sokolova.jpg' : 'records/clinic.png';
+  const name = item.type === 'lab' ? item.place : item.doctor || item.place;
+  const sub = item.type === 'online' ? `Онлайн · ${item.specialty}` : item.type === 'lab' ? 'Лаборатория' : [item.specialty, item.doctor ? item.place : ''].filter(Boolean).join(' · ');
+  return `<div class="order-who"><img class="order-photo" src="./assets/${photo}" width="40" height="40" alt=""><span><strong>${escape(name)}</strong><small>${escape(sub)}</small></span></div>`;
+}
+function recordContext(item) {
+  const upcoming = item.group !== 'history';
+  const when = `${relativeDay(item)} в ${item.time}`;
+  if (item.status === 'Отменена') return '';
+  if (item.type === 'online') return upcoming
+    ? `${icon('clock', 16)}<span>${when}</span>${item.unread ? `<b class="order-unread">${plural(item.unread, 'новое сообщение', 'новых сообщения', 'новых сообщений')}</b>` : ''}`
+    : `${icon('file', 16)}<span>${item.conclusion ? 'Медзаключение готово' : 'Чат сохранён'}</span>`;
+  if (item.type === 'lab') {
+    const total = item.tests?.length || 1;
+    if (upcoming) return `${icon('vial', 16)}<span>${plural(total, 'анализ', 'анализа', 'анализов')} · ${relativeDay(item).toLocaleLowerCase('ru')} до ${item.collectionUntil}</span>`;
+    if (item.labState === 'withheld') return `${icon('file', 16)}<span>Бланк не передан</span>`;
+    const ready = item.labState === 'partial' ? 1 : total;
+    return `${icon('check', 16)}<span>Готово ${ready} из ${total}</span>`;
+  }
+  if (upcoming) return `${icon('clock', 16)}<span>${when}${metro(item) ? ` · ${metro(item)}` : ''}</span>`;
+  return `${icon('file', 16)}<span>${item.conclusion ? 'Заключение готово' : `${dateText(item.date)}, ${item.time}`}</span>`;
+}
 function orderCard(item) {
-  if (item.group === 'requests') return requestCard(item);
-  const typeIcon = { online: () => recordSymbol, doctor: () => icon('calendar', 16), lab: () => icon('vial', 16) }[item.type]();
-  const subtitle = item.type === 'online' ? item.doctor || item.place : [item.doctor, item.place].filter(Boolean).join(' · ');
-  const flagged = !!attentionReason(item);
-  const note = [item.group === 'upcoming' && item.time, !flagged && orderStatusLabel(item), item.group === 'upcoming' && item.method !== 'Онлайн' && item.method].filter(Boolean).join(' · ');
-  const body = `<div class="order-top">${badge(typeIcon + appointmentType[item.type], `order-type ${item.type}`)}${uiIcon('chevron')}</div><div class="order-label"><h3>${item.listTitle || item.title}</h3><span>${subtitle}</span></div>${note ? `<div class="order-note">${note}</div>` : ''}${attentionLine(item)}`;
-  return withCta(item, body, 'order-card');
+  const patient = profiles[item.patient];
+  const context = recordContext(item);
+  const reason = attentionReason(item);
+  const attention = reason && !reason.startsWith('Результаты готовы') && !reason.startsWith('Готова часть') ? attentionLine(item) : '';
+  const body = `<div class="order-top">${recordStatus(item)}${uiIcon('chevron')}</div>
+    <div class="order-title"><h3>${item.listTitle || item.title}</h3><span class="order-patient">${avatar(item.patient)}${escape(patient?.full || '')}</span></div>
+    ${recordWho(item)}${context ? `<div class="order-context">${context}</div>` : ''}${attention}`;
+  return withCta(item, body, `order-card${item.group === 'requests' ? ' request-card' : ''}`);
 }
 
 function recordDays(items, newestFirst) {
@@ -333,7 +364,7 @@ function visitDetails(item) {
   const online = item.type === 'online';
   const visitTitle = online ? item.title : 'Консультация врача';
   const doctor = item.doctor || item.specialty || item.title;
-  const portrait = item.portrait ? '<img class="visit-doctor" src="./assets/visit-doctor.jpg" alt="">' : `<span class="visit-doctor visit-avatar">${icon('person')}</span>`;
+  const portrait = item.portrait ? `<img class="visit-doctor" src="./assets/${item.photo ? `records/${item.photo}` : 'visit-doctor.jpg'}" alt="">` : `<span class="visit-doctor visit-avatar">${icon('person')}</span>`;
   const documentsList = item.conclusion ? fileRow('document/conclusion', 'Заключение терапевта', 'После приёма', 'clipboard') : '';
   const attachment = item.attachment ? action('view-visit-sample', `${uiIcon('pdf')} Пример документа ${uiIcon('chevron')}`, 'visit-attachment', item.id) : '';
   return `${orderHeader()}<div class="content order-content visit-details">

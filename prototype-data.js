@@ -10,12 +10,12 @@ export const appointments = [
   },
   {
     id: 'checkup', patient: 'self', group: 'upcoming', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-12-06', time: '09:10', status: 'Подтверждена', method: 'РТЗ', pending: true,
-    address: 'Примерный проспект, 12', collectionUntil: '19:30',
+    address: 'Примерный проспект, 12', landmark: 'Северная · 1,3 км', collectionUntil: '19:30', tests: ['Общий анализ крови', 'ТТГ', 'Свободный Т4'],
   },
   {
-    id: 'telemed', patient: 'self', group: 'upcoming', type: 'online', title: 'Онлайн-консультация', specialty: 'Терапевт', place: 'НаПоправку', date: '2026-12-09', time: '19:00', status: 'Подтверждена', method: 'Онлайн',
-    listTitle: 'Консультация терапевта',
-    doctor: 'Марина Владимировна Соколова', portrait: true, price: 1290, created: '3 декабря 2026, 15:30',
+    id: 'telemed', patient: 'self', group: 'upcoming', type: 'online', title: 'Онлайн-консультация', specialty: 'Дерматолог', place: 'НаПоправку', date: '2026-12-04', time: '23:30', status: 'Подтверждена', method: 'Онлайн',
+    listTitle: 'Консультация дерматолога', unread: 2, photo: 'doctor-tartina.png',
+    doctor: 'Анна Анатольевна Тартина', portrait: true, price: 1290, created: '3 декабря 2026, 15:30',
   },
   {
     id: 'nov-lab', patient: 'self', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-11-28', time: '08:40', status: 'Результаты готовы', doc: 'nov',
@@ -30,11 +30,11 @@ export const appointments = [
   },
   {
     id: 'telemed-past', patient: 'self', group: 'history', type: 'online', title: 'Онлайн-консультация', specialty: 'Терапевт', place: 'НаПоправку', date: '2026-11-18', time: '20:00', status: 'Завершена', method: 'Онлайн',
-    listTitle: 'Консультация терапевта', doctor: 'Марина Владимировна Соколова', portrait: true, price: 1290, created: '17 ноября 2026, 12:05',
+    listTitle: 'Консультация терапевта', doctor: 'Марина Владимировна Соколова', portrait: true, conclusion: true, price: 1290, created: '17 ноября 2026, 12:05',
   },
   { id: 'cancelled', listHidden: true, patient: 'self', group: 'history', type: 'doctor', title: 'Приём у эндокринолога', place: 'Клиника «Север»', date: '2026-09-08', time: '16:00', status: 'Отменена' },
   { id: 'child-lab', listHidden: true, patient: 'child', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-11-24', time: '09:00', status: 'Результаты готовы', doc: 'child-test' },
-  { id: 'child-doctor', patient: 'child', group: 'upcoming', type: 'doctor', title: 'Приём у педиатра', place: 'Клиника «Север»', date: '2026-12-07', time: '15:30', status: 'Подтверждена', method: 'По телефону' },
+  { id: 'child-doctor', patient: 'child', group: 'upcoming', type: 'doctor', title: 'Приём у педиатра', place: 'Клиника «Север»', date: '2026-12-07', time: '15:30', status: 'Подтверждена', method: 'По телефону', specialty: 'Педиатр', landmark: 'Северная · 250 м' },
 ];
 
 export const markers = {

@@ -593,3 +593,20 @@ a.order-cta { display: flex; align-items: center; justify-content: center; }
 :root:not([data-theme="dark"]) .ai-flag-arrow.high { color: #a85400; }
 .ai-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .ai-links .ai-link { min-height: 36px; }
+
+/* Record card v2: photo row and one context line */
+.order-card .order-title { margin-top: 12px; align-items: center; }
+.order-card .order-title h3 { min-width: 0; }
+.order-patient { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--content-base-soft); font-size: 13px; line-height: 16px; font-weight: 500; }
+.order-patient .avatar { width: 20px; height: 20px; border-radius: 50%; }
+.order-who { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.order-photo { flex: none; width: 40px; height: 40px; border-radius: 12px; object-fit: cover; background: #f1ebff; }
+.order-who span { display: grid; min-width: 0; }
+.order-who strong { font-size: 14px; line-height: 18px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order-who small { color: var(--content-base-soft); font-size: 13px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order-context { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--background-level-base-tint-normal); color: var(--content-base-normal); font-size: 14px; line-height: 18px; font-weight: 600; }
+.order-context > .icon { flex: none; color: var(--content-base-soft); }
+.order-unread { margin-left: auto; padding: 2px 8px; border-radius: 10px; background: var(--background-level-telemed-accent-normal); color: #fff; font-size: 12px; line-height: 16px; font-weight: 600; }
+.order-card .order-state { border-radius: 16px; padding: 6px 12px; font-size: 13px; }
+.order-card .order-attention { margin-top: 12px; }
+.order-context > span { flex: 1 1 auto; min-width: 0; }

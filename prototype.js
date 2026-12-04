@@ -1,4 +1,5 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
+import { preparationContent } from './preparation.js';
 import { homeScreen } from './home-screen.js?v=cards-4';
 
 const screen = document.querySelector('#screen');
@@ -158,7 +159,11 @@ function recordCta(item) {
 }
 function withCta(item, body, cls, meta = '') {
   const [name, label, tone] = recordCta(item);
-  return `<div class="${cls} order-card-cta">${link(`order/${item.id}`, body, 'order-card-link')}${action(name, label, `button order-cta ${tone}`, item.id)}${meta}</div>`;
+  const buttonClass = `button order-cta ${tone}`;
+  const recordAction = name === 'preparation'
+    ? link(`preparation/${item.id}`, label, buttonClass)
+    : action(name, label, buttonClass, item.id);
+  return `<div class="${cls} order-card-cta">${link(`order/${item.id}`, body, 'order-card-link')}${recordAction}${meta}</div>`;
 }
 
 // Record card (agreed with Artem 2026-12-04): status → title + patient → who/where with photo → one context line → attention → one CTA.
@@ -416,7 +421,7 @@ function labOrderDetails(item) {
     <div class="order-title"><h2>${item.title}</h2>${prices}</div>
     ${item.pointsUsed ? `<div class="lab-order-paid">${orderAsset('order-points')} Оплачено частично баллами</div>` : ''}
     ${labOrderResults(item, doc)}
-    ${item.status === 'Отменена' ? '' : action('preparation', '<span class="order-prep-art"><img src="./assets/order-preparation.png" alt=""></span><span>Подготовка к анализам</span>' + uiIcon('chevron'), 'order-prep', item.id)}
+    ${item.status === 'Отменена' ? '' : link(`preparation/${item.id}`, '<span class="order-prep-art"><img src="./assets/order-preparation.png" alt=""></span><span>Подготовка к анализам</span>' + uiIcon('chevron'), 'order-prep')}
     ${orderPlace(item)}${orderRewards(item.reward)}${item.status === 'Отменена' ? '' : orderMap(item)}
     <div class="button-stack order-actions">
       ${manageOrder(item)}
@@ -429,6 +434,14 @@ function labOrderDetails(item) {
 
 function orderPage(item) {
   return item.type === 'lab' ? labOrderDetails(item) : visitDetails(item);
+}
+
+function preparationPage(orderId) {
+  const item = findOrder(orderId);
+  const labOrder = item?.type === 'lab' ? item : null;
+  const back = labOrder ? `order/${labOrder.id}` : 'records';
+  return `${titleBar('Подготовка к анализам', back)}${preparationContent(labOrder?.tests, icon, escape)}
+    <div class="preparation-footer"><a href="${href(back)}" class="button primary full" data-back>Отлично</a></div>`;
 }
 
 function reportPage(doc) {
@@ -614,6 +627,7 @@ function render(move = false) {
   const views = {
     home: homeScreen, records, medcard, labs, about: aboutPage,
     order: () => record ? orderPage(record) : unavailable(),
+    preparation: () => preparationPage(id),
     report: () => record ? reportPage(record) : unavailable(),
     original: () => record ? original(record) : unavailable(),
     marker: () => markers[id] ? markerPage(id) : unavailable(),
@@ -807,7 +821,6 @@ const actions = {
   reschedule: (id) => openSheet('Перенос записи', `<form id="reschedule-form" class="form-stack"><label>Новая дата<input name="date" type="date" min="2026-12-05" value="${findOrder(id).date}" required></label><label>Время<input name="time" type="time" value="${findOrder(id).time}" required></label><button class="button primary full" type="submit">Сохранить</button></form>`, { id }),
   repeat: (id) => openSheet('Повторная запись', `<p>${findOrder(id).title} · ${findOrder(id).place}</p>${button('home', 'Перейти к поиску', 'primary full')}`),
   directions: (id) => openSheet('Адрес клиники', `<p>${findOrder(id).place} · ${findOrder(id).address || 'Примерный проспект, 8'}</p><p>Демонстрационный адрес</p>`),
-  preparation: () => openSheet('Подготовка к анализам', '<p>Требования к подготовке зависят от состава заказа. В приложении здесь будут инструкции лаборатории для этих анализов.</p>'),
   'join-online': (id) => openSheet('Онлайн-консультация', `<p>Начало ${dateText(findOrder(id).date)} в ${findOrder(id).time}.</p><p>Это демонстрация входа в консультацию.</p>`),
   'demo-search': () => openSheet('Поиск', '<p>Поиск врачей и клиник находится за пределами этого прототипа.</p>'),
   ask: recordMessage,
@@ -863,7 +876,7 @@ function showRoute() {
 
 function navigate(hash, anchor) {
   const entry = { ...history.state };
-  if (['home', 'records', 'medcard', 'labs', 'marker'].includes(route()[0])) {
+  if (['home', 'records', 'medcard', 'labs', 'marker'].includes(route()[0]) || anchor?.matches('.order-prep')) {
     const { patient, recordKinds, recordPatients, query, listMode } = state;
     const focusHref = anchor?.getAttribute('href');
     entry.view = { patient, recordKinds, recordPatients, query, listMode, scrollY: deviceScroll.scrollTop, focusHref, focusIndex: linksTo(focusHref).indexOf(anchor) };

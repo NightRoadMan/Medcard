@@ -36,6 +36,7 @@ const paths = {
   image: 'M3 4h18v16H3V4Zm0 12 5-5 4 4 3-3 6 6m-5-9h.01', refresh: 'M20 8a9 9 0 1 0 1 7m-1-12v5h-5',
 };
 const icon = (name, size = 24) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+const uiIcon = (name) => `<img class="icon ui-icon" src="./assets/ui-${name}.svg" width="24" height="24" alt="">`;
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const dateText = (date, year = false) => date ? `${dateFormatter.format(new Date(date))}${year ? ` ${date.slice(0, 4)}` : ''}` : 'Дата не указана';
 const fmt = (value) => numberFormatter.format(value);
@@ -62,7 +63,7 @@ function persist() {
 }
 
 function titleBar(title, back = '', right = '') {
-  return `<header class="topbar"><div class="topbar-leading">${back ? `<a class="circle back" href="${href(back)}" data-back aria-label="Назад">${icon('back', 21)}</a>` : ''}</div><h1>${title}</h1><div class="topbar-trailing">${right}</div></header>`;
+  return `<header class="topbar"><div class="topbar-leading">${back ? `<a class="circle back" href="${href(back)}" data-back aria-label="Назад">${uiIcon('back')}</a>` : ''}</div><h1>${title}</h1><div class="topbar-trailing">${right}</div></header>`;
 }
 
 function mainHead(section) {
@@ -80,13 +81,19 @@ function footer(active) {
 }
 
 const kinds = [['all', 'Все'], ['doctor', 'Приёмы'], ['online', 'Онлайн'], ['lab', 'Анализы']];
-const appointmentIcon = { doctor: 'doctor', lab: 'vial', online: 'online' };
 const appointmentType = { doctor: 'Очный приём', lab: 'Анализы', online: 'Онлайн-консультация' };
-const orderTone = (item) => item.group === 'attention' ? 'warn' : item.doc || item.group === 'upcoming' ? 'good' : 'neutral';
+function orderTone(item) {
+  if (item.group === 'attention') return 'warn';
+  if (item.labState === 'partial') return 'progress';
+  return item.doc || item.group === 'upcoming' ? 'good' : 'neutral';
+}
 function orderCard(item) {
-  const attention = item.group === 'attention';
-  const channel = { 'РТЗ': 'РТЗ', 'По телефону': 'по телефону' }[item.method];
-  return link(`order/${item.id}`, `<div class="order-top"><div class="glyph ${item.type}">${icon(appointmentIcon[item.type], 22)}</div><div class="order-label"><h3>${item.title}</h3><span>${item.specialty ? `${item.specialty} · ` : ''}${item.place}</span></div>${icon('chevron', 18)}</div><div class="order-bottom"><span class="order-date">${dateText(item.date)}${item.group !== 'history' ? `, ${item.time}` : ''}</span><div class="order-state">${badge(`${attention ? icon('clock', 13) : item.doc ? icon('check', 13) : ''}${item.status}`, orderTone(item))}${channel && item.group !== 'history' ? `<small>${channel}</small>` : ''}</div></div>`, `order-card ${attention ? 'attention-card' : ''}`);
+  const channel = { 'РТЗ': 'РТЗ', 'По телефону': 'По телефону' }[item.method];
+  const showTime = item.group !== 'history';
+  const tone = orderTone(item);
+  const leading = ['warn', 'progress'].includes(tone) ? icon('clock', 14) : tone === 'good' ? icon('check', 14) : '';
+  const date = dateText(item.date) + (showTime ? `, ${item.time}` : '');
+  return link(`order/${item.id}`, `<div class="order-top">${badge(leading + item.status, tone)}${uiIcon('chevron')}</div><div class="order-label"><h3>${item.title}</h3><span>${item.specialty ? `${item.specialty} · ` : ''}${item.place}</span></div><div class="order-bottom"><span class="order-date">${date}</span>${channel && showTime ? `<small>${channel}</small>` : ''}</div>`, 'order-card');
 }
 
 function records() {
@@ -99,12 +106,13 @@ function records() {
 }
 
 function fileRow(dest, title, detail, glyph = 'file', extra = '') {
-  return link(dest, `<span class="glyph small ${glyph === 'trend' ? 'mint' : 'soft'}">${icon(glyph, 20)}</span><span class="row-text"><strong>${title}</strong><span>${detail}</span>${extra}</span>${icon('chevron', 18)}`, 'file-row');
+  const glyphMarkup = ['pdf', 'download'].includes(glyph) ? uiIcon(glyph) : icon(glyph, 22);
+  return link(dest, `<span class="row-icon ${glyph}">${glyphMarkup}</span><span class="row-text"><strong>${title}</strong><span>${detail}</span>${extra}</span>${uiIcon('chevron')}`, 'file-row');
 }
 
 function medcard() {
   const latest = patientDocs().find((doc) => doc.status === 'ready');
-  return `${mainHead('medcard')}<div class="content medcard"><section class="analyzes-card"><div class="analyzes-top"><div class="glyph mint">${icon('vial', 25)}</div><div><h2>Анализы</h2><p>Результаты и динамика показателей</p></div></div><div class="analyzes-actions">${button('labs', 'Все анализы')}${action('upload', `${icon('plus', 20)} Добавить`, 'button white')}</div></section>
+  return `${mainHead('medcard')}<div class="content medcard"><section class="analyzes-card"><div class="analyzes-top"><h2>Анализы</h2><p>Результаты и динамика показателей</p></div><div class="analyzes-actions">${button('labs', 'Все анализы')}${action('upload', `${uiIcon('plus')} Добавить`, 'button secondary')}</div></section>
   ${latest ? `<section class="stack">${sectionHead('Последний результат')}<div class="panel list-panel">${reportRow(latest)}</div></section>` : `<section>${empty('Анализов пока нет', 'Добавьте файл с результатами.', 'vial')}</section>`}
   <section class="stack">${sectionHead('Медицинские данные')}<div class="panel list-panel">${fileRow('collection/conclusion', 'Заключения', 'После приёмов и консультаций', 'clipboard')}${fileRow('collection/document', 'Документы', 'Справки, выписки и другие файлы', 'folder')}${fileRow('collection/exam', 'Результаты обследований', 'ЭКГ, УЗИ и другие обследования', 'file')}</div></section></div>`;
 }
@@ -130,7 +138,7 @@ function labRows() {
 }
 
 function labs() {
-  return `${titleBar('Анализы', 'medcard', action('upload', `<span class="sr-only">Добавить анализ</span>${icon('plus', 22)}`, 'circle'))}<div class="content detail-content"><div class="context-row"><span>Пациент</span>${action('patient', `${profiles[state.patient].name}${icon('down', 15)}`, 'text-button')}</div><div class="segmented" aria-label="Как показать анализы">${[['reports', 'Результаты'], ['markers', 'Показатели']].map(([key, label]) => action('lab-mode', label, state.listMode === key ? 'selected' : '', key)).join('')}</div><label class="search-field">${icon('search', 20)}<input type="search" id="lab-search" placeholder="Поиск по анализам и показателям" aria-label="Поиск по анализам и показателям" value="${escape(state.query)}"></label><section class="stack" id="lab-list">${labRows()}</section></div>`;
+  return `${titleBar('Анализы', 'medcard', action('upload', `<span class="sr-only">Добавить анализ</span>${uiIcon('plus')}`, 'circle'))}<div class="content detail-content"><div class="context-row"><span>Пациент</span>${action('patient', `${profiles[state.patient].name}${icon('down', 15)}`, 'text-button')}</div><div class="segmented" aria-label="Как показать анализы">${[['reports', 'Результаты'], ['markers', 'Показатели']].map(([key, label]) => action('lab-mode', label, state.listMode === key ? 'selected' : '', key)).join('')}</div><label class="search-field">${icon('search', 20)}<input type="search" id="lab-search" placeholder="Поиск по анализам и показателям" aria-label="Поиск по анализам и показателям" value="${escape(state.query)}"></label><section class="stack" id="lab-list">${labRows()}</section></div>`;
 }
 
 function orderPage(item) {
@@ -138,15 +146,18 @@ function orderPage(item) {
   const pending = item.labState === 'partial' || item.pending;
   const withheld = item.labState === 'withheld';
   const cancelled = item.status === 'Отменена';
+  const tone = orderTone(item);
+  const statusIcon = ['warn', 'progress'].includes(tone) ? 'clock' : tone === 'good' ? 'check' : 'info';
   const typeAction = cancelled ? '' : {
     doctor: item.group !== 'history' ? action('directions', `${icon('pin', 19)} Построить маршрут`, 'button secondary', item.id) : '',
     online: item.group === 'upcoming' ? action('join-online', `${icon('online', 19)} Войти в консультацию`, 'button primary', item.id) : '',
     lab: item.group !== 'history' ? action('preparation', `${icon('clipboard', 19)} Подготовка к анализам`, 'button secondary', item.id) : '',
   }[item.type];
-  const resultRows = doc ? `<div class="panel list-panel">${fileRow(`report/${doc.id}`, escape(doc.title), 'Бланк получен · ' + statusMap[doc.status][0], 'file')}${fileRow(`original/${doc.id}`, 'Открыть бланк', 'Исходный документ', 'download')}${pending ? `<div class="inline-status">${icon('clock', 19)}<span>Остальные результаты ожидаются</span></div>` : ''}</div>` : '';
+  const resultRows = doc ? `<div class="panel list-panel">${fileRow(`report/${doc.id}`, escape(doc.title), 'Бланк получен · ' + statusMap[doc.status][0], 'pdf')}${fileRow(`original/${doc.id}`, 'Открыть бланк', 'Исходный документ', 'download')}${pending ? `<div class="inline-status">${icon('clock', 19)}<span>Остальные результаты ожидаются</span></div>` : ''}</div>` : '';
   const results = item.type !== 'lab' || cancelled ? '' : `<section class="stack">${sectionHead('Результаты')}${doc ? resultRows : `<div class="panel padded"><p>${withheld ? 'Лаборатория не передала бланк' : 'Бланк ожидается'}</p><small>${withheld ? 'Запросите результат в личном кабинете или на стойке лаборатории. Затем его можно добавить в Медкарту.' : 'Он появится в деталях заказа после получения из лаборатории.'}</small>${withheld ? action('upload', `${icon('plus', 18)} Добавить в Медкарту`, 'button secondary full') : ''}</div>`}</section>`;
-  return `${titleBar('Детали записи', 'records')}<div class="content detail-content"><div class="banner ${orderTone(item)}">${icon(item.group === 'attention' ? 'clock' : item.doc ? 'check' : 'info', 20)}<strong>${item.status}</strong></div><section class="panel padded order-detail"><div class="order-detail-head"><div class="glyph ${item.type}">${icon(appointmentIcon[item.type])}</div><div><h2>${item.title}</h2><p>${appointmentType[item.type]}</p></div></div><div class="meta-row">${icon('calendar', 20)}<div><strong>${dateText(item.date, true)} в ${item.time}</strong><small>${item.method ? `Подтверждение · ${item.method}` : appointmentType[item.type]}</small></div></div><div class="meta-row">${icon('pin', 20)}<div><strong>${item.place}</strong>${item.address ? `<small>${item.address}</small>` : ''}</div></div><div class="meta-row">${icon('person', 20)}<div><strong>${profiles[item.patient].full}</strong><small>Пациент</small></div></div></section>
-  ${results}${cancelled ? '<div class="panel padded"><h2>Запись отменена</h2><p>При необходимости можно выбрать новую дату.</p></div>' : ''}${item.conclusion ? `<section class="stack">${sectionHead('Медкарта')}<div class="panel list-panel">${fileRow('document/conclusion', 'Заключение терапевта', 'После приёма', 'clipboard')}</div></section>` : ''}
+  return `${titleBar('Детали записи', 'records')}<div class="content detail-content order-content"><div class="banner ${tone}">${icon(statusIcon, 20)}<strong>${item.status}</strong></div><h2>${item.title}</h2>
+  ${results}<section class="order-detail" aria-label="Место, время и пациент"><div class="meta-row">${icon('calendar', 20)}<div><strong>${dateText(item.date, true)} в ${item.time}</strong><small>${item.method ? `Подтверждение · ${item.method}` : appointmentType[item.type]}</small></div></div><div class="meta-row">${icon('pin', 20)}<div><strong>${item.place}</strong>${item.address ? `<small>${item.address}</small>` : ''}</div></div><div class="meta-row">${icon('person', 20)}<div><strong>${profiles[item.patient].full}</strong><small>Пациент</small></div></div></section>
+  ${cancelled ? '<div class="panel padded"><h2>Запись отменена</h2><p>При необходимости можно выбрать новую дату.</p></div>' : ''}${item.conclusion ? `<section class="stack">${sectionHead('Медкарта')}<div class="panel list-panel">${fileRow('document/conclusion', 'Заключение терапевта', 'После приёма', 'clipboard')}</div></section>` : ''}
   <div class="button-stack">${item.group === 'attention' ? action('confirm', `${icon(item.method === 'По телефону' ? 'phone' : 'check', 19)} Подтвердить запись`, 'button primary', item.id) : ''}${typeAction}${item.group === 'upcoming' ? `${action('reschedule', 'Перенести запись', 'button secondary', item.id)}${action('cancel-order', 'Отменить запись', 'button quiet danger', item.id)}` : ''}${item.group === 'history' ? action('repeat', item.type === 'online' ? 'Обратиться повторно' : 'Записаться ещё раз', 'button primary', item.id) : ''}</div></div>`;
 }
 
@@ -156,12 +167,13 @@ function reportPage(doc) {
   const grouped = Map.groupBy(rowsOf(doc), (row) => markers[row.key].group);
   const stale = state.updated[doc.id]?.stale;
   const outliers = rowsOf(doc).filter((row) => stateOf(row)[1] === 'warn').length;
-  const result = doc.status === 'ready' ? `<section class="stack"><div class="insight"><div class="insight-title">${icon('sparkle', 20)}<h2>Комментарий ИИ</h2></div><p>${stale ? 'Значения изменились. Обновите комментарий с учётом правок.' : outliers ? 'В бланке есть показатели за пределами лабораторного диапазона. Откройте показатель, чтобы посмотреть его динамику и референс.' : 'Значения с указанным в бланке референсом находятся в лабораторном диапазоне.'}</p>${stale ? action('refresh-ai', `${icon('refresh', 18)} Обновить комментарий`, 'button white full', doc.id) : button(`chat/report/${doc.id}`, `${icon('sparkle', 18)} Обсудить с ИИ`, 'white full')}</div></section><section class="stack"><div class="section-head"><h2>Все показатели</h2>${action('edit-menu', 'Изменить', 'text-button', doc.id)}</div>${[...grouped].map(([group, rows]) => `<div class="panel measure-panel"><h3>${group}</h3>${rows.map((row) => {
+  const insight = `<section class="insight"><div class="insight-title">${icon('sparkle', 20)}<h2>Комментарий ИИ</h2></div><p>${stale ? 'Значения изменились. Обновите комментарий с учётом правок.' : outliers ? 'В бланке есть показатели за пределами лабораторного диапазона. Откройте показатель, чтобы посмотреть его динамику и референс.' : 'Значения с указанным в бланке референсом находятся в лабораторном диапазоне.'}</p>${stale ? action('refresh-ai', `${icon('refresh', 18)} Обновить комментарий`, 'button white full', doc.id) : button(`chat/report/${doc.id}`, `${icon('sparkle', 18)} Обсудить с ИИ`, 'white full')}</section>`;
+  const result = doc.status === 'ready' ? `<section class="stack"><div class="section-head"><h2>Все показатели</h2>${action('edit-menu', 'Изменить', 'text-button', doc.id)}</div>${[...grouped].map(([group, rows]) => `<div class="panel measure-panel"><h3>${group}</h3>${rows.map((row) => {
     const [label, style] = stateOf(row);
     const reference = refOf(row);
     return link(`marker/${row.key}`, `<div class="metric-copy"><strong>${markers[row.key].name}${row.key === 'tsh' ? ' (ТТГ)' : ''}</strong><small>${reference ? `${fmt(reference[0])}–${fmt(reference[1])} ${unitOf(row)}` : 'Референс не указан'}</small></div><div class="metric-number"><strong>${fmt(row.value)} <small>${unitOf(row)}</small></strong>${badge(label, style)}</div>${icon('chevron', 17)}`, 'measure');
-  }).join('')}</div>`).join('') || '<div class="panel padded">В этом результате пока нет значений.</div>'}</section>` : `<div class="panel padded"><h2>${doc.status === 'error' ? 'Проверьте исходный файл' : 'Извлекаем показатели'}</h2><p>${doc.status === 'error' ? 'Откройте бланк или замените его более чёткой копией.' : 'Бланк уже можно открыть. Показатели появятся после расшифровки.'}</p>${doc.status === 'error' ? action('upload', 'Заменить файл', 'button secondary full', doc.id) : action('finish-demo', 'Проверить расшифровку', 'button secondary full', doc.id)}</div>`;
-  return `${titleBar('Результат анализа', 'labs')}<div class="content detail-content"><section class="panel padded result-head">${badge(`${icon(doc.status === 'ready' ? 'check' : doc.status === 'processing' ? 'clock' : 'alert', 15)}${status}`, tone)}<h2>${escape(doc.title)}</h2>${meta}${!doc.date ? action('set-date', 'Указать дату сдачи', 'text-button', doc.id) : ''}<p>${doc.source}</p></section><div class="panel list-panel">${fileRow(`original/${doc.id}`, 'Исходный бланк', 'Бланк получен · PDF', 'file')}${doc.appointment ? fileRow(`order/${doc.appointment}`, 'К записи', 'Связанный заказ в лаборатории', 'calendar') : ''}</div>${result}</div>`;
+  }).join('')}</div>`).join('') || '<div class="panel padded">В этом результате пока нет значений.</div>'}</section>${insight}` : `<div class="panel padded"><h2>${doc.status === 'error' ? 'Проверьте исходный файл' : 'Извлекаем показатели'}</h2><p>${doc.status === 'error' ? 'Откройте бланк или замените его более чёткой копией.' : 'Бланк уже можно открыть. Показатели появятся после расшифровки.'}</p>${doc.status === 'error' ? action('upload', 'Заменить файл', 'button secondary full', doc.id) : action('finish-demo', 'Проверить расшифровку', 'button secondary full', doc.id)}</div>`;
+  return `${titleBar('Результат анализа', 'labs')}<div class="content detail-content"><section class="panel padded result-head">${badge(`${icon(doc.status === 'ready' ? 'check' : doc.status === 'processing' ? 'clock' : 'alert', 15)}${status}`, tone)}<h2>${escape(doc.title)}</h2>${meta}${!doc.date ? action('set-date', 'Указать дату сдачи', 'text-button', doc.id) : ''}<p>${doc.source}</p></section><div class="panel list-panel">${fileRow(`original/${doc.id}`, 'Исходный бланк', 'Бланк получен · PDF', 'pdf')}${doc.appointment ? fileRow(`order/${doc.appointment}`, 'К записи', 'Связанный заказ в лаборатории', 'calendar') : ''}</div>${result}</div>`;
 }
 
 function series(key) {
@@ -181,8 +193,10 @@ function chart(points, ref) {
   const y = (value) => bottom - ((value - (low - spread * .12)) / (spread * 1.24)) * (bottom - top);
   const coord = ordered.map(({ row, doc }) => [start === stop ? (left + right) / 2 : left + (Date.parse(doc.date) - start) / (stop - start) * (right - left), y(row.value)]);
   const ticks = [...new Set([low, (low + high) / 2, high])];
-  const labels = coord.length === 1 ? [0] : [...new Set([0, Math.floor(coord.length / 2), coord.length - 1])];
-  return `<svg class="chart" viewBox="0 0 324 161" role="img" aria-label="Динамика: ${ordered.map(({ row, doc }) => `${dateText(doc.date)}, ${fmt(row.value)}`).join('; ')}">${ref ? `<rect x="${left}" y="${y(ref[1])}" width="${right - left}" height="${y(ref[0]) - y(ref[1])}" rx="4" fill="#e9f6f1"/>` : ''}${ticks.map((tick) => `<path d="M${left} ${y(tick)}H${right}" stroke="#dde7e7" stroke-dasharray="3 4"/><text x="1" y="${y(tick) + 3}">${fmt(Number(tick.toPrecision(3)))}</text>`).join('')}${coord.length > 1 ? `<polyline points="${coord.map((pair) => pair.join(',')).join(' ')}" fill="none" stroke="#399fae" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}${coord.map(([x, yy], i) => `<circle cx="${x}" cy="${yy}" r="${i === coord.length - 1 ? 5 : 3.5}" fill="${i === coord.length - 1 ? '#31858c' : '#fff'}" stroke="#399fae" stroke-width="2"/>`).join('')}${labels.map((i) => `<text x="${coord[i][0]}" y="153" text-anchor="${coord.length === 1 || i !== 0 && i !== coord.length - 1 ? 'middle' : i === 0 ? 'start' : 'end'}">${dateText(ordered[i].doc.date)}</text>`).join('')}</svg>`;
+  const last = coord.length - 1;
+  const middle = coord.findIndex(([x]) => x >= (left + right) / 2 - 30 && x <= (left + right) / 2 + 30);
+  const labels = [0, ...(middle > 0 && middle < last ? [middle] : []), ...(last > 0 ? [last] : [])];
+  return `<svg class="chart" viewBox="0 0 324 161" role="img" aria-label="Динамика: ${ordered.map(({ row, doc }) => `${dateText(doc.date)}, ${fmt(row.value)}`).join('; ')}">${ref ? `<rect x="${left}" y="${y(ref[1])}" width="${right - left}" height="${y(ref[0]) - y(ref[1])}" rx="4" class="chart-ref"/>` : ''}${ticks.map((tick) => `<path d="M${left} ${y(tick)}H${right}" class="chart-grid" stroke-dasharray="3 4"/><text x="1" y="${y(tick) + 3}">${fmt(Number(tick.toPrecision(3)))}</text>`).join('')}${coord.length > 1 ? `<polyline points="${coord.map((pair) => pair.join(',')).join(' ')}" fill="none" class="chart-line" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}${coord.map(([x, yy], i) => `<circle cx="${x}" cy="${yy}" r="${i === coord.length - 1 ? 5 : 3.5}" fill="${i === coord.length - 1 ? '#31858c' : '#fff'}" class="chart-line" stroke-width="2"/>`).join('')}${labels.map((i) => `<text x="${coord[i][0]}" y="153" text-anchor="${coord.length === 1 || i !== 0 && i !== coord.length - 1 ? 'middle' : i === 0 ? 'start' : 'end'}">${dateText(ordered[i].doc.date)}</text>`).join('')}</svg>`;
 }
 
 function markerPage(key) {
@@ -197,8 +211,8 @@ function markerPage(key) {
   const others = data.filter(({ doc, row }) => !doc.date || row.incomparable);
   const stale = data.find(({ doc }) => state.updated[doc.id]?.stale);
   const discussion = stale ? action('refresh-ai', `${icon('refresh', 18)} Обновить комментарий`, 'button secondary full', stale.doc.id) : button(`chat/marker/${key}`, `${icon('sparkle', 18)} Обсудить с ИИ`, 'secondary full');
-  const historyRow = ({ doc, row }) => `<div class="history-row">${link(`report/${doc.id}`, `<span><strong>${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')}</strong><small>${doc.source}${row.incomparable ? ' · Другие единицы' : ''}</small></span><b>${fmt(row.value)} ${unitOf(row)}</b>${icon('chevron', 16)}`, 'history-link')}${action('edit', `<span class="sr-only">Изменить измерение</span>${icon('edit', 17)}`, 'icon-button', `${doc.id}/${key}`)}${!doc.date ? action('set-date', 'Указать дату', 'text-button', doc.id) : ''}</div>`;
-  return `${titleBar('Показатель', 'labs')}<div class="content detail-content"><section class="panel padded marker-head"><div class="glyph mint">${icon('trend', 24)}</div><h2>${marker.name}${key === 'tsh' ? ' (ТТГ)' : ''}</h2>${recent ? `<div class="big-number">${fmt(recent.row.value)} <small>${unitOf(recent.row)}</small></div>${badge(...stateOf(recent.row))}<p>${dateText(recent.doc.date)} · ${recent.doc.source}</p>${ref ? `<div class="ref-line"><span>Референс из бланка</span><strong>${fmt(ref[0])}–${fmt(ref[1])} ${unitOf(recent.row)}</strong></div>` : ''}` : '<p>Нет измерений с датой и сопоставимыми единицами.</p>'}</section><section class="panel padded graph-card"><h2>Динамика</h2><div class="segmented" aria-label="Период динамики">${[['6', '6 месяцев'], ['12', '1 год'], ['all', 'Всё время']].map(([id, label]) => action('period', label, state.period === id ? 'selected' : '', id)).join('')}</div>${chart(filtered, ref)}${ref && filtered.length ? '<div class="chart-legend"><i></i> Референс последнего бланка</div>' : ''}</section><section class="stack">${sectionHead('История измерений')}<div class="panel list-panel">${filtered.length ? filtered.map(historyRow).join('') : '<p class="panel-note">В этом периоде нет измерений.</p>'}</div></section>${others.length ? `<section class="stack">${sectionHead('Вне графика')}<div class="panel list-panel">${others.map(historyRow).join('')}</div></section>` : ''}<div class="panel padded"><h2>Что показывает</h2><p>${marker.about}</p>${discussion}</div></div>`;
+  const historyRow = ({ doc, row }) => `<div class="history-row">${link(`report/${doc.id}`, `<span><strong>${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')}</strong><small>${doc.source}${row.incomparable ? ' · Другие единицы' : ''}</small></span><b>${fmt(row.value)} ${unitOf(row)}</b>${icon('chevron', 16)}`, 'history-link')}${action('edit', `<span class="sr-only">Изменить измерение</span>${uiIcon('edit')}`, 'icon-button', `${doc.id}/${key}`)}${!doc.date ? action('set-date', 'Указать дату', 'text-button', doc.id) : ''}</div>`;
+  return `${titleBar('Показатель', 'labs')}<div class="content detail-content marker-content"><section class="panel padded marker-head"><h2>${marker.name}${key === 'tsh' ? ' (ТТГ)' : ''}</h2>${recent ? `<div class="big-number">${fmt(recent.row.value)} <small>${unitOf(recent.row)}</small></div>${badge(...stateOf(recent.row))}<p>${dateText(recent.doc.date)} · ${recent.doc.source}</p>${ref ? `<div class="ref-line"><span>Референс из бланка</span><strong>${fmt(ref[0])}–${fmt(ref[1])} ${unitOf(recent.row)}</strong></div>` : ''}` : '<p>Нет измерений с датой и сопоставимыми единицами.</p>'}</section><section class="panel padded graph-card"><h2>Динамика</h2><div class="segmented" aria-label="Период динамики">${[['6', '6 месяцев'], ['12', '1 год'], ['all', 'Всё время']].map(([id, label]) => action('period', label, state.period === id ? 'selected' : '', id)).join('')}</div>${chart(filtered, ref)}${ref && filtered.length ? '<div class="chart-legend"><i></i> Референс последнего бланка</div>' : ''}</section><section class="stack">${sectionHead('История измерений')}<div class="panel list-panel">${filtered.length ? filtered.map(historyRow).join('') : '<p class="panel-note">В этом периоде нет измерений.</p>'}</div></section>${others.length ? `<section class="stack">${sectionHead('Вне графика')}<div class="panel list-panel">${others.map(historyRow).join('')}</div></section>` : ''}<div class="panel padded"><h2>Что показывает</h2><p>${marker.about}</p>${discussion}</div></div>`;
 }
 
 const collections = { conclusion: 'Заключения', document: 'Документы', exam: 'Результаты обследований' };
@@ -265,7 +279,7 @@ function showNote(text) {
 
 function openSheet(title, body, data = null) {
   state.sheetData = data;
-  sheet.innerHTML = `<div class="sheet-content"><header><h2 id="sheet-title">${title}</h2>${action('close', `<span class="sr-only">Закрыть</span>${icon('close', 20)}`, 'circle')}</header>${body}</div>`;
+  sheet.innerHTML = `<div class="sheet-content"><div class="sheet-grabber" aria-hidden="true"></div><header><h2 id="sheet-title">${title}</h2>${action('close', `<span class="sr-only">Закрыть</span>${icon('close', 20)}`, 'circle')}</header>${body}</div>`;
   if (!sheet.open) sheet.showModal();
 }
 function profileChoices() {
@@ -300,7 +314,7 @@ const actions = {
   kind: (id) => { state.kind = id; render(); document.querySelector(`[data-action="kind"][data-value="${id}"]`).focus({preventScroll:true}); },
   'lab-mode': (id) => { state.listMode = id; render(); document.querySelector(`[data-action="lab-mode"][data-value="${id}"]`).focus({preventScroll:true}); },
   period: (id) => { state.period = id; render(); document.querySelector(`[data-action="period"][data-value="${id}"]`).focus({preventScroll:true}); },
-  upload: (id) => openSheet('Добавить анализ', `<p>Выберите, откуда добавить результат.</p><div class="button-stack">${action('upload-source', `${icon('file', 21)} Выбрать файл`, 'button secondary full', `file/${id}`)}${action('upload-source', `${icon('image', 21)} Добавить фото`, 'button secondary full', `photo/${id}`)}</div>`),
+  upload: (id) => openSheet('Добавить анализ', `<p>Выберите, откуда добавить результат.</p><div class="sheet-options">${action('upload-source', `${icon('file', 24)} <span>Выбрать файл</span>${uiIcon('chevron')}`, 'sheet-option', `file/${id}`)}${action('upload-source', `${icon('image', 24)} <span>Добавить фото</span>${uiIcon('chevron')}`, 'sheet-option', `photo/${id}`)}</div>`),
   'upload-source': (key) => { const [source, id] = key.split('/'); uploadForm(id, source); },
   'finish-demo': (id) => { const doc = findDoc(id); state.updated[id] = { ...state.updated[id], status: doc.outcome || 'ready' }; persist(); render(); },
   'edit-menu': (id) => { const doc = findDoc(id); const rows = rowsOf(doc); openSheet('Показатели', `<div class="profile-choices">${rows.map((row) => action('edit', `<span>${markers[row.key].name}<small>${fmt(row.value)} ${unitOf(row)}</small></span>${icon('edit', 18)}`, 'profile-choice edit-choice', `${id}/${row.key}`)).join('')}</div>${rows.length < Object.keys(markers).length ? action('edit', `${icon('plus', 18)} Добавить показатель`, 'button secondary full', `${id}/`) : ''}`); },

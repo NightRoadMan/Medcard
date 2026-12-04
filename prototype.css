@@ -44,12 +44,14 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .medcard-head { padding-bottom: 12px; border-radius: 0 0 24px 24px; }
 .heading-row { min-height: 52px; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding-inline: 16px; }
 .outside-head { padding: 10px 16px 19px; }
-.patient-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px 16px 8px; }
+.patient-chips { position: relative; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px 16px 8px; }
 .patient-chip { display: inline-flex; align-items: center; flex-shrink: 0; gap: 8px; min-height: 40px; padding: 5px 12px 5px 7px; border: 1px solid var(--border-base-strong); border-radius: 20px; background: var(--background-wrapper-base-tint-default); color: var(--content-base-normal); font-size: 14px; line-height: 20px; font-weight: 600; }
 .patient-chip[aria-pressed="true"] { border-color: var(--border-brand-normal); background: var(--background-wrapper-brand-tint-default); color: var(--content-brand-strong); }
-.patient-chip .avatar { width: 24px; height: 24px; border-radius: 50%; font-size: 12px; }
-.avatar { display: inline-grid; flex-shrink: 0; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--background-level-brand-tint-normal); color: var(--content-brand-strong); font-size: 14px; font-weight: 600; }
-.avatar.child { background: var(--background-level-commercial-tint-strong); color: var(--content-base-normal); }
+.patient-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.patient-add { justify-content: center; width: 40px; padding: 0; }
+.patient-add:hover { background: var(--background-level-base-tint-normal); }
+.avatar { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+.patient-chip .avatar { width: 24px; height: 24px; }
 .section-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 4px 16px 0; border-radius: 16px; background: var(--background-level-base-tint-normal); }
 .section-switch a { display: grid; place-items: center; min-height: 36px; padding: 8px 12px; border: 1px solid transparent; border-radius: inherit; color: var(--content-base-normal); font-size: 14px; font-weight: 600; line-height: 16px; font-feature-settings: "liga" 0; }
 .section-switch a[aria-current="page"] { background: var(--background-surface-raised); border-color: var(--border-base-normal); }
@@ -78,25 +80,28 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .order-card, .order-prep, .order-rewards, .paper { box-shadow: var(--shadow-2dp); }
 .padded { display: grid; gap: 8px; padding: 16px; }
 .padded p { color: var(--content-base-soft); }
-.order-card { display: grid; gap: 8px; padding: 14px 15px; }
-.request-card .order-title h3 { font-size: 18px; line-height: 24px; font-weight: 700; }
-.request-card .request-sent { border-radius: 16px; background: var(--background-wrapper-brand-accent-default); color: var(--content-on-inverted); font-size: 13px; }
-.request-provider { display: flex; gap: 12px; align-items: center; font-size: 15px; line-height: 18px; }
-.request-time { display: grid; }
-.request-card .order-bottom { display: grid; gap: 2px; }
+.record-group { display: grid; gap: 12px; }
+.record-day { display: grid; gap: 12px; }
+.record-day + .record-day { margin-top: 12px; }
+.record-date { color: var(--content-base-soft); font-size: 14px; line-height: 16px; font-weight: 600; }
+.order-card { display: grid; gap: 16px; padding: 16px; }
+.order-card .order-type, .order-card .request-sent { border-radius: 16px; padding: 8px 16px; font-size: 13px; }
+.order-card .request-sent { background: var(--background-wrapper-brand-accent-default); color: var(--content-on-inverted); }
+.order-type.online { background: var(--background-level-telemed-tint-normal); color: var(--content-telemed-normal); }
+.order-type.lab { background: var(--background-level-brand-tint-normal); color: var(--content-brand-strong); }
+.order-type.doctor { background: var(--background-level-base-tint-normal); color: var(--content-base-soft); }
+.order-note { padding: 10px 12px; border-radius: 12px; background: var(--background-level-base-tint-normal); color: var(--content-base-soft); font-size: 14px; line-height: 16px; font-weight: 600; }
 .order-card:hover, .file-row:hover, .measure:hover, .history-link:hover { background-color: var(--background-level-base-tint-soft); }
 .order-top { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 .order-top > .icon, .file-row > .icon, .measure > .icon, .history-link > .icon { color: var(--content-base-soft); }
 .order-label { flex: 1; min-width: 0; }
-.order-label span { display: block; color: var(--content-base-soft); font-size: 14px; line-height: 20px; margin-top: 2px; }
+.order-label > span { display: block; color: var(--content-base-soft); font-size: 14px; line-height: 16px; margin-top: 8px; }
 .glyph { display: grid; place-items: center; flex-shrink: 0; width: 43px; height: 43px; border-radius: 13px; background: var(--background-level-base-tint-normal); color: var(--content-base-soft); }
 .glyph.lab, .glyph.mint { background: var(--background-level-brand-tint-strong); color: var(--content-brand-strong); }
 .glyph.doctor { background: var(--background-level-info-tint-normal); color: var(--content-info-normal); }
 .glyph.online { background: var(--background-level-telemed-tint-normal); color: var(--content-telemed-strong); }
 .glyph.soft { background: var(--background-level-base-tint-normal); color: var(--content-base-soft); }
 .glyph.small { width: 38px; height: 38px; border-radius: 11px; }
-.order-bottom { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--border-base-normal); }
-.order-date { font-size: 13px; line-height: 18px; font-weight: 600; }
 .badge { display: inline-flex; align-items: center; align-self: flex-start; justify-self: start; gap: 4px; padding: 4px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; line-height: 16px; }
 .good { background: var(--background-level-positive-tint-normal); color: var(--content-base-normal); }
 .warn { background: var(--background-level-warning-tint-normal); color: var(--content-base-normal); }
@@ -206,7 +211,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .sheet-content p { color: var(--content-base-soft); font-size: 14px; line-height: 20px; }
 .profile-choices { display: grid; }
 .profile-choice { display: flex; min-height: 49px; align-items: center; gap: 10px; padding: 6px 4px; text-align: left; border-bottom: 1px solid var(--border-base-normal); }
-.profile-choice span:not(.avatar) { flex: 1; display: grid; }
+.profile-choice-name { flex: 1; display: grid; min-width: 0; overflow-wrap: anywhere; }
 .profile-choice > .icon { color: var(--content-brand-normal); }
 .form-stack { display: grid; gap: 10px; }
 .form-stack label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; }
@@ -217,7 +222,6 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .ui-icon { display: block; }
 .row-icon { width: 24px; min-width: 24px; display: grid; place-items: center; color: var(--content-base-soft); }
 .row-icon.trend { color: var(--content-brand-normal); }
-.order-label h3 { font-size: 18px; line-height: 24px; font-weight: 700; }
 #screen:has(.order-content) { background: var(--background-surface-base); }
 .order-topbar { min-height: 44px; padding: 0 16px; }
 .order-topbar .order-back { width: 44px; height: 44px; background: var(--background-surface-base); }

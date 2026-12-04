@@ -638,3 +638,22 @@ a.order-cta { display: flex; align-items: center; justify-content: center; }
 .order-card-meta b { font-weight: 600; }
 .order-card-meta > div { display: flex; align-items: center; gap: 4px; }
 .order-copy { display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -6px 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+
+/* Bottom sheet motion (iOS-like curves). The clip keeps the sliding sheet inside the device screen. */
+@keyframes sheet-in {
+  from { transform: translateY(100%); clip-path: inset(-60px -60px 100% -60px); }
+  to { transform: none; clip-path: inset(-60px -60px 0 -60px); }
+}
+@keyframes sheet-out {
+  from { transform: none; clip-path: inset(-60px -60px 0 -60px); }
+  to { transform: translateY(100%); clip-path: inset(-60px -60px 100% -60px); }
+}
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scrim-out { from { opacity: 1; } to { opacity: 0; } }
+.sheet[open] { animation: sheet-in 420ms cubic-bezier(.32, .72, 0, 1); }
+.sheet[open]::backdrop { animation: scrim-in 300ms ease-out; }
+.sheet.is-closing { animation: sheet-out 260ms cubic-bezier(.4, 0, .9, .6) forwards; pointer-events: none; }
+.sheet.is-closing::backdrop { animation: scrim-out 260ms ease-in forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open], .sheet[open]::backdrop, .sheet.is-closing, .sheet.is-closing::backdrop { animation: none; }
+}

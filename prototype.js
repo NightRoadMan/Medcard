@@ -1,11 +1,22 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
-import { homeScreen } from './home-screen.js?v=cards-4';
+import { homeScreen } from './home-screen.js?v=sheet-1';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
 const tabbar = document.querySelector('#tabbar');
 const sheet = document.querySelector('#sheet');
+// Bottom sheet motion: slide up with a fading scrim; close plays in reverse before the dialog leaves the top layer.
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const nativeSheetClose = sheet.close.bind(sheet);
+let sheetCloseTimer = 0;
+sheet.close = (value) => {
+  if (!sheet.open || sheet.classList.contains('is-closing')) return;
+  if (reducedMotion.matches) { nativeSheetClose(value); return; }
+  sheet.classList.add('is-closing');
+  sheetCloseTimer = setTimeout(() => { sheet.classList.remove('is-closing'); nativeSheetClose(value); }, 260);
+};
+sheet.addEventListener('cancel', (event) => { event.preventDefault(); sheet.close(); });
 const notice = document.querySelector('#notice');
 const shell = document.querySelector('#app');
 const dateFormatter = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -654,6 +665,7 @@ function showNote(text) {
 function openSheet(title, body, data = null) {
   state.sheetData = data;
   sheet.innerHTML = `<div class="sheet-content"><div class="sheet-grabber" aria-hidden="true"></div><header><h2 id="sheet-title">${title}</h2>${action('close', `<span class="sr-only">Закрыть</span>${icon('close', 20)}`, 'circle')}</header>${body}</div>`;
+  if (sheet.classList.contains('is-closing')) { clearTimeout(sheetCloseTimer); sheet.classList.remove('is-closing'); }
   if (!sheet.open) sheet.showModal();
 }
 function profileChoices() {

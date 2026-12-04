@@ -14,7 +14,7 @@ const saved = (() => { try { return JSON.parse(localStorage.getItem(storageKey))
 const addedProfiles = saved.addedProfiles || {};
 const profiles = { ...demoProfiles, ...addedProfiles };
 const state = {
-  patient: Object.hasOwn(profiles, saved.patient) ? saved.patient : 'self', recordKinds: [], listMode: 'reports', period: '6', query: '',
+  patient: Object.hasOwn(profiles, saved.patient) ? saved.patient : 'self', recordKinds: [], recordPatients: [], listMode: 'reports', period: '6', query: '',
   edited: saved.edited || {}, uploaded: saved.uploaded || [], updated: saved.updated || {},
   orders: saved.orders || {}, dates: saved.dates || {}, uploadedDocuments: saved.uploadedDocuments || [],
   chats: saved.chats || {}, sheetData: null,
@@ -142,17 +142,16 @@ function recordDays(items, newestFirst) {
 }
 
 function records() {
-  const selected = recordTypes.filter(([type]) => state.recordKinds.includes(type));
+  const { recordKinds, recordPatients } = state;
   const list = appointments.map((item) => findOrder(item.id)).filter((item) =>
-    item.patient === state.patient && (!selected.length || state.recordKinds.includes(item.type)));
+    (!recordPatients.length || recordPatients.includes(item.patient)) &&
+    (!recordKinds.length || recordKinds.includes(item.type)));
   const groups = [
     ['requests', 'Заявки'], ['upcoming', 'Предстоящие'], ['history', 'История'],
   ].map(([key, title]) => ({ key, title, items: list.filter((item) => item.group === key) })).filter(({ items }) => items.length);
-  const [first] = selected;
-  const filterLabel = selected.length > 1 ? 'Типы' : first?.[1] || 'Все типы';
-  const selectionLabel = selected.length ? selected.map(([, label]) => label).join(', ') : filterLabel;
-  const indicator = selected.length ? `<span class="record-filter-count" aria-hidden="true">${selected.length}</span><span class="record-filter-chevron" aria-hidden="true"></span>` : '';
-  const filter = `<button type="button" class="chip record-filter" data-action="record-filters" data-filtered="${!!selected.length}" aria-label="Типы записи: ${selectionLabel}" aria-haspopup="dialog">${icon('filter', 16)}<span>${filterLabel}</span>${indicator}</button>`;
+  const count = recordPatients.length + recordKinds.length;
+  const indicator = count ? `<span class="record-filter-count" aria-hidden="true">${count}</span><span class="record-filter-chevron" aria-hidden="true"></span><span id="record-filter-selection" class="sr-only">Выбрано: ${count}</span>` : '';
+  const filter = `<button type="button" class="chip record-filter" data-action="record-filters" data-filtered="${count > 0}" aria-label="Фильтры"${count ? ' aria-describedby="record-filter-selection"' : ''} aria-haspopup="dialog">${icon('filter', 16)}<span>Фильтры</span>${indicator}</button>`;
   const timeline = groups.map(({ key, title, items }, index) => {
     const heading = `<h2 id="records-${key}">${title}</h2>`;
     return `<section class="record-group" aria-labelledby="records-${key}">
@@ -432,7 +431,7 @@ function render(move = false) {
   const [page, id, sub] = route();
   const record = page === 'order' ? findOrder(id) : ['report', 'original'].includes(page) ? findDoc(id) : null;
   const medicalDocument = page === 'document' ? findMedicalDocument(id) : null;
-  const patient = record?.patient || medicalDocument?.patient;
+  const patient = (page === 'order' ? null : record?.patient) || medicalDocument?.patient;
   if (patient && patient !== state.patient) { state.patient = patient; persist(); }
   const views = {
     home: homeScreen, records, medcard, labs,
@@ -483,7 +482,6 @@ function chooseProfile(id) {
   sheet.close();
   if (state.patient === id) return;
   state.patient = id;
-  state.recordKinds = [];
   state.query = '';
   persist();
   render();
@@ -505,8 +503,8 @@ function openEdit(key, draftValue) {
     ${row ? action('remove-value', 'Удалить значение', 'button quiet danger full', key) : ''}
   </form>`, { id, marker });
 }
-function patientSelect() {
-  const options = Object.entries(profiles).map(([id, profile]) => `<option value="${escape(id)}" ${state.patient === id ? 'selected' : ''}>${escape(profile.full)}</option>`).join('');
+function patientSelect(patient = state.patient) {
+  const options = Object.entries(profiles).map(([id, profile]) => `<option value="${escape(id)}" ${patient === id ? 'selected' : ''}>${escape(profile.full)}</option>`).join('');
   return `<label>Пациент<select name="patient">${options}</select></label>`;
 }
 
@@ -525,7 +523,9 @@ function addMedicalDocument(category) {
 
 function uploadForm(replace, source) {
   const old = findDoc(replace);
-  const patient = old ? `<dl class="form-context"><div><dt>Пациент</dt><dd>${escape(profiles[old.patient].full)}</dd></div></dl>` : patientSelect();
+  const [page, id] = route();
+  const orderPatient = page === 'order' ? findOrder(id)?.patient : undefined;
+  const patient = old ? `<dl class="form-context"><div><dt>Пациент</dt><dd>${escape(profiles[old.patient].full)}</dd></div></dl>` : patientSelect(orderPatient);
   openSheet(old ? 'Заменить файл' : 'Проверьте пациента', `<form id="upload-form" class="form-stack">
     <p>${old ? 'Новый бланк сохранится в этом результате.' : 'Результат добавится в Медкарту выбранного пациента.'}</p>
     ${patient}
@@ -559,10 +559,17 @@ const actions = {
     sheet.querySelector('[name="name"]').focus();
   },
   'record-filters': () => {
-    const options = recordTypes.map(([type, title]) =>
-      `<label class="sheet-option"><span>${title}</span><input type="checkbox" name="record-type" value="${type}"${state.recordKinds.includes(type) ? ' checked' : ''}></label>`).join('');
-    openSheet('Тип записи', `<form id="record-filter-form" class="record-filter-form">
-      <fieldset class="sheet-options"><legend class="sr-only">Типы записей</legend>${options}</fieldset>
+    const patients = Object.entries(profiles).map(([id, profile]) => [id, id === 'self' ? `${profile.full} (Я)` : profile.name]);
+    const groups = [
+      ['Пациенты', 'record-patient', patients, state.recordPatients],
+      ['Типы записей', 'record-type', recordTypes, state.recordKinds],
+    ].map(([title, name, options, selected]) => {
+      const rows = options.map(([value, label]) =>
+        `<label class="sheet-option"><span>${escape(label)}</span><input type="checkbox" name="${name}" value="${escape(value)}"${selected.includes(value) ? ' checked' : ''}></label>`).join('');
+      return `<fieldset class="sheet-options"><legend>${title}</legend>${rows}</fieldset>`;
+    }).join('');
+    openSheet('Фильтры', `<form id="record-filter-form" class="record-filter-form">
+      ${groups}
       <div class="record-filter-actions">
         ${action('clear-record-filters', 'Сбросить', 'button secondary')}
         <button type="submit" class="button primary">Применить</button>
@@ -639,8 +646,13 @@ function showRoute() {
   if (sheet.open) sheet.close();
   const { view, editDraft } = history.state || {};
   if (view) {
-    const { patient, recordKinds, kind, query, listMode } = view;
-    Object.assign(state, { patient, recordKinds: recordKinds ?? (kind && kind !== 'all' ? [kind] : []), query, listMode });
+    if (route()[0] === 'records') {
+      const { recordKinds, recordPatients = [], kind } = view;
+      Object.assign(state, { recordKinds: recordKinds ?? (kind && kind !== 'all' ? [kind] : []), recordPatients });
+    } else {
+      const { patient, query, listMode } = view;
+      Object.assign(state, { patient, query, listMode });
+    }
   }
   render(true);
   if (view) {
@@ -659,9 +671,9 @@ function showRoute() {
 function navigate(hash, anchor) {
   const entry = { ...history.state };
   if (['home', 'records', 'medcard', 'labs', 'marker'].includes(route()[0])) {
-    const { patient, recordKinds, query, listMode } = state;
+    const { patient, recordKinds, recordPatients, query, listMode } = state;
     const focusHref = anchor?.getAttribute('href');
-    entry.view = { patient, recordKinds, query, listMode, scrollY: window.scrollY, focusHref, focusIndex: linksTo(focusHref).indexOf(anchor) };
+    entry.view = { patient, recordKinds, recordPatients, query, listMode, scrollY: window.scrollY, focusHref, focusIndex: linksTo(focusHref).indexOf(anchor) };
   }
   if (anchor?.hasAttribute('data-verify-edit')) {
     const { id, marker } = state.sheetData;
@@ -702,6 +714,7 @@ document.addEventListener('submit', (event) => {
   const fields = new FormData(event.target);
   if (id === 'record-filter-form') {
     state.recordKinds = fields.getAll('record-type');
+    state.recordPatients = fields.getAll('record-patient');
     sheet.close();
     render();
     screen.querySelector('[data-action="record-filters"]').focus({ preventScroll: true });

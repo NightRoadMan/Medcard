@@ -77,7 +77,7 @@
   }
 
   /* These Home labels sit directly on bright accent surfaces in both modes. */
-  [data-theme="dark"] :is(.paper-home-layer-26, .paper-home-layer-30, .paper-home-layer-69, .paper-home-layer-103, .paper-home-layer-156) {
+  [data-theme="dark"] :is(.paper-home-layer-26, .paper-home-layer-30, .paper-home-layer-103, .paper-home-layer-156) {
     color: var(--content-inverse);
   }
 

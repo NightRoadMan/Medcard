@@ -1,4 +1,4 @@
-import { profiles, appointments, markers, reports, documents } from './prototype-data.js';
+import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { homeScreen } from './home-screen.js';
 
 const screen = document.querySelector('#screen');
@@ -11,8 +11,10 @@ const numberFormatter = new Intl.NumberFormat('ru', { maximumFractionDigits: 3 }
 const demoToday = Date.parse('2026-12-04');
 const storageKey = 'medcard-prototype-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { return {}; } })();
+const addedProfiles = saved.addedProfiles || {};
+const profiles = { ...demoProfiles, ...addedProfiles };
 const state = {
-  patient: profiles[saved.patient] ? saved.patient : 'self', kind: 'all', listMode: 'reports', period: '6', query: '',
+  patient: Object.hasOwn(profiles, saved.patient) ? saved.patient : 'self', kind: 'all', listMode: 'reports', period: '6', query: '',
   edited: saved.edited || {}, uploaded: saved.uploaded || [], updated: saved.updated || {},
   orders: saved.orders || {}, dates: saved.dates || {}, uploadedDocuments: saved.uploadedDocuments || [],
   messages: [], sheetData: null,
@@ -39,6 +41,7 @@ const paths = {
 };
 const icon = (name, size = 24) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 const uiIcon = (name) => `<img class="icon ui-icon" src="./assets/ui-${name}.svg" width="24" height="24" alt="">`;
+const avatar = (id) => `<img class="avatar" src="./assets/np-avatars/${demoProfiles[id]?.avatar || 'unisex.svg'}" alt="">`;
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const dateText = (date, year = false) => date ? `${dateFormatter.format(new Date(date))}${year ? ` ${date.slice(0, 4)}` : ''}` : 'Дата не указана';
 const fmt = (value) => numberFormatter.format(value);
@@ -64,7 +67,7 @@ const patientDocs = () => docList().reverse().filter((doc) => doc.patient === st
 const statusMap = { ready: ['Расшифровка готова', 'good'], processing: ['Расшифровка готовится', 'neutral'], error: ['Не удалось расшифровать', 'warn'] };
 
 function persist() {
-  try { localStorage.setItem(storageKey, JSON.stringify({ patient: state.patient, edited: state.edited, uploaded: state.uploaded, updated: state.updated, orders: state.orders, dates: state.dates, uploadedDocuments: state.uploadedDocuments })); } catch { /* The current session still works. */ }
+  try { localStorage.setItem(storageKey, JSON.stringify({ patient: state.patient, addedProfiles, edited: state.edited, uploaded: state.uploaded, updated: state.updated, orders: state.orders, dates: state.dates, uploadedDocuments: state.uploadedDocuments })); } catch { /* The current session still works. */ }
 }
 
 function titleBar(title, back = '', right = '') {
@@ -72,8 +75,9 @@ function titleBar(title, back = '', right = '') {
 }
 
 function mainHead(section) {
-  const patients = Object.entries(profiles).map(([id, profile]) => `<button type="button" class="patient-chip" aria-pressed="${id === state.patient}" data-action="choose-profile" data-value="${id}"><span class="avatar ${id}" aria-hidden="true">${profile.initials}</span>${profile.name}</button>`).join('');
-  return `<header class="main-head${section === 'medcard' ? ' medcard-head' : ''}"><div class="heading-row"><h1>Мои записи</h1></div><div class="patient-chips" role="group" aria-label="Пациент">${patients}</div>
+  const patients = Object.entries(profiles).map(([id, profile]) => `<button type="button" class="patient-chip" aria-pressed="${id === state.patient}" data-action="choose-profile" data-value="${escape(id)}">${avatar(id)}<span class="patient-name">${escape(profile.name)}</span></button>`).join('');
+  const addPatient = action('add-profile', `${icon('plus', 20)}<span class="sr-only">Добавить пациента</span>`, 'patient-chip patient-add');
+  return `<header class="main-head${section === 'medcard' ? ' medcard-head' : ''}"><div class="heading-row"><h1>Мои записи</h1></div><div class="patient-chips" role="group" aria-label="Пациент">${patients}${addPatient}</div>
   <nav class="section-switch" aria-label="Мои записи и Медкарта">${[['records', 'Записи'], ['medcard', 'Медкарта']].map(([key, word]) => `<a${section === key ? ' aria-current="page"' : ''} href="${href(key)}">${word}</a>`).join('')}</nav></header>`;
 }
 
@@ -170,7 +174,7 @@ function labRows() {
 
 function labs() {
   return `${titleBar('Анализы', 'medcard', action('upload', `<span class="sr-only">Добавить анализ</span>${uiIcon('plus')}`, 'circle'))}<div class="content medical-islands">
-    <section class="medical-island lab-controls" aria-label="Фильтры анализов"><div class="context-row"><span>Пациент</span>${action('patient', `${profiles[state.patient].name}${icon('down', 15)}`, 'text-button')}</div><div class="segmented" aria-label="Как показать анализы">${[['reports', 'Результаты'], ['markers', 'Показатели']].map(([key, label]) => action('lab-mode', label, state.listMode === key ? 'selected' : '', key)).join('')}</div><label class="search-field">${icon('search', 20)}<input type="search" id="lab-search" placeholder="Поиск по анализам и показателям" aria-label="Поиск по анализам и показателям" value="${escape(state.query)}"></label></section>
+    <section class="medical-island lab-controls" aria-label="Фильтры анализов"><div class="context-row"><span>Пациент</span>${action('patient', `${escape(profiles[state.patient].name)}${icon('down', 15)}`, 'text-button')}</div><div class="segmented" aria-label="Как показать анализы">${[['reports', 'Результаты'], ['markers', 'Показатели']].map(([key, label]) => action('lab-mode', label, state.listMode === key ? 'selected' : '', key)).join('')}</div><label class="search-field">${icon('search', 20)}<input type="search" id="lab-search" placeholder="Поиск по анализам и показателям" aria-label="Поиск по анализам и показателям" value="${escape(state.query)}"></label></section>
     <div id="lab-list">${labRows()}</div>
   </div>`;
 }
@@ -202,7 +206,7 @@ function orderRewards(points) {
 }
 
 function orderMeta(item) {
-  return `<footer class="order-meta"><div><b>Пациент:</b> ${profiles[item.patient].full}</div>${item.method ? `<div><b>Подтверждение:</b> ${item.method}</div>` : ''}${item.created ? `<div><b>Запись от:</b> ${item.created}</div>` : ''}${item.reference ? `<div class="order-reference"><span><b>ID записи:</b> ${item.reference}</span>${action('copy-order', `<span class="sr-only">Скопировать номер записи</span>${orderAsset('order-copy')}`, 'order-icon-button', item.id)}</div>` : ''}</footer>`;
+  return `<footer class="order-meta"><div><b>Пациент:</b> ${escape(profiles[item.patient].full)}</div>${item.method ? `<div><b>Подтверждение:</b> ${item.method}</div>` : ''}${item.created ? `<div><b>Запись от:</b> ${item.created}</div>` : ''}${item.reference ? `<div class="order-reference"><span><b>ID записи:</b> ${item.reference}</span>${action('copy-order', `<span class="sr-only">Скопировать номер записи</span>${orderAsset('order-copy')}`, 'order-icon-button', item.id)}</div>` : ''}</footer>`;
 }
 
 function orderButton(name, label, tone, item) {
@@ -273,7 +277,7 @@ function orderPage(item) {
 
 function reportPage(doc) {
   const [status, tone] = statusMap[doc.status];
-  const meta = `<div class="report-meta"><span>${profiles[doc.patient].full}</span><span>${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')}</span></div>`;
+  const meta = `<div class="report-meta"><span>${escape(profiles[doc.patient].full)}</span><span>${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')}</span></div>`;
   const grouped = Map.groupBy(rowsOf(doc), (row) => markers[row.key].group);
   const stale = state.updated[doc.id]?.stale;
   const outliers = rowsOf(doc).filter((row) => stateOf(row)[1] === 'warn').length;
@@ -350,7 +354,7 @@ function documentPage(doc, id, original = false) {
 }
 
 function original(doc) {
-  return `${titleBar('Исходный бланк', `report/${doc.id}`)}<div class="content detail-content"><div class="paper"><div class="paper-stamp">ДЕМОНСТРАЦИОННЫЙ БЛАНК</div><h2>${escape(doc.title)}</h2><dl><div><dt>Пациент</dt><dd>${profiles[doc.patient].full}</dd></div><div><dt>Дата сдачи</dt><dd>${dateText(doc.date, true)}</dd></div><div><dt>Источник</dt><dd>${doc.source}</dd></div></dl><table><thead><tr><th>Показатель</th><th>Значение</th></tr></thead><tbody>${doc.rows.map((row) => `<tr><td>${markers[row.key].name}</td><td>${fmt(row.value)} ${unitOf(row)}</td></tr>`).join('')}</tbody></table><p>Образец для прототипа</p></div>${action('print', `${icon('download', 20)} Сохранить бланк`, 'button secondary full')}</div>`;
+  return `${titleBar('Исходный бланк', `report/${doc.id}`)}<div class="content detail-content"><div class="paper"><div class="paper-stamp">ДЕМОНСТРАЦИОННЫЙ БЛАНК</div><h2>${escape(doc.title)}</h2><dl><div><dt>Пациент</dt><dd>${escape(profiles[doc.patient].full)}</dd></div><div><dt>Дата сдачи</dt><dd>${dateText(doc.date, true)}</dd></div><div><dt>Источник</dt><dd>${doc.source}</dd></div></dl><table><thead><tr><th>Показатель</th><th>Значение</th></tr></thead><tbody>${doc.rows.map((row) => `<tr><td>${markers[row.key].name}</td><td>${fmt(row.value)} ${unitOf(row)}</td></tr>`).join('')}</tbody></table><p>Образец для прототипа</p></div>${action('print', `${icon('download', 20)} Сохранить бланк`, 'button secondary full')}</div>`;
 }
 
 function chat(type, id) {
@@ -370,6 +374,7 @@ function unavailable() {
 }
 
 function render(move = false) {
+  const previousPatientScroll = screen.querySelector('.patient-chips')?.scrollLeft ?? 0;
   const [page, id, sub] = route();
   const record = page === 'order' ? findOrder(id) : ['report', 'original'].includes(page) ? findDoc(id) : null;
   const medicalDocument = page === 'document' ? findMedicalDocument(id) : null;
@@ -392,6 +397,16 @@ function render(move = false) {
   shell.classList.toggle('paper-home-active', page === 'home');
   if (root) footer(page === 'medcard' ? 'records' : page);
   screen.innerHTML = views[page]?.() || (outerPages[page] ? outerPage(page) : unavailable());
+  const patientChips = screen.querySelector('.patient-chips');
+  const activeChip = patientChips?.querySelector('[aria-pressed="true"]');
+  if (activeChip) {
+    const padding = parseFloat(getComputedStyle(patientChips).paddingInlineStart);
+    const left = activeChip.offsetLeft - padding;
+    const nextChip = activeChip.nextElementSibling;
+    const lastVisibleChip = nextChip?.matches('.patient-add') ? nextChip : activeChip;
+    const right = lastVisibleChip.offsetLeft + lastVisibleChip.offsetWidth + padding;
+    patientChips.scrollLeft = Math.min(left, Math.max(previousPatientScroll, right - patientChips.clientWidth));
+  }
   if (move) { screen.focus({ preventScroll: true }); window.scrollTo(0, 0); }
 }
 
@@ -408,7 +423,17 @@ function openSheet(title, body, data = null) {
   if (!sheet.open) sheet.showModal();
 }
 function profileChoices() {
-  return `<div class="profile-choices">${Object.entries(profiles).map(([id, profile]) => action('choose-profile', `<span class="avatar ${id}">${profile.initials}</span><span>${profile.full}<small>${id === 'self' ? 'Мой профиль' : 'Ребёнок'}</small></span>${id === state.patient ? icon('check', 19) : ''}`, 'profile-choice', id)).join('')}</div>`;
+  return `<div class="profile-choices">${Object.entries(profiles).map(([id, profile]) => action('choose-profile', `${avatar(id)}<span class="profile-choice-name">${escape(profile.full)}${profile.subtitle ? `<small>${escape(profile.subtitle)}</small>` : ''}</span>${id === state.patient ? icon('check', 19) : ''}`, 'profile-choice', id)).join('')}</div>`;
+}
+function chooseProfile(id) {
+  sheet.close();
+  if (state.patient === id) return;
+  state.patient = id;
+  state.kind = 'all';
+  state.query = '';
+  persist();
+  render();
+  screen.querySelector('.patient-chips [aria-pressed="true"]')?.focus({ preventScroll: true });
 }
 function openEdit(key) {
   const [id, marker] = key.split('/');
@@ -453,22 +478,8 @@ function setOrder(id, values) {
 const actions = {
   close: () => sheet.close(),
   patient: () => openSheet('Выберите пациента', profileChoices()),
-  'choose-profile': (id) => {
-    if (state.patient === id) { sheet.close(); return; }
-    const chips = screen.querySelector('.patient-chips');
-    const scrollLeft = chips?.scrollLeft ?? 0;
-    state.patient = id;
-    state.kind = 'all';
-    state.query = '';
-    persist();
-    sheet.close();
-    render();
-    const currentChips = screen.querySelector('.patient-chips');
-    if (currentChips) {
-      currentChips.scrollLeft = scrollLeft;
-      currentChips.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
-    }
-  },
+  'choose-profile': chooseProfile,
+  'add-profile': () => openSheet('Добавить пациента', `<form id="add-profile-form" class="form-stack"><label>Имя<input name="name" autocomplete="off" maxlength="60" pattern=".*\\S.*" required autofocus></label><button class="button primary full" type="submit">Добавить</button></form>`),
   kind: (id) => {
     const scrollLeft = screen.querySelector('.filters').scrollLeft;
     state.kind = id;
@@ -556,10 +567,19 @@ document.addEventListener('input', (event) => {
 
 document.addEventListener('submit', (event) => {
   const { id } = event.target;
-  if (!['chat-form', 'edit-form', 'upload-form', 'medical-document-form', 'date-form', 'reschedule-form'].includes(id)) return;
+  if (!['add-profile-form', 'chat-form', 'edit-form', 'upload-form', 'medical-document-form', 'date-form', 'reschedule-form'].includes(id)) return;
   event.preventDefault();
   const fields = new FormData(event.target);
   const data = state.sheetData;
+  if (id === 'add-profile-form') {
+    const name = fields.get('name').trim();
+    const patientId = `patient-${crypto.getRandomValues(new Uint32Array(2)).join('-')}`;
+    const profile = { name, full: name };
+    profiles[patientId] = addedProfiles[patientId] = profile;
+    chooseProfile(patientId);
+    showNote('Пациент добавлен');
+    return;
+  }
   if (id === 'chat-form') { recordMessage(fields.get('prompt')); return; }
   if (id === 'medical-document-form') {
     const { category } = data;

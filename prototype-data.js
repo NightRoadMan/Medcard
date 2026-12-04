@@ -1,6 +1,6 @@
 export const profiles = {
-  self: { name: 'Я', full: 'Александра', initials: 'А' },
-  child: { name: 'Миша', full: 'Михаил', initials: 'М' },
+  self: { name: 'Я', full: 'Александра', subtitle: 'Мой профиль', avatar: 'alexandra.svg' },
+  child: { name: 'Миша', full: 'Михаил', subtitle: 'Ребёнок', avatar: 'child-boy.png' },
 };
 
 export const appointments = [

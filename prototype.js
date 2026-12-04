@@ -1,5 +1,5 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
-import { homeScreen } from './home-screen.js?v=cta-3';
+import { homeScreen } from './home-screen.js?v=ai-1';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -22,6 +22,7 @@ const state = {
 };
 
 const paths = {
+  shield: 'M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6l-7-3Zm-3 9 2 2 4-4', copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   back: 'm15 19-7-7 7-7', chevron: 'm9 6 6 6-6 6', down: 'm6 9 6 6 6-6', close: 'm6 6 12 12M18 6 6 18',
   person: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
   calendar: 'M8 3v4m8-4v4M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm3 10h.01m4 0h.01',
@@ -77,7 +78,8 @@ const refOf = (row) => row.incomparable ? null : row.range || markers[row.key].r
 const unitOf = (row) => row.unit || markers[row.key].unit;
 const stateOf = (row) => { const ref = refOf(row); return !ref ? ['Без референса', 'neutral'] : row.value < ref[0] ? ['Ниже нормы', 'warn'] : row.value > ref[1] ? ['Выше нормы', 'warn'] : ['В норме', 'good']; };
 const patientDocs = () => docList().reverse().filter((doc) => doc.patient === state.patient).sort((a, b) => b.date.localeCompare(a.date));
-const statusMap = { ready: ['Расшифровка готова', 'good'], processing: ['Расшифровка готовится', 'neutral'], error: ['Не удалось расшифровать', 'warn'] };
+// ТЗ: статусы «В обработке» и «Готово»; при ошибке расшифровка перезапускается сама, статус не меняется.
+const statusMap = { ready: ['Готово', 'good'], processing: ['В обработке', 'neutral'], error: ['В обработке', 'neutral'] };
 
 function persist() {
   try { localStorage.setItem(storageKey, JSON.stringify({ patient: state.patient, addedProfiles, edited: state.edited, uploaded: state.uploaded, updated: state.updated, orders: state.orders, dates: state.dates, uploadedDocuments: state.uploadedDocuments, chats: state.chats })); } catch { /* The current session still works. */ }
@@ -263,7 +265,7 @@ function aboutPage() {
 
 function reportRow(doc) {
   const [status, tone] = statusMap[doc.status];
-  return fileRow(`report/${doc.id}`, escape(doc.title), `${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')} · ${doc.source}`, 'flask', { extra: badge(status, tone) });
+  return fileRow(`report/${doc.id}`, escape(doc.title), `${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')} · ${doc.source}`, 'flask', { extra: doc.duplicateOf ? badge(`${icon('copy', 14)}Дубль`, 'warn') : badge(status, tone) });
 }
 
 function labRows() {
@@ -367,6 +369,7 @@ function labOrderResults(item, doc) {
     <p class="lab-order-wait">${icon('file', 18)} Бланк доступен</p>
     ${rows}
     ${item.labState === 'partial' ? `<div class="lab-order-wait">${orderAsset('order-clock')} Остальные бланки ожидаются</div>` : ''}
+    ${doc.status === 'ready' ? button(`report/${doc.id}`, 'Посмотреть расшифровку', 'order-cta tint full') : ''}
   </section>`;
 }
 
@@ -399,18 +402,83 @@ function reportPage(doc) {
   const grouped = Map.groupBy(rowsOf(doc), (row) => markers[row.key].group);
   const stale = state.updated[doc.id]?.stale;
   const outliers = rowsOf(doc).filter((row) => stateOf(row)[1] === 'warn').length;
-  const insight = `<section class="medical-island insight"><div class="insight-title">${icon('sparkle', 20)}<h2>Комментарий ИИ</h2></div><p>${stale ? 'Значения изменились. Обновите комментарий с учётом правок.' : outliers ? 'В бланке есть показатели за пределами лабораторного диапазона. Откройте показатель, чтобы посмотреть его динамику и референс.' : 'Значения с указанным в бланке референсом находятся в лабораторном диапазоне.'}</p>${stale ? action('refresh-ai', `${icon('refresh', 18)} Обновить комментарий`, 'button secondary full', doc.id) : button(`chat/report/${doc.id}`, `${icon('sparkle', 18)} Обсудить с ИИ`, 'secondary full')}</section>`;
+  const insight = aiComment(doc, stale);
   const result = doc.status === 'ready' ? `<section class="medical-island"><div class="section-head"><h2>Все показатели</h2>${action('edit-menu', 'Изменить', 'text-button', doc.id)}</div>${[...grouped].map(([group, rows]) => `<section class="measure-group"><h3>${group}</h3>${rows.map((row) => {
     const [label, style] = stateOf(row);
     const reference = refOf(row);
     return link(`marker/${row.key}`, `<div class="metric-copy"><strong>${markers[row.key].name}${row.key === 'tsh' ? ' (ТТГ)' : ''}</strong><small>${reference ? `${fmt(reference[0])}–${fmt(reference[1])} ${unitOf(row)}` : 'Референс не указан'}</small></div><div class="metric-number"><strong>${fmt(row.value)} <small>${unitOf(row)}</small></strong>${badge(label, style)}</div>${icon('chevron', 17)}`, 'measure');
-  }).join('')}</section>`).join('') || '<p>В этом результате пока нет значений.</p>'}</section>${insight}` : `<section class="medical-island medical-copy"><h2>${doc.status === 'error' ? 'Проверьте исходный файл' : 'Извлекаем показатели'}</h2><p>${doc.status === 'error' ? 'Откройте бланк или замените его более чёткой копией.' : 'Бланк уже можно открыть. Показатели появятся после расшифровки.'}</p>${doc.status === 'error' ? action('upload', 'Заменить файл', 'button secondary full', doc.id) : action('finish-demo', 'Проверить расшифровку', 'button secondary full', doc.id)}</section>`;
+  }).join('')}</section>`).join('') || '<p>В этом результате пока нет значений.</p>'}</section>` : `<section class="medical-island medical-copy"><h2>${doc.status === 'error' ? 'Расшифровываем ещё раз' : 'Извлекаем показатели'}</h2><p>${doc.status === 'error' ? 'С первого раза бланк прочитать не удалось, мы уже запустили повторную расшифровку. Если фото нечёткое, его можно заменить.' : 'Бланк уже можно открыть. Показатели появятся после расшифровки.'}</p>${doc.status === 'error' ? action('upload', 'Заменить фото', 'button secondary full', doc.id) : action('finish-demo', 'Проверить расшифровку', 'button secondary full', doc.id)}</section>`;
   return `${titleBar('Результат анализа', 'labs')}<div class="content medical-islands">
-    <section class="medical-island medical-copy result-head">${badge(`${icon(doc.status === 'ready' ? 'check' : doc.status === 'processing' ? 'clock' : 'alert', 15)}${status}`, tone)}<h2>${escape(doc.title)}</h2>${meta}${!doc.date ? action('set-date', 'Указать дату сдачи', 'text-button', doc.id) : ''}<p>${doc.source}</p></section>
+    <section class="medical-island medical-copy result-head">${badge(`${icon(doc.status === 'ready' ? 'check' : 'clock', 15)}${status}`, tone)}<h2>${escape(doc.title)}</h2>${meta}${!doc.date ? action('set-date', 'Указать дату сдачи', 'text-button', doc.id) : ''}<p>${doc.source}</p></section>
+    ${duplicateInformer(doc)}${doc.status === 'ready' ? insight : ''}
     <section class="medical-island medical-list" aria-label="Бланк и запись">${fileRow(`original/${doc.id}`, 'Исходный бланк', 'Бланк получен · PDF', 'pdf')}${doc.appointment ? fileRow(`order/${doc.appointment}`, 'К записи', 'Связанный заказ в лаборатории', 'calendar') : ''}</section>
     ${result}
   </div>`;
 }
+
+// ---- ИИ-комментарий (ТЗ: что требует внимания + что делать дальше + апсейл) ----
+const specialists = { tsh: ['эндокринологу', 'эндокринолог'], ferritin: ['терапевту', 'терапевт'], hb: ['терапевту', 'терапевт'], wbc: ['терапевту', 'терапевт'], rbc: ['терапевту', 'терапевт'] };
+const nextSteps = {
+  tsh: { high: ['Пересдайте ТТГ вместе со свободным Т4 через 4–6 недель, утром натощак.', 'Покажите оба результата эндокринологу.'], low: ['Пересдайте ТТГ вместе со свободными Т4 и Т3.', 'Покажите результат эндокринологу, особенно если есть сердцебиение или потеря веса.'] },
+  ferritin: { low: ['Обсудите с терапевтом запасы железа. Не начинайте приём железа без назначения.', 'Вместе с ферритином врач может назначить общий анализ крови.'], high: ['Ферритин повышается и при воспалении. Покажите результат терапевту.'] },
+  hb: { low: ['Покажите результат терапевту: врач оценит причину и назначит ферритин и ОАК.'], high: ['Пейте достаточно воды перед повторной сдачей и покажите результат терапевту.'] },
+};
+const stepsFor = (key, row) => {
+  const dir = stateOf(row)[0] === 'Ниже нормы' ? 'low' : 'high';
+  return nextSteps[key]?.[dir] || [`Покажите результат ${specialists[key]?.[0] || 'терапевту'}, чтобы он оценил отклонение.`];
+};
+const robot = (size = 56) => `<img class="ai-robot" src="./assets/robot-ai-doctor.png" width="${size}" height="${Math.round(size * 240 / 206)}" alt="">`;
+const flagRow = (row) => {
+  const [label] = stateOf(row); const ref = refOf(row);
+  return link(`marker/${row.key}`, `<span class="ai-flag-arrow ${label === 'Ниже нормы' ? 'low' : 'high'}" aria-hidden="true">${label === 'Ниже нормы' ? '↓' : '↑'}</span><span class="ai-flag-copy"><strong>${markers[row.key].short}</strong><small>${ref ? `Норма ${fmt(ref[0])}–${fmt(ref[1])}` : ''}</small></span><b>${fmt(row.value)} <small>${unitOf(row)}</small></b>${icon('chevron', 16)}`, 'ai-flag');
+};
+const pastTelemed = () => appointments.find((item) => item.group === 'history' && item.type === 'online' && item.patient === state.patient);
+function upsell(subject, specialist, chronicKey) {
+  const chat = pastTelemed();
+  const chatLabel = chat ? `Обсудить в чате с ${chat.specialty === 'Терапевт' ? 'терапевтом' : 'врачом'}` : 'Обсудить с врачом онлайн';
+  return `<div class="ai-actions">
+    ${action('upsell-chat', chatLabel, 'button order-cta telemed', subject)}
+    ${action('upsell-book', `Записаться к ${specialist === 'эндокринолог' ? 'эндокринологу' : 'терапевту'}`, 'button order-cta tint', specialist)}
+    ${chronicKey ? action('repeat-plan', `${icon('calendar', 18)} Сдавать регулярно`, 'text-button ai-link', chronicKey) : ''}
+  </div>`;
+}
+function aiShell(title, body, chatHref, stale, staleId) {
+  return `<section class="medical-island ai-card" aria-label="Комментарий ИИ-врача">
+    <div class="ai-head">${robot()}<div><span class="ai-kicker">${icon('sparkle', 14)} ИИ-врач</span><h2>${title}</h2></div></div>
+    ${stale ? `<p class="ai-text">Значения изменились. Обновите комментарий с учётом правок.</p>${action('refresh-ai', `${icon('refresh', 18)} Обновить комментарий`, 'button order-cta tint', staleId)}` : `${body}${link(chatHref, `${icon('sparkle', 16)} Спросить ИИ-врача`, 'text-button ai-link')}`}
+    <p class="ai-note">Комментарий ИИ не является диагнозом. Решение о лечении принимает врач.</p>
+  </section>`;
+}
+function aiComment(doc, stale) {
+  const flagged = rowsOf(doc).filter((row) => stateOf(row)[1] === 'warn');
+  const subject = `report/${doc.id}`;
+  if (!flagged.length) return aiShell('Показатели в пределах нормы', `<p class="ai-text">Все значения с референсом из бланка в лабораторном диапазоне. Достаточно сдавать их на плановом осмотре.</p>${upsell(subject, 'терапевт', rowsOf(doc).find((row) => series(row.key).length > 2)?.key)}`, `chat/${subject}`, stale, doc.id);
+  const lead = flagged[0];
+  const specialist = specialists[lead.key]?.[1] || 'терапевт';
+  const steps = [...new Set(flagged.flatMap((row) => stepsFor(row.key, row)))].slice(0, 3);
+  const title = flagged.length === 1 ? `${markers[lead.key].short} ${stateOf(lead)[0].toLocaleLowerCase('ru')}` : `${flagged.length} показателя требуют внимания`;
+  return aiShell(title, `<p class="ai-text">Остальные значения в норме. Небольшое отклонение бывает из-за подготовки к сдаче, поэтому важна динамика.</p>
+    <div class="ai-flags">${flagged.map(flagRow).join('')}</div>
+    <h3 class="ai-sub">Что делать дальше</h3><ol class="ai-steps">${steps.map((step) => `<li>${step}</li>`).join('')}</ol>
+    ${upsell(subject, specialist, flagged.find((row) => series(row.key).length > 2)?.key)}`, `chat/${subject}`, stale, doc.id);
+}
+function markerComment(key, recent, comparable, stale) {
+  const [label, tone] = stateOf(recent.row);
+  const prev = comparable[1];
+  const trend = prev ? (recent.row.value > prev.row.value ? `выше, чем ${dateText(prev.doc.date)} (${fmt(prev.row.value)})` : recent.row.value < prev.row.value ? `ниже, чем ${dateText(prev.doc.date)} (${fmt(prev.row.value)})` : 'как в прошлый раз') : '';
+  const specialist = specialists[key]?.[1] || 'терапевт';
+  const body = tone === 'warn'
+    ? `<p class="ai-text">Последнее значение ${trend ? `${trend}` : 'вне диапазона бланка'}. ${comparable.length > 2 ? 'До этого показатель был в норме, поэтому одно значение ещё не повод для выводов.' : ''}</p><h3 class="ai-sub">Что делать дальше</h3><ol class="ai-steps">${stepsFor(key, recent.row).map((step) => `<li>${step}</li>`).join('')}</ol>${upsell(`marker/${key}`, specialist, comparable.length > 2 ? key : '')}`
+    : `<p class="ai-text">Показатель в норме${trend ? `, ${trend}` : ''}. Продолжайте сдавать его с той же периодичностью.</p>${upsell(`marker/${key}`, specialist, comparable.length > 2 ? key : '')}`;
+  return aiShell(tone === 'warn' ? `${markers[key].short}: ${label.toLocaleLowerCase('ru')}` : `${markers[key].short} в норме`, body, `chat/marker/${key}`, !!stale, stale?.doc.id);
+}
+function duplicateInformer(doc) {
+  if (!doc.duplicateOf) return '';
+  const original = findDoc(doc.duplicateOf);
+  return `<div class="informer warn">${icon('copy', 20)}<p>Похоже, этот бланк уже есть: «${escape(original.title)}», ${original.source}. ${link(`report/${original.id}`, 'Открыть', 'text-button')}</p></div>`;
+}
+const privacyInformer = () => `<div class="informer">${icon('shield', 20)}<p><strong>Перед расшифровкой скрываем ваше имя и контакты.</strong> Бланк видите только вы и врачи, которым вы его покажете.</p></div>`;
+const uploadFormats = '<p class="upload-formats">PDF, JPG, PNG или HEIC · до 50 МБ · до 10 страниц</p>';
 
 function series(key) {
   return patientDocs().filter((doc) => doc.status === 'ready').flatMap((doc) => rowsOf(doc).filter((row) => row.key === key).map((row) => ({ doc, row })));
@@ -450,9 +518,8 @@ function markerPage(key) {
   const ref = recent ? refOf(recent.row) : null;
   const others = data.filter(({ doc, row }) => !doc.date || row.incomparable);
   const stale = data.find(({ doc }) => state.updated[doc.id]?.stale);
-  const discussion = stale ? action('refresh-ai', `${icon('refresh', 18)} Обновить комментарий`, 'button secondary full', stale.doc.id) : button(`chat/marker/${key}`, `${icon('sparkle', 18)} Обсудить с ИИ`, 'secondary full');
   const historyRow = ({ doc, row }) => `<div class="history-row">${link(`report/${doc.id}`, `<span><strong>${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')}</strong><small>${doc.source}${row.incomparable ? ' · Другие единицы' : ''}</small></span><b>${fmt(row.value)} ${unitOf(row)}</b>${icon('chevron', 16)}`, 'history-link')}${action('edit', `<span class="sr-only">Изменить измерение</span>${uiIcon('edit')}`, 'icon-button', `${doc.id}/${key}`)}${!doc.date ? action('set-date', 'Указать дату', 'text-button', doc.id) : ''}</div>`;
-  return `${titleBar('Показатель', 'labs')}<div class="content medical-islands"><section class="medical-island medical-copy marker-head"><h2>${marker.name}${key === 'tsh' ? ' (ТТГ)' : ''}</h2><p class="marker-patient">Пациент · ${escape(profiles[state.patient].full)}</p>${recent ? `<div class="big-number">${fmt(recent.row.value)} <small>${unitOf(recent.row)}</small></div>${badge(...stateOf(recent.row))}<p>${dateText(recent.doc.date)} · ${recent.doc.source}</p>${ref ? `<div class="ref-line"><span>Референс из бланка</span><strong>${fmt(ref[0])}–${fmt(ref[1])} ${unitOf(recent.row)}</strong></div>` : ''}` : '<p>Нет измерений с датой и сопоставимыми единицами.</p>'}</section><section class="medical-island medical-copy graph-card"><h2>Динамика</h2><div class="segmented" aria-label="Период динамики">${[['6', '6 месяцев'], ['12', '1 год'], ['all', 'Всё время']].map(([id, label]) => action('period', label, state.period === id ? 'selected' : '', id)).join('')}</div>${chart(filtered, ref)}${ref && filtered.length ? '<div class="chart-legend"><i></i> Референс последнего бланка</div>' : ''}</section><section class="medical-island medical-history">${sectionHead('История измерений')}${filtered.length ? filtered.map(historyRow).join('') : '<p class="panel-note">В этом периоде нет измерений.</p>'}</section>${others.length ? `<section class="medical-island medical-history">${sectionHead('Вне графика')}${others.map(historyRow).join('')}</section>` : ''}<div class="medical-island medical-copy"><h2>Что показывает</h2><p>${marker.about}</p>${discussion}</div></div>`;
+  return `${titleBar('Показатель', 'labs')}<div class="content medical-islands"><section class="medical-island medical-copy marker-head"><h2>${marker.name}${key === 'tsh' ? ' (ТТГ)' : ''}</h2><p class="marker-patient">Пациент · ${escape(profiles[state.patient].full)}</p>${recent ? `<div class="big-number">${fmt(recent.row.value)} <small>${unitOf(recent.row)}</small></div>${badge(...stateOf(recent.row))}<p>${dateText(recent.doc.date)} · ${recent.doc.source}</p>${ref ? `<div class="ref-line"><span>Референс из бланка</span><strong>${fmt(ref[0])}–${fmt(ref[1])} ${unitOf(recent.row)}</strong></div>` : ''}` : '<p>Нет измерений с датой и сопоставимыми единицами.</p>'}</section>${recent ? markerComment(key, recent, comparable, stale) : ''}<section class="medical-island medical-copy graph-card"><h2>Динамика</h2><div class="segmented" aria-label="Период динамики">${[['6', '6 месяцев'], ['12', '1 год'], ['all', 'Всё время']].map(([id, label]) => action('period', label, state.period === id ? 'selected' : '', id)).join('')}</div>${chart(filtered, ref)}${ref && filtered.length ? '<div class="chart-legend"><i></i> Референс последнего бланка</div>' : ''}</section><section class="medical-island medical-history">${sectionHead('История измерений')}${filtered.length ? filtered.map(historyRow).join('') : '<p class="panel-note">В этом периоде нет измерений.</p>'}</section>${others.length ? `<section class="medical-island medical-history">${sectionHead('Вне графика')}${others.map(historyRow).join('')}</section>` : ''}<div class="medical-island medical-copy"><h2>Что показывает</h2><p>${marker.about}</p></div></div>`;
 }
 
 function findMedicalDocument(id) {
@@ -607,7 +674,8 @@ function uploadForm(replace, source) {
     <p>${old ? 'Новый бланк сохранится в этом результате.' : 'Результат добавится в Медкарту выбранного пациента.'}</p>
     ${patient}
     <div class="upload-preview">${icon(source === 'photo' ? 'image' : 'file', 23)}<div><strong>${source === 'photo' ? 'Фото результата' : 'Демонстрационный бланк'}</strong><small>Будут использованы данные примера</small></div></div>
-    <label>Сценарий расшифровки<select name="outcome"><option value="ready">Читаемый бланк</option><option value="error">Нечитаемый бланк</option></select></label>
+    ${privacyInformer()}
+    <label>Сценарий расшифровки<select name="outcome"><option value="ready">Читаемый бланк</option><option value="error">Нечитаемый бланк</option>${old ? '' : '<option value="duplicate">Бланк уже пришёл из лаборатории</option>'}</select></label>
     <button class="button primary full" type="submit">${old ? 'Заменить файл' : 'Добавить анализ'}</button>
   </form>`, { replace, source });
 }
@@ -661,7 +729,20 @@ const actions = {
   period: (id) => { state.period = id; render(); document.querySelector(`[data-action="period"][data-value="${id}"]`).focus({preventScroll:true}); },
   'add-medical-item': addMedicalItem,
   'add-medical-document': addMedicalDocument,
-  upload: (id) => openSheet(id ? 'Заменить файл' : 'Добавить анализ', `<p>${id ? 'Выберите новый бланк.' : 'Выберите, откуда добавить результат.'}</p><div class="sheet-options">${action('upload-source', `${icon('file', 24)} <span>Выбрать файл</span>${uiIcon('chevron')}`, 'sheet-option', `file/${id}`)}${action('upload-source', `${icon('image', 24)} <span>Добавить фото</span>${uiIcon('chevron')}`, 'sheet-option', `photo/${id}`)}</div>`),
+  upload: (id) => openSheet(id ? 'Заменить файл' : 'Добавить анализ', `<p>${id ? 'Выберите новый бланк.' : 'Выберите, откуда добавить результат.'}</p><div class="sheet-options">${action('upload-source', `${icon('file', 24)} <span>Выбрать файл</span>${uiIcon('chevron')}`, 'sheet-option', `file/${id}`)}${action('upload-source', `${icon('image', 24)} <span>Добавить фото</span>${uiIcon('chevron')}`, 'sheet-option', `photo/${id}`)}</div>${uploadFormats}`),
+  'upload-anyway': (key) => {
+    const [patient, twinId] = key.split('/'); const twin = findDoc(twinId);
+    const id = `upload-${Date.now()}`;
+    state.uploaded.push({ id, patient, title: 'Анализы · ручная загрузка', date: twin.date, source: 'Ручная загрузка', status: 'ready', rows: twin.rows, duplicateOf: twin.id });
+    persist(); sheet.close(); navigate(href(`report/${id}`));
+  },
+  'upsell-chat': (subject) => {
+    const chat = pastTelemed();
+    openSheet(chat ? 'Продолжить чат с врачом' : 'Обсудить с врачом онлайн', `<p>${chat ? `Вернём вас в чат с врачом, у которого вы были ${dateText(chat.date)}: ${escape(chat.doctor)}, ${chat.specialty.toLocaleLowerCase('ru')}. Результаты приложим к первому сообщению.` : 'Подберём врача онлайн и приложим результаты к первому сообщению.'}</p><div class="informer">${icon('file', 20)}<p>${subject.startsWith('marker/') ? `${markers[subject.split('/')[1]].name}: динамика за всё время` : escape(findDoc(subject.split('/')[1])?.title || 'Результаты')}</p></div><div class="sheet-actions">${action('upsell-done', chat ? 'Перейти в чат' : 'Выбрать врача', 'button order-cta telemed', chat ? 'Чат открыт, результаты приложены' : 'Подбираем врача онлайн')}</div>`);
+  },
+  'upsell-book': (specialist) => openSheet(`Запись: ${specialist}`, `<p>Ближайшие окна в клиниках рядом. Результаты анализов врач увидит в вашей Медкарте.</p><div class="slot-row">${['Сегодня, 18:30', 'Завтра, 10:00', 'Завтра, 16:15'].map((slot) => action('upsell-done', slot, 'tag', `Заявка отправлена: ${slot}`)).join('')}</div><div class="sheet-actions">${action('upsell-done', 'Все врачи и клиники', 'button order-cta tint', 'Открываем каталог врачей')}</div>`),
+  'repeat-plan': (key) => openSheet('Сдавать регулярно', `<p>Напомним пересдать ${markers[key].short} и сохраним корзину с этим анализом, чтобы записаться в 2 касания.</p><div class="sheet-options">${[['3', 'Раз в 3 месяца'], ['6', 'Раз в полгода'], ['12', 'Раз в год']].map(([m, label]) => action('upsell-done', `<span>${label}</span>${uiIcon('chevron')}`, 'sheet-option', `Напомним сдать ${markers[key].short} через ${m} мес. Корзина сохранена`)).join('')}</div>`),
+  'upsell-done': (text) => { sheet.close(); showNote(text); },
   'upload-source': (key) => { const [source, id] = key.split('/'); uploadForm(id, source); },
   'finish-demo': (id) => { const doc = findDoc(id); state.updated[id] = { ...state.updated[id], status: doc.outcome || 'ready' }; persist(); render(); },
   'edit-menu': (id) => { const doc = findDoc(id); const rows = rowsOf(doc); openSheet('Показатели', `<div class="profile-choices">${rows.map((row) => action('edit', `<span>${markers[row.key].name}<small>${fmt(row.value)} ${unitOf(row)}</small></span>${icon('edit', 18)}`, 'profile-choice edit-choice', `${id}/${row.key}`)).join('')}</div>${rows.length < Object.keys(markers).length ? action('edit', `${icon('plus', 18)} Добавить показатель`, 'button secondary full', `${id}/`) : ''}`); },
@@ -850,8 +931,15 @@ document.addEventListener('submit', (event) => {
       render(true);
       return;
     }
+    const patient = fields.get('patient');
+    const twin = outcome === 'duplicate' && (docList().find((doc) => doc.patient === patient && doc.source !== 'Ручная загрузка' && doc.status === 'ready') || docList().find((doc) => doc.status === 'ready'));
+    if (twin && !data.force) {
+      openSheet('Такой бланк уже есть', `<p>Лаборатория уже прислала этот результат. Повторно добавлять его не нужно.</p><div class="medical-list">${reportRow(twin)}</div>
+        <div class="sheet-actions">${button(`report/${twin.id}`, 'Открыть результат', 'primary full')}${action('upload-anyway', 'Всё равно добавить', 'button secondary full', `${patient}/${twin.id}`)}</div>`);
+      return;
+    }
     const id = `upload-${Date.now()}`;
-    state.uploaded.push({ id, patient: fields.get('patient'), title: 'Анализы · ручная загрузка', date: '2026-12-04', source: 'Ручная загрузка', status: 'processing', outcome, rows });
+    state.uploaded.push({ id, patient, title: 'Анализы · ручная загрузка', date: '2026-12-04', source: 'Ручная загрузка', status: twin ? 'ready' : 'processing', outcome: twin ? 'ready' : outcome, rows: twin ? twin.rows : rows, duplicateOf: twin?.id });
     persist();
     navigate(href(`report/${id}`));
   }

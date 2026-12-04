@@ -541,3 +541,48 @@ button.file-row { width: 100%; border: 0; background: none; font: inherit; color
 .chat-dock { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
 @media (min-width: 560px) and (min-height: 700px) { .chat-dock { padding-bottom: 26px; } }
 .order-cta.tint { background: var(--background-wrapper-brand-tint-default, #e6f4f6); color: var(--content-brand-normal, #31858c); }
+
+/* ИИ-комментарий с Роботом (Figma «Главный • app», 37058:10306) */
+.ai-card { display: grid; gap: 12px; }
+.ai-head { display: flex; align-items: center; gap: 12px; }
+.ai-robot { flex: none; width: 56px; height: auto; filter: drop-shadow(0 4px 8px rgba(13, 13, 13, .08)); }
+.ai-kicker { display: inline-flex; align-items: center; gap: 4px; color: var(--content-brand-normal, #31858c); font-size: 12px; line-height: 16px; font-weight: 600; }
+.ai-kicker .icon { color: #8037fc; }
+.ai-head h2 { font-size: 18px; line-height: 22px; font-weight: 700; margin: 2px 0 0; }
+.ai-text { color: var(--content-base-soft); font-size: 14px; line-height: 20px; margin: 0; }
+.ai-flags { display: grid; gap: 8px; }
+.ai-flag { display: grid; grid-template-columns: 32px 1fr auto 16px; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--background-level-base-tint-normal, #f4f5f6); color: inherit; text-decoration: none; }
+.ai-flag-arrow { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: 16px; background: #fff1e0; color: #d46b00; }
+.ai-flag-arrow.low { background: #e8f0ff; color: #2f6fe4; }
+.ai-flag-copy { display: grid; }
+.ai-flag-copy strong { font-size: 14px; line-height: 18px; }
+.ai-flag-copy small, .ai-flag b small { color: var(--content-base-soft); font-size: 12px; font-weight: 500; }
+.ai-flag b { font-size: 15px; white-space: nowrap; }
+.ai-flag > .icon { color: var(--content-base-hint, #929297); }
+.ai-sub { font-size: 15px; line-height: 20px; font-weight: 700; margin: 4px 0 0; }
+.ai-steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; line-height: 20px; }
+.ai-actions { display: grid; gap: 8px; margin-top: 4px; }
+.ai-actions .order-cta { width: 100%; }
+.order-cta.ai-cta { height: auto; min-height: 52px; flex-direction: column; gap: 0; padding: 6px 16px; }
+.order-cta.ai-cta small { font-size: 12px; line-height: 16px; font-weight: 500; opacity: .85; }
+.ai-link { justify-self: start; display: inline-flex; align-items: center; gap: 6px; color: var(--content-brand-normal, #31858c); font-weight: 600; }
+.ai-note { margin: 0; color: var(--content-base-hint, #929297); font-size: 12px; line-height: 16px; }
+:root[data-theme="dark"] .ai-flag-arrow { background: rgba(255, 145, 40, .16); color: #ffa24d; }
+:root[data-theme="dark"] .ai-flag-arrow.low { background: rgba(90, 140, 255, .18); color: #8fb2ff; }
+
+/* Информер (Витрина: светлая плашка бренда, иконка слева) */
+.informer { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 16px; background: var(--background-wrapper-brand-tint-default, #e6f4f6); color: var(--content-base-normal, #0d0d0d); }
+.informer > .icon { flex: none; color: var(--content-brand-normal, #31858c); }
+.informer p { margin: 0; font-size: 13px; line-height: 18px; }
+.informer strong { font-weight: 600; }
+.informer.warn { background: #fff4e0; }
+.informer.warn > .icon { color: #d46b00; }
+:root[data-theme="dark"] .informer.warn { background: rgba(255, 145, 40, .14); }
+.upload-formats { margin: 12px 0 0; color: var(--content-base-hint, #929297); font-size: 12px; line-height: 16px; text-align: center; }
+.sheet-actions { display: grid; gap: 8px; margin-top: 16px; }
+.slot-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lab-order-results > .order-cta { width: 100%; margin-top: 8px; text-decoration: none; }
+a.order-cta { display: flex; align-items: center; justify-content: center; }
+.ai-actions .order-cta, .sheet-actions .order-cta, .lab-order-results > .order-cta, .ai-card > .order-cta { margin-inline: 0; width: 100%; }
+.medical-islands > .informer { border-radius: 24px; padding: 16px; }
+.informer .text-button { display: inline; padding: 0; min-height: 0; height: auto; font-size: inherit; line-height: inherit; }

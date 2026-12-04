@@ -394,21 +394,26 @@ button.file-row { width: 100%; border: 0; background: none; font: inherit; color
 .about-count { color: var(--content-base-light); font-size: 14px; font-weight: 600; line-height: 20px; }
 .about-count.complete { color: var(--content-positive-strong); }
 
-/* Tab bar from Paper frame 4OU-0: 360 px glass pill, 9/11 labels, active label in commercial yellow. */
-.tabbar { height: var(--tabbar-height); padding: 16px 21px max(25px, env(safe-area-inset-bottom)); align-items: flex-end; background: linear-gradient(0deg in oklab, var(--background-surface-canvas) 0%, color-mix(in srgb, var(--background-surface-canvas) 0%, transparent) 82%); }
+/* Tab bar = Витрина «Tab Bar - iPhone»: light 439:109521, dark 6635:67995. */
+.tabbar { --tab-fade: #f4f5f6; height: var(--tabbar-height); padding: 16px 0 max(25px, env(safe-area-inset-bottom)); align-items: flex-end; background: linear-gradient(0deg, var(--tab-fade) 0%, color-mix(in srgb, var(--tab-fade) 0%, transparent) 81.553%); }
+:root[data-theme="dark"] .tabbar { --tab-fade: #1a1a1a; }
 .tabbar::before { content: none; }
-.tabbar-pill { display: flex; align-items: center; width: 360px; max-width: 100%; padding: 4px; border-radius: 1000px; overflow: clip; background: color-mix(in srgb, var(--background-surface-canvas) 60%, transparent); backdrop-filter: blur(8px); box-shadow: rgb(40, 40, 40) 0 40px 10px -40px inset, rgb(40, 40, 40) 0 -40px 10px -40px inset, rgb(230, 230, 230) 0 40px 30px -40px inset; }
-.tabbar a { flex: 0 0 auto; width: 76px; height: 54px; justify-content: center; gap: .5px; padding: 6px 6px 7px; font-size: 9px; line-height: 11px; color: var(--content-base-normal); }
+.tabbar-pill { display: flex; align-items: center; width: 360px; max-width: calc(100% - 8px); flex-shrink: 0; padding: 4px; border-radius: 1000px; overflow: clip; background: var(--background-surface-glass-opacity); backdrop-filter: blur(8px); box-shadow: inset 0 40px 10px -40px #282828, inset 0 -40px 10px -40px #282828, inset 0 40px 30px -40px #e6e6e6; }
+.tabbar a { position: relative; display: block; flex: 0 0 auto; width: 76px; height: 54px; padding: 0; font-size: 8px; line-height: 10px; font-weight: 500; text-align: center; color: var(--content-base-normal); }
+:root[data-theme="dark"] .tabbar a { font-size: 9px; line-height: 11px; }
 .tabbar a + a { margin-left: -8px; }
 .tabbar a:nth-child(1) { width: 72px; }
-.tabbar a:nth-child(3) { flex: 0 0 auto; width: 86px; }
 .tabbar a:nth-child(5) { width: 74px; }
-.tabbar a[aria-current] { border-radius: 100px; background: #ededed; box-shadow: rgb(40, 40, 40) 0 40px 10px -40px inset, rgb(40, 40, 40) 0 -40px 10px -40px inset, rgb(230, 230, 230) 0 40px 30px -40px inset; mix-blend-mode: multiply; }
-.tabbar a[aria-current="page"] span:last-child { color: var(--content-commercial-normal); }
-:root:not([data-theme="dark"]) .tabbar a { color: #070707; }
-:root[data-theme="dark"] .tabbar-pill { box-shadow: none; background: color-mix(in srgb, var(--background-surface-raised) 70%, transparent); }
-:root[data-theme="dark"] .tabbar a[aria-current] { background: var(--background-wrapper-base-accent-default); box-shadow: none; mix-blend-mode: normal; }
-.tabbar .tab-icon { height: 28px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tabbar .tab-icon { position: absolute; left: 6px; right: 6px; top: 3.25px; width: auto; height: 28px; display: flex; align-items: center; justify-content: center; }
+.tabbar a > span:last-child { position: absolute; left: 6px; right: 6px; top: 34.75px; }
+.tabbar a:nth-child(1) .tab-icon { top: 3px; }
+.tabbar a:nth-child(1) > span:last-child { top: 34.5px; }
+.tabbar a:is(:nth-child(3), :nth-child(4)) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5px; padding: 6px 6px 7px; }
+.tabbar a:nth-child(3) { width: 86px; }
+.tabbar a:is(:nth-child(3), :nth-child(4)) :is(.tab-icon, span:last-child) { position: relative; left: auto; right: auto; top: auto; width: 100%; flex-shrink: 0; }
+.tabbar a[aria-current] { border-radius: 100px; background: #ededed; }
+:root[data-theme="dark"] .tabbar a[aria-current] { background: rgba(13, 13, 13, .55); }
+.tabbar a[aria-current] > span:last-child { color: var(--content-commercial-normal); }
 
 /* Past records: card with its own CTA. Button = Витрина «Medium 44» (node 439:111222): 44 px, radius 16, 16/16 semibold. */
 .order-card-cta { padding: 0 0 16px; gap: 0; }

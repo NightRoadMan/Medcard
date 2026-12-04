@@ -1,5 +1,5 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
-import { homeScreen } from './home-screen.js?v=copilot-2';
+import { homeScreen } from './home-screen.js?v=cta-3';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -144,8 +144,23 @@ const attentionLine = (item) => {
   return reason ? `<div class="order-attention">${icon('info', 16)}<span>${reason}</span></div>` : '';
 };
 
+// One CTA per record type (Витрина «Medium 44»/«Medium 45», 44 px). Filled = main action, tint = helper action.
+function recordCta(item) {
+  if (item.group === 'requests') return ['order-phone', 'Позвонить в клинику', 'tint'];
+  if (item.group === 'upcoming') return {
+    online: ['join-online', 'Войти в консультацию', 'telemed'],
+    lab: ['preparation', 'Как подготовиться', 'tint'],
+    doctor: ['directions', 'Как добраться', 'tint'],
+  }[item.type];
+  return item.type === 'online' ? ['repeat', 'Обратиться повторно', 'telemed'] : ['repeat', 'Записаться еще раз', 'brand'];
+}
+function withCta(item, body, cls) {
+  const [name, label, tone] = recordCta(item);
+  return `<div class="${cls} order-card-cta">${link(`order/${item.id}`, body, 'order-card-link')}${action(name, label, `button order-cta ${tone}`, item.id)}</div>`;
+}
+
 function requestCard(item) {
-  return link(`order/${item.id}`, `<div class="order-top">${badge(recordSymbol + item.status, 'request-sent')}${uiIcon('chevron')}</div>
+  return withCta(item, `<div class="order-top">${badge(recordSymbol + item.status, 'request-sent')}${uiIcon('chevron')}</div>
     <div class="order-label"><div class="order-title"><h3>${item.title}</h3><span>${fmt(item.price)} ₽</span></div><span>${item.doctor} · ${item.place}</span></div>
     <div class="order-note">Предварительная запись · ${item.time}</div>${attentionLine(item)}`, 'order-card request-card');
 }
@@ -157,10 +172,7 @@ function orderCard(item) {
   const flagged = !!attentionReason(item);
   const note = [item.group === 'upcoming' && item.time, !flagged && orderStatusLabel(item), item.group === 'upcoming' && item.method !== 'Онлайн' && item.method].filter(Boolean).join(' · ');
   const body = `<div class="order-top">${badge(typeIcon + appointmentType[item.type], `order-type ${item.type}`)}${uiIcon('chevron')}</div><div class="order-label"><h3>${item.listTitle || item.title}</h3><span>${subtitle}</span></div>${note ? `<div class="order-note">${note}</div>` : ''}${attentionLine(item)}`;
-  if (item.group !== 'history') return link(`order/${item.id}`, body, 'order-card');
-  // Past records get their own repeat CTA (44 px, Витрина «Medium 44»): telemed in its colour, the rest in brand.
-  const cta = item.type === 'online' ? ['Обратиться повторно', 'telemed'] : ['Записаться еще раз', 'brand'];
-  return `<div class="order-card order-card-cta">${link(`order/${item.id}`, body, 'order-card-link')}${action('repeat', cta[0], `button order-cta ${cta[1]}`, item.id)}</div>`;
+  return withCta(item, body, 'order-card');
 }
 
 function recordDays(items, newestFirst) {

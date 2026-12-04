@@ -540,3 +540,4 @@ button.file-row { width: 100%; border: 0; background: none; font: inherit; color
 #screen:has(.copilot) { display: flex; flex-direction: column; padding-bottom: 0; background: var(--background-surface-base); }
 .chat-dock { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
 @media (min-width: 560px) and (min-height: 700px) { .chat-dock { padding-bottom: 26px; } }
+.order-cta.tint { background: var(--background-wrapper-brand-tint-default, #e6f4f6); color: var(--content-brand-normal, #31858c); }

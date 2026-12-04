@@ -1,4 +1,4 @@
-/* Exact geometry from the 402 px Paper artboard. The prototype owns the footer. */
+/* Layout based on the 402 px Paper artboard. The prototype owns the footer. */
 .paper-home-viewport { container-type: inline-size; overflow: clip; }
 .paper-home-active > .status-bar { display: none; }
 .paper-home-active #screen { min-height: 100dvh; }
@@ -12,7 +12,7 @@
 .paper-rail-promotions, .paper-rail-clinics, .paper-rail-more { width: 402px; margin-inline: -16px; padding-inline: 16px; }
 .paper-rail-promotions { padding-right: 16px; }
 .paper-rail-clinics, .paper-rail-more { padding-top: 3px; margin-top: -3px; }
-.paper-rail-more > div { width: max-content; }
+.paper-promotion-rail, .paper-rail-more > div { width: max-content; }
 .paper-home-layer-1 { background-color: var(--background-surface-canvas); box-sizing: border-box; font-size: 12px; font-synthesis: none; line-height: 16px; -moz-osx-font-smoothing: grayscale; overflow: clip; overflow-wrap: anywhere; position: relative; -webkit-font-smoothing: antialiased; width: 402px; }
 .paper-home-layer-2 { background-color: var(--background-level-commercial-accent-normal); box-sizing: border-box; height: 204px; left: calc(50% + 0px); position: absolute; top: 0px; translate: -50%; width: 402px; }
 .paper-home-layer-3 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding-top: 144px; }
@@ -68,17 +68,31 @@
 .paper-home-layer-53 { align-items: center; box-sizing: border-box; display: flex; }
 .paper-home-layer-54 { box-sizing: border-box; color: var(--content-brand-strong); flex-shrink: 0; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 16px; font-weight: 600; line-height: 20px; width: max-content; }
 .paper-home-layer-55 { width: 9px; height: 4px; left: calc(50% + 0px); top: calc(50% + 0px); display: inline-block; overflow: visible; translate: -50% -50%; position: absolute; }
-.paper-home-layer-56 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; width: 635px; }
-.paper-home-layer-57 { align-items: center; box-sizing: border-box; display: flex; gap: 8px; }
-.paper-home-layer-58 { align-items: start; background-color: var(--background-level-base-tint-normal); border-radius: 12px; box-sizing: border-box; display: flex; overflow: clip; padding-left: 8px; padding-top: 8px; }
-.paper-home-layer-59 { box-sizing: border-box; color: var(--content-base-normal); flex-shrink: 0; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 13px; font-weight: 600; line-height: 15px; white-space: pre-wrap; width: max-content; }
+.paper-clinic-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 144px);
+  gap: 8px;
+  width: max-content;
+}
+.paper-home .paper-clinic-tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px;
+  align-items: start;
+  min-height: 72px;
+  padding: 8px 0 0 8px;
+  border-radius: 12px;
+  background: var(--background-level-base-tint-normal);
+  position: relative;
+  color: var(--content-base-normal);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 15px;
+}
+.paper-clinic-tile > .paper-home-layer-60 { border-end-end-radius: inherit; }
 .paper-home-layer-60 { box-sizing: border-box; flex-shrink: 0; height: 64px; overflow: clip; position: relative; width: 64px; }
 .paper-home-layer-61 { background-image: url('./assets/home/doctors.png'); background-position: 0% 0%; background-repeat: no-repeat; background-size: 100% 122.1%; bottom: 0px; box-sizing: border-box; height: 69px; left: calc(50% - 2px); position: absolute; translate: -50%; width: 84px; }
-.paper-home-layer-62 { box-sizing: border-box; color: var(--content-base-normal); flex-shrink: 0; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 13px; font-weight: 600; line-height: 15px; width: max-content; }
 .paper-home-layer-63 { background-image: url('./assets/home/diagnostics.png'); background-position: 50%; background-size: cover; box-sizing: border-box; height: 98px; left: calc(50% + 15px); position: absolute; top: -12px; translate: -50%; width: 98px; }
 .paper-home-layer-64 { background-image: url('./assets/home/medical-services.png'); background-position: 50%; background-size: cover; bottom: -1px; box-sizing: border-box; filter: contrast(111%); height: 66px; position: absolute; right: -4px; width: 66px; }
-.paper-home-layer-65 { box-sizing: border-box; flex-shrink: 0; height: 72px; position: relative; width: 138px; }
-.paper-home-layer-66 { align-items: start; background-color: var(--background-level-base-tint-normal); border-radius: 12px; box-sizing: border-box; display: flex; left: 0px; overflow: clip; padding-left: 8px; padding-top: 8px; position: absolute; top: 0px; }
 .paper-home-layer-67 { background-image: url('./assets/home/lab-tests.png'); background-position: 50%; background-size: cover; box-sizing: border-box; height: 64px; position: absolute; right: 0px; top: calc(50% + 5px); translate: 0px -50%; width: 64px; }
 .paper-home-layer-68 { align-items: center; background-color: var(--background-level-negative-accent-normal); border-radius: 300px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; justify-content: center; padding-block: 1px; padding-inline: 3px; position: absolute; right: -2px; top: -2px; }
 .paper-home-layer-69 { align-self: stretch; box-sizing: border-box; color: var(--content-base-normal); font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 9px; font-weight: 600; line-height: 10px; text-align: center; width: 30px; }
@@ -103,7 +117,14 @@
 .paper-home-layer-88 { align-items: start; align-self: stretch; background-color: var(--background-surface-raised); border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; padding: 16px; }
 .paper-home-layer-89 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; width: 370px; }
 .paper-home-layer-90 { box-sizing: border-box; color: var(--content-base-normal); font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 16px; font-weight: 600; line-height: 20px; width: max-content; }
-.paper-home-layer-91 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; height: 80px; justify-content: space-between; width: 370px; }
+.paper-home-layer-91 { align-items: start; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; width: 370px; }
+.paper-tool-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  gap: 8px;
+}
+.paper-tool-tiles > div, .paper-tool-tiles :is(.paper-home-layer-97, .paper-home-layer-101, .paper-home-layer-112) { width: 100%; }
 .paper-home-layer-92 { align-items: center; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 2px; width: 80px; }
 .paper-home-layer-93 { box-sizing: border-box; flex-shrink: 0; height: 54px; position: relative; width: 64px; }
 .paper-home-layer-94 { background-color: var(--background-level-base-tint-normal); border-radius: 12px; box-sizing: border-box; height: 54px; left: 0px; overflow: clip; position: absolute; top: 0px; width: 64px; }
@@ -114,7 +135,7 @@
 .paper-home-layer-99 { background-color: var(--background-level-base-tint-normal); border-radius: 12px; box-sizing: border-box; flex-shrink: 0; height: 54px; overflow: clip; position: relative; width: 64px; z-index: 1; }
 .paper-home-layer-100 { background-image: url('./assets/home/case-conference.png'); background-position: 50%; background-size: cover; box-sizing: border-box; height: 56px; left: 0px; position: absolute; top: 0px; width: 64px; }
 .paper-home-layer-101 { align-self: stretch; box-sizing: border-box; color: var(--content-base-normal); font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 11px; font-weight: 500; line-height: 12px; text-align: center; width: 80px; z-index: 2; }
-.paper-home-layer-102 { align-items: center; background-color: var(--background-level-telemed-accent-normal); border-radius: 300px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; justify-content: center; padding-block: 1px; padding-inline: 3px; position: absolute; right: 0.5px; top: -2px; }
+.paper-home-layer-102 { align-items: center; background-color: var(--background-level-telemed-accent-normal); border-radius: 300px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; justify-content: center; padding-block: 1px; padding-inline: 3px; position: absolute; right: 0.5px; top: -2px; z-index: 2; }
 .paper-home-layer-103 { align-self: stretch; box-sizing: border-box; color: var(--content-on-inverted); font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 9px; font-weight: 600; line-height: 10px; text-align: center; width: 36px; }
 .paper-home-layer-104 { background-image: url('./assets/home/ai-doctor.png'); background-position: 50%; background-repeat: no-repeat; background-size: contain; box-sizing: border-box; height: 75.41px; left: -3.13px; position: absolute; rotate: -17.54deg; top: 8.72px; transform-origin: 0% 0%; width: 75.41px; }
 .paper-home-layer-105 { left: 3.7012px; top: 3.9846px; width: 18.54px; height: 18.54px; display: inline-block; border-radius: 30.12px; overflow: visible; position: absolute; background-color: var(--background-surface-raised); }

@@ -134,53 +134,33 @@ export function homeScreen() {
               </button>
             </div>
             <div class="paper-rail paper-rail-clinics" tabindex="0" role="region" aria-label="Категории клиник">
-            <div class="paper-clinic-tiles paper-home-layer-56">
-              <div class="paper-home-layer-57">
-                <button class="paper-home-layer-58" type="button" data-action="demo-search">
-                  <div class="paper-home-layer-59">Приёмы <br>врачей</div>
-                  <div class="paper-home-layer-60">
-                    <div class="paper-home-layer-61"></div>
-                  </div>
+              <div class="paper-clinic-tiles">
+                <button class="paper-clinic-tile" type="button" data-action="demo-search">
+                  <span>Приёмы врачей</span>
+                  <span class="paper-home-layer-60" aria-hidden="true"><span class="paper-home-layer-61"></span></span>
                 </button>
-                <button class="paper-home-layer-58" type="button" data-action="demo-search">
-                  <div class="paper-home-layer-62">Диагно- стика</div>
-                  <div class="paper-home-layer-60">
-                    <div class="paper-home-layer-63"></div>
-                  </div>
+                <button class="paper-clinic-tile" type="button" data-action="demo-search">
+                  <span>Диагно&shy;стика</span>
+                  <span class="paper-home-layer-60" aria-hidden="true"><span class="paper-home-layer-63"></span></span>
                 </button>
-                <button class="paper-home-layer-58" type="button" data-action="demo-search">
-                  <div class="paper-home-layer-59">Мед. <br>услуги</div>
-                  <div class="paper-home-layer-60">
-                    <div class="paper-home-layer-64"></div>
-                  </div>
+                <button class="paper-clinic-tile" type="button" data-action="demo-search">
+                  <span>Мед. услуги</span>
+                  <span class="paper-home-layer-60" aria-hidden="true"><span class="paper-home-layer-64"></span></span>
                 </button>
-              </div>
-              <div class="paper-home-layer-57">
-                <button class="paper-home-layer-65" type="button" data-action="demo-search">
-                  <div class="paper-home-layer-66">
-                    <div class="paper-home-layer-62">Сдача анализов</div>
-                    <div class="paper-home-layer-60">
-                      <div class="paper-home-layer-67"></div>
-                    </div>
-                  </div>
-                  <div class="paper-home-layer-68">
-                    <div class="paper-home-layer-69">новое</div>
-                  </div>
+                <button class="paper-clinic-tile" type="button" data-action="demo-search">
+                  <span>Сдача анализов</span>
+                  <span class="paper-home-layer-60" aria-hidden="true"><span class="paper-home-layer-67"></span></span>
+                  <span class="paper-home-layer-68"><span class="paper-home-layer-69">новое</span></span>
                 </button>
-                <button class="paper-home-layer-58" type="button" data-action="demo-search">
-                  <div class="paper-home-layer-59">Стоматоло-<br>гия</div>
-                  <div class="paper-home-layer-60">
-                    <div class="paper-home-layer-70"></div>
-                  </div>
+                <button class="paper-clinic-tile" type="button" data-action="demo-search">
+                  <span>Стомато&shy;логия</span>
+                  <span class="paper-home-layer-60" aria-hidden="true"><span class="paper-home-layer-70"></span></span>
                 </button>
-                <button class="paper-home-layer-58" type="button" data-action="demo-search">
-                  <div class="paper-home-layer-59">Космето-<br>логия</div>
-                  <div class="paper-home-layer-60">
-                    <div class="paper-home-layer-71"></div>
-                  </div>
+                <button class="paper-clinic-tile" type="button" data-action="demo-search">
+                  <span>Космето&shy;логия</span>
+                  <span class="paper-home-layer-60" aria-hidden="true"><span class="paper-home-layer-71"></span></span>
                 </button>
               </div>
-            </div>
             </div>
           </section>
           <section class="paper-featured paper-home-layer-72" aria-label="Онлайн-консультации и Трекер здоровья">
@@ -216,7 +196,7 @@ export function homeScreen() {
             <div class="paper-home-layer-89">
               <h2 class="paper-home-layer-90">Инструменты здоровья</h2>
               <div class="paper-home-layer-91">
-                <div class="paper-tool-tiles paper-home-layer-73">
+                <div class="paper-tool-tiles">
                   <div class="paper-home-layer-92">
                     <div class="paper-home-layer-93">
                       <div class="paper-home-layer-94">

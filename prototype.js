@@ -51,7 +51,10 @@ const sectionHead = (title, right = '') => `<div class="section-head"><h2>${titl
 const empty = (title, details, glyph = 'folder') => `<div class="empty">${icon(glyph, 26)}<h2>${title}</h2><p>${details}</p></div>`;
 const docList = () => [...reports, ...state.uploaded].map((doc) => ({ ...doc, date: state.dates[doc.id] ?? doc.date, ...(state.updated[doc.id]?.status ? { status: state.updated[doc.id].status } : {}) }));
 const findDoc = (id) => docList().find((item) => item.id === id);
-const findOrder = (id) => { const item = appointments.find((order) => order.id === id); return item && { ...item, ...state.orders[id] }; };
+const findOrder = (id) => {
+  const item = appointments.find((order) => order.id === (id === 'request' ? 'clinic-request' : id));
+  return item && { ...item, ...state.orders[item.id] };
+};
 const rowsOf = (doc) => Object.entries({ ...Object.fromEntries(doc.rows.map((row) => [row.key, row])), ...state.edited[doc.id] }).map(([key, row]) => typeof row === 'number' ? { key, value: row } : row).filter(Boolean);
 const refOf = (row) => row.incomparable ? null : row.range || markers[row.key].range;
 const unitOf = (row) => row.unit || markers[row.key].unit;
@@ -85,11 +88,19 @@ function footer(active) {
 const kinds = [['all', 'Все'], ['doctor', 'Приемы'], ['online', 'Онлайн'], ['lab', 'Анализы']];
 const appointmentType = { doctor: 'Очный приём', lab: 'Анализы', online: 'Онлайн-консультация' };
 function orderTone(item) {
-  if (item.group === 'attention') return 'warn';
-  if (item.labState === 'partial') return 'progress';
+  if (item.group === 'requests' || item.labState === 'partial') return 'progress';
   return item.doc || item.group === 'upcoming' ? 'good' : 'neutral';
 }
+function requestCard(item) {
+  return link(`order/${item.id}`, `<div class="order-top">${badge(orderAsset('request-sent') + item.status, 'request-sent')}${uiIcon('chevron')}</div>
+    <div class="order-title"><h3>${item.title}</h3><span>${fmt(item.price)} ₽</span></div>
+    <div class="request-provider"><img class="visit-doctor" src="./assets/visit-doctor.jpg" alt=""><span>${item.doctor}</span></div>
+    <div class="request-time"><small>Предварительная запись</small><b>${dateText(item.date, true)}, ${item.time}</b></div>
+    <div class="order-bottom"><span>${item.place}</span><small>${item.address}</small></div>`, 'order-card request-card');
+}
+
 function orderCard(item) {
+  if (item.group === 'requests') return requestCard(item);
   const channel = { 'РТЗ': 'РТЗ', 'По телефону': 'По телефону' }[item.method];
   const showTime = item.group !== 'history';
   const tone = orderTone(item);
@@ -99,7 +110,7 @@ function orderCard(item) {
 }
 
 function records() {
-  const groups = [['attention', 'Требуют внимания'], ['upcoming', 'Предстоящие'], ['history', 'История']];
+  const groups = [['requests', 'Заявки'], ['upcoming', 'Предстоящие'], ['history', 'История']];
   const list = appointments.map((item) => findOrder(item.id)).filter((item) => item.patient === state.patient && (state.kind === 'all' || item.type === state.kind));
   return `${mainHead('records')}<div class="content records"><div class="filters" role="group" aria-label="Фильтры записей">${kinds.map(([key, title]) => `<button type="button" class="chip" aria-pressed="${key === state.kind}" data-action="kind" data-value="${key}">${title}</button>`).join('')}</div>${list.length ? groups.map(([key, title]) => {
     const group = list.filter((item) => item.group === key).sort((a, b) => (key === 'history' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
@@ -158,7 +169,7 @@ function orderHeader(backAsset) {
 
 function orderStatus(item, showDate = false) {
   const tone = orderTone(item);
-  const glyph = tone === 'good' ? orderAsset('order-check') : ['warn', 'progress'].includes(tone) ? orderAsset('order-clock') : icon('info', 16);
+  const glyph = item.group === 'requests' ? icon('send', 16) : tone === 'good' ? orderAsset('order-check') : ['warn', 'progress'].includes(tone) ? orderAsset('order-clock') : icon('info', 16);
   return `<div class="order-status ${tone}">${glyph}<div>${showDate ? `<strong>${dateText(item.date)}, ${item.time}</strong><span>${item.status === 'Подтверждена' ? 'Запись подтверждена' : item.status}</span>` : `<strong>${item.status}</strong>`}</div></div>`;
 }
 
@@ -201,7 +212,7 @@ function visitDetails(item) {
     </section>
     ${orderPlace(item)}${online || item.status === 'Отменена' ? '' : orderMap(item)}
     <div class="button-stack order-actions">
-      ${item.group === 'attention' ? orderButton('confirm', 'Подтвердить запись', 'primary', item) : ''}
+      ${item.group === 'requests' ? orderButton('confirm', 'Уточнить статус заявки', 'secondary', item) : ''}
       ${online && item.group === 'upcoming' ? orderButton('join-online', 'Войти в консультацию', 'primary', item) : ''}
       ${manageOrder(item)}
       ${item.group === 'history' ? orderButton('repeat', online ? 'Обратиться повторно' : 'Записаться ещё раз', 'primary', item) : ''}
@@ -431,7 +442,7 @@ const actions = {
   'do-remove': (key) => { const [id, marker] = key.split('/'); changeValue(id, marker, null); showNote('Значение удалено'); },
   'refresh-ai': (id) => { state.updated[id] = { ...state.updated[id], stale: false }; persist(); render(); showNote('Комментарий обновлён'); },
   'set-date': (id) => openSheet('Дата сдачи', `<form id="date-form" class="form-stack"><label>Дата сдачи<input name="date" type="date" max="2026-12-04" required value="${findDoc(id).date}"></label><button class="button primary full" type="submit">Сохранить</button></form>`, { id }),
-  confirm: (id) => openSheet('Подтвердить запись', `<p>В этом сценарии клиника подтверждает заявку по телефону.</p>${action('do-confirm', 'Подтверждение получено', 'button primary full', id)}`),
+  confirm: (id) => openSheet('Статус заявки', `<p>Заявка отправлена в клинику. После подтверждения по телефону запись появится в предстоящих.</p>${action('do-confirm', 'Подтверждение получено', 'button primary full', id)}`),
   'do-confirm': (id) => { setOrder(id, { group: 'upcoming', status: 'Подтверждена' }); showNote('Запись подтверждена'); },
   'cancel-order': (id) => openSheet('Отменить запись?', `<p>Запись переместится в историю.</p>${action('do-cancel', 'Отменить запись', 'button secondary danger full', id)}`),
   'do-cancel': (id) => { setOrder(id, { group: 'history', status: 'Отменена' }); showNote('Запись отменена'); },

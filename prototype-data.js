@@ -5,8 +5,8 @@ export const profiles = {
 
 export const appointments = [
   {
-    id: 'request', patient: 'self', group: 'attention', type: 'doctor', title: 'Заявка к кардиологу', place: 'Клиника «Север»', date: '2026-12-08', time: '18:30', status: 'Нужно подтвердить', method: 'По телефону',
-    doctor: 'Алексей Игоревич Волков', specialty: 'Кардиолог', price: 2500, address: 'Примерный проспект, 8', landmark: 'Северная · 250 м', phone: '+7 (000) 000-00-00',
+    id: 'clinic-request', patient: 'self', group: 'requests', type: 'doctor', title: 'Консультация врача', place: 'Клиника «Север»', date: '2026-12-08', time: '18:30', status: 'Отправлена в клинику', method: 'По телефону',
+    doctor: 'Марина Владимировна Соколова', specialty: 'Терапевт', portrait: true, price: 2500, address: 'Примерный проспект, 8', landmark: 'Северная · 250 м', phone: '+7 (000) 000-00-00',
   },
   {
     id: 'checkup', patient: 'self', group: 'upcoming', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-12-06', time: '09:10', status: 'Подтверждена', method: 'РТЗ', pending: true,

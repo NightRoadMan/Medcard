@@ -79,6 +79,11 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .padded { display: grid; gap: 8px; padding: 16px; }
 .padded p { color: var(--content-base-soft); }
 .order-card { display: grid; gap: 8px; padding: 14px 15px; }
+.request-card .order-title h3 { font-size: 18px; line-height: 24px; font-weight: 700; }
+.request-card .request-sent { border-radius: 16px; background: var(--background-wrapper-brand-accent-default); color: var(--content-on-inverted); font-size: 13px; }
+.request-provider { display: flex; gap: 12px; align-items: center; font-size: 15px; line-height: 18px; }
+.request-time { display: grid; }
+.request-card .order-bottom { display: grid; gap: 2px; }
 .order-card:hover, .file-row:hover, .measure:hover, .history-link:hover { background-color: var(--background-level-base-tint-soft); }
 .order-top { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 .order-top > .icon, .file-row > .icon, .measure > .icon, .history-link > .icon { color: var(--content-base-soft); }

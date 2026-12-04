@@ -61,7 +61,10 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .main-head { background: var(--white); padding: 4px 0 0; }
 .heading-row { min-height: 52px; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding-inline: 16px; }
 .outside-head { padding: 10px 16px 19px; }
-.patient-button { min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 5px; border-radius: 24px; font-size: 14px; font-weight: 600; }
+.patient-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px 16px 8px; }
+.patient-chip { display: inline-flex; align-items: center; flex-shrink: 0; gap: 8px; min-height: 40px; padding: 5px 12px 5px 7px; border: 1px solid #a0a4ab; border-radius: 20px; background: var(--white); color: var(--ink); font-size: 14px; line-height: 20px; font-weight: 600; }
+.patient-chip[aria-pressed="true"] { border-color: var(--teal); background: var(--teal-soft); color: #236e75; }
+.patient-chip .avatar { width: 24px; height: 24px; border-radius: 50%; font-size: 12px; }
 .avatar { display: inline-grid; flex-shrink: 0; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--teal-soft); color: #236d74; font-size: 14px; font-weight: 600; }
 .avatar.child { background: #f5e7d0; color: #76551c; }
 .section-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 4px 16px 0; border-radius: 16px; background: var(--canvas); }

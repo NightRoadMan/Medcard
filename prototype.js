@@ -68,7 +68,8 @@ function titleBar(title, back = '', right = '') {
 }
 
 function mainHead(section) {
-  return `<header class="main-head"><div class="heading-row"><h1>Мои записи</h1>${action('patient', `<span class="avatar ${state.patient}">${profiles[state.patient].initials}</span>${profiles[state.patient].name}${icon('down', 14)}`, 'patient-button')}</div>
+  const patients = Object.entries(profiles).map(([id, profile]) => `<button type="button" class="patient-chip" aria-pressed="${id === state.patient}" data-action="choose-profile" data-value="${id}"><span class="avatar ${id}" aria-hidden="true">${profile.initials}</span>${profile.name}</button>`).join('');
+  return `<header class="main-head"><div class="heading-row"><h1>Мои записи</h1></div><div class="patient-chips" role="group" aria-label="Пациент">${patients}</div>
   <nav class="section-switch" aria-label="Мои записи и Медкарта">${[['records', 'Записи'], ['medcard', 'Медкарта']].map(([key, word]) => `<a${section === key ? ' aria-current="page"' : ''} href="${href(key)}">${word}</a>`).join('')}</nav></header>`;
 }
 
@@ -311,7 +312,22 @@ function setOrder(id, values) {
 const actions = {
   close: () => sheet.close(),
   patient: () => openSheet('Выберите пациента', profileChoices()),
-  'choose-profile': (id) => { state.patient = id; state.kind = 'all'; state.query = ''; persist(); sheet.close(); render(); },
+  'choose-profile': (id) => {
+    if (state.patient === id) { sheet.close(); return; }
+    const chips = screen.querySelector('.patient-chips');
+    const scrollLeft = chips?.scrollLeft ?? 0;
+    state.patient = id;
+    state.kind = 'all';
+    state.query = '';
+    persist();
+    sheet.close();
+    render();
+    const currentChips = screen.querySelector('.patient-chips');
+    if (currentChips) {
+      currentChips.scrollLeft = scrollLeft;
+      currentChips.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    }
+  },
   kind: (id) => {
     const scrollLeft = screen.querySelector('.filters').scrollLeft;
     state.kind = id;

@@ -133,7 +133,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .tab-icon img { display: block; }
 .analyzes-card > h2 { font: inherit; }
 .analyzes-card .analyzes-link { padding-block: 12px; }
-.analyzes-illustration {
+.medcard-illustration {
   position: relative;
   flex: 0 0 48px;
   height: 48px;
@@ -141,7 +141,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
   border-radius: 19.2px;
   background: var(--background-level-base-tint-normal);
 }
-.analyzes-illustration img { position: absolute; top: -6px; left: -7px; }
+.medcard-illustration img { position: absolute; top: -6px; left: -7px; }
 .analyzes-count { display: inline-block; min-width: 24px; margin-inline-start: 3px; padding: 2px 6px; border-radius: 12px; background: var(--background-level-brand-tint-normal); color: var(--content-brand-strong); font-size: 12px; font-weight: 600; line-height: 18px; text-align: center; vertical-align: middle; }
 .analyzes-recent, .analyzes-empty { border-top: 1px solid var(--border-base-normal); }
 .analyzes-recent h3 { padding-top: 12px; font-size: 14px; }

@@ -235,6 +235,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .topbar:has(+ .medical-islands) { border-radius: 0 0 24px 24px; }
 .topbar h1 { font-size: 16px; line-height: 20px; text-align: center; font-weight: 600; }
 .topbar-trailing { display: flex; justify-content: end; }
+.topbar-add { color: var(--content-brand-strong); }
 .circle { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; border-radius: 50%; background: var(--background-wrapper-base-tint-default); }
 .circle:hover { background: var(--background-wrapper-base-accent-default); }
 .context-row { display: flex; justify-content: space-between; align-items: center; color: var(--content-base-soft); font-size: 14px; }

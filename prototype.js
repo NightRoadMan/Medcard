@@ -42,6 +42,12 @@ const paths = {
 };
 const icon = (name, size = 24) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 const uiIcon = (name) => `<img class="icon ui-icon" src="./assets/ui-${name}.svg" width="24" height="24" alt="">`;
+// NP Icons: 24/Outlined/Chevron-Left and 24/Outlined/Plus.
+const headerIconPaths = {
+  back: 'M14 7L9 12L14 17',
+  plus: 'M12 6V12M12 12L12 18M12 12H6M12 12L18 12',
+};
+const headerIcon = (name) => `<svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${headerIconPaths[name]}"/></svg>`;
 const avatar = (id) => `<img class="avatar" src="./assets/np-avatars/${demoProfiles[id]?.avatar || 'unisex.svg'}" alt="">`;
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const dateText = (date, year = false) => date ? `${dateFormatter.format(new Date(date))}${year ? ` ${date.slice(0, 4)}` : ''}` : 'Дата не указана';
@@ -75,7 +81,7 @@ function persist() {
 }
 
 function titleBar(title, back = '', right = '') {
-  return `<header class="topbar"><div class="topbar-leading">${back ? `<a class="circle back" href="${href(back)}" data-back aria-label="Назад">${uiIcon('back')}</a>` : ''}</div><h1>${title}</h1><div class="topbar-trailing">${right}</div></header>`;
+  return `<header class="topbar"><div class="topbar-leading">${back ? `<a class="circle back" href="${href(back)}" data-back aria-label="Назад">${headerIcon('back')}</a>` : ''}</div><h1>${title}</h1><div class="topbar-trailing">${right}</div></header>`;
 }
 
 function patientChipRow() {
@@ -261,7 +267,7 @@ function labRows() {
 }
 
 function labs() {
-  return `${titleBar('Анализы', 'medcard', action('upload', `<span class="sr-only">Добавить анализ</span>${uiIcon('plus')}`, 'circle'))}<div class="content medical-islands">
+  return `${titleBar('Анализы', 'medcard', action('upload', `<span class="sr-only">Добавить анализ</span>${headerIcon('plus')}`, 'circle topbar-add'))}<div class="content medical-islands">
     <section class="medical-island lab-controls" aria-label="Фильтры анализов"><div class="context-row"><span>Пациент</span>${action('patient', `${escape(profiles[state.patient].name)}${icon('down', 15)}`, 'text-button')}</div><div class="segmented" aria-label="Как показать анализы">${[['reports', 'Результаты'], ['markers', 'Показатели']].map(([key, label]) => action('lab-mode', label, state.listMode === key ? 'selected' : '', key)).join('')}</div><label class="search-field">${icon('search', 20)}<input type="search" id="lab-search" placeholder="Поиск по анализам и показателям" aria-label="Поиск по анализам и показателям" value="${escape(state.query)}"></label></section>
     <div id="lab-list">${labRows()}</div>
   </div>`;
@@ -271,8 +277,8 @@ function orderAsset(name) {
   return `<img class="icon" src="./assets/${name}.svg" alt="">`;
 }
 
-function orderHeader(backAsset) {
-  return `<header class="topbar order-topbar"><div class="topbar-leading"><a href="${href('records')}" data-back class="circle order-back" aria-label="Назад">${orderAsset(backAsset)}</a></div><h1>Детали записи</h1><div></div></header>`;
+function orderHeader() {
+  return `<header class="topbar order-topbar"><div class="topbar-leading"><a href="${href('records')}" data-back class="circle order-back" aria-label="Назад">${headerIcon('back')}</a></div><h1>Детали записи</h1><div></div></header>`;
 }
 
 function orderStatus(item, showDate = false) {
@@ -312,7 +318,7 @@ function visitDetails(item) {
   const portrait = item.portrait ? '<img class="visit-doctor" src="./assets/visit-doctor.jpg" alt="">' : `<span class="visit-doctor visit-avatar">${icon('person')}</span>`;
   const documentsList = item.conclusion ? fileRow('document/conclusion', 'Заключение терапевта', 'После приёма', 'clipboard') : '';
   const attachment = item.attachment ? action('view-visit-sample', `${uiIcon('pdf')} Пример документа ${uiIcon('chevron')}`, 'visit-attachment', item.id) : '';
-  return `${orderHeader('visit-back')}<div class="content order-content visit-details">
+  return `${orderHeader()}<div class="content order-content visit-details">
     ${orderStatus(item, true)}
     <section class="order-visit-summary">
       <div class="order-title"><h2>${visitTitle}</h2>${item.price ? `<span>${fmt(item.price)} ₽</span>` : ''}</div>
@@ -352,7 +358,7 @@ function labOrderResults(item, doc) {
 function labOrderDetails(item) {
   const doc = findDoc(item.doc);
   const prices = item.price ? `<div class="lab-order-price"><span>${fmt(item.price)} ₽</span>${item.originalPrice ? `<del>${fmt(item.originalPrice)} ₽</del>` : ''}${item.pointsUsed ? `<small>${orderAsset('order-points')} −${fmt(item.pointsUsed)} баллов</small>` : ''}</div>` : '';
-  return `${orderHeader('ui-back')}<div class="content order-content lab-order-details">
+  return `${orderHeader()}<div class="content order-content lab-order-details">
     ${orderStatus(item, item.group !== 'history')}
     <div class="order-title"><h2>${item.title}</h2>${prices}</div>
     ${item.pointsUsed ? `<div class="lab-order-paid">${orderAsset('order-points')} Оплачено частично баллами</div>` : ''}

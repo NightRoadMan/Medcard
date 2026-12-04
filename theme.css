@@ -87,7 +87,7 @@
     stroke: var(--content-inverse);
   }
 
-  [data-theme="dark"] :is(.device-status, .order-back img, .topbar .back img) {
+  [data-theme="dark"] .device-status {
     filter: invert(1);
   }
 

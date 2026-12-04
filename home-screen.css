@@ -4,22 +4,6 @@
 .paper-home-active #screen { min-height: 100dvh; }
 .paper-home-content { position: relative; z-index: 1; }
 .paper-home-header { z-index: 2; }
-.paper-home-medcard {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: calc(100% - 32px);
-  min-height: 56px;
-  margin-inline: 16px;
-  padding: 4px 12px;
-  border-radius: 16px;
-  background: var(--background-surface-raised);
-  color: var(--content-base-normal);
-  font-size: 16px;
-  font-weight: 600;
-}
-.paper-home-medcard span { flex: 1; }
-.paper-home-medcard img { object-fit: contain; flex-shrink: 0; }
 .paper-home { zoom: calc(100cqw / 402px); }
 .paper-home :where(h2, button) { margin: 0; padding: 0; font: inherit; letter-spacing: inherit; text-align: start; }
 .paper-home :where(button) { border: 0; background: transparent; color: inherit; }

@@ -5,11 +5,6 @@ export function homeScreen() {
     <div class="paper-home paper-home-layer-1">
       <div class="paper-home-backdrop paper-home-layer-2"></div>
       <div class="paper-home-content paper-home-layer-3">
-        <a class="paper-home-medcard" href="#/medcard">
-          <img src="./assets/home/medcard.png" width="40" height="40" alt="">
-          <span>Медкарта</span>
-          <img src="./assets/ui-chevron.svg" width="24" height="24" alt="">
-        </a>
         <section class="paper-promotions paper-home-layer-4" aria-label="Предложения">
           <div class="paper-rail paper-rail-promotions" tabindex="0" role="region" aria-label="Акции">
           <div class="paper-promotion-rail paper-home-layer-5">

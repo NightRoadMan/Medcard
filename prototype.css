@@ -128,7 +128,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .analyzes-top p { color: var(--soft); font-size: 14px; line-height: 20px; }
 .analyzes-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border-radius: 16px; font-weight: 600; text-align: center; font-size: 14px; line-height: 18px; }
-.button.primary { background: var(--teal-accent); color: #123840; }
+.button.primary { background: var(--teal-accent); color: var(--white); }
 .button.primary:hover { background: #71c1ce; }
 .button.secondary { background: var(--teal-soft); color: #236b72; }
 .button.white { background: var(--white); color: #236b72; }

@@ -1,5 +1,5 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
-import { homeScreen } from './home-screen.js?v=paper-match-3';
+import { homeScreen } from './home-screen.js?v=paper-match-4';
 
 const screen = document.querySelector('#screen');
 const tabbar = document.querySelector('#tabbar');

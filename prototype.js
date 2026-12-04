@@ -75,7 +75,10 @@ function titleBar(title, back = '', right = '') {
 }
 
 function mainHead(section) {
-  const patients = Object.entries(profiles).map(([id, profile]) => `<button type="button" class="patient-chip" aria-pressed="${id === state.patient}" data-action="choose-profile" data-value="${escape(id)}">${avatar(id)}<span class="patient-name">${escape(profile.name)}</span></button>`).join('');
+  const patients = Object.entries(profiles).map(([id, profile]) => {
+    const label = id === 'self' ? `${profile.full} (Я)` : profile.name;
+    return `<button type="button" class="patient-chip" aria-pressed="${id === state.patient}" data-action="choose-profile" data-value="${escape(id)}">${avatar(id)}<span class="patient-name">${escape(label)}</span></button>`;
+  }).join('');
   const addPatient = action('add-profile', `${icon('plus', 20)}<span class="sr-only">Добавить пациента</span>`, 'patient-chip patient-add');
   return `<header class="main-head${section === 'medcard' ? ' medcard-head' : ''}"><div class="heading-row"><h1>Мои записи</h1></div><div class="patient-chips" role="group" aria-label="Пациент">${patients}${addPatient}</div>
   <nav class="section-switch" aria-label="Мои записи и Медкарта">${[['records', 'Записи'], ['medcard', 'Медкарта']].map(([key, word]) => `<a${section === key ? ' aria-current="page"' : ''} href="${href(key)}">${word}</a>`).join('')}</nav></header>`;

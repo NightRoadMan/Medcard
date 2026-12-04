@@ -14,6 +14,7 @@ export const appointments = [
   },
   {
     id: 'telemed', patient: 'self', group: 'upcoming', type: 'online', title: 'Онлайн-консультация', specialty: 'Терапевт', place: 'НаПоправку', date: '2026-12-09', time: '19:00', status: 'Подтверждена', method: 'Онлайн',
+    listTitle: 'Консультация терапевта',
     doctor: 'Марина Владимировна Соколова', portrait: true, price: 1290, created: '3 декабря 2026, 15:30',
   },
   {

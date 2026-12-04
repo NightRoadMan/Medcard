@@ -77,19 +77,23 @@ function titleBar(title, back = '', right = '') {
   return `<header class="topbar"><div class="topbar-leading">${back ? `<a class="circle back" href="${href(back)}" data-back aria-label="Назад">${uiIcon('back')}</a>` : ''}</div><h1>${title}</h1><div class="topbar-trailing">${right}</div></header>`;
 }
 
-function mainHead(section) {
-  const sections = [['records', 'Записи'], ['medcard', 'Медкарта']].map(([key, title]) =>
-    key === section ? `<h1><a href="${href(key)}" aria-current="page">${title}</a></h1>` : `<a href="${href(key)}">${title}</a>`
-  ).join('');
+function patientChipRow() {
   const patients = Object.entries(profiles).map(([id, profile]) => {
     const label = id === 'self' ? `${profile.full} (Я)` : profile.name;
     return `<button type="button" class="patient-chip" aria-pressed="${id === state.patient}" data-action="choose-profile" data-value="${escape(id)}" title="${escape(label)}">${avatar(id)}<span class="patient-name">${escape(label)}</span></button>`;
   }).join('');
+  return `<div class="patient-chips" role="group" aria-label="Пациент">
+    ${patients}<button type="button" class="patient-chip patient-add" data-action="add-profile" aria-haspopup="dialog" aria-label="Добавить пациента">${icon('plus', 20)}</button>
+  </div>`;
+}
+
+function mainHead(section) {
+  const sections = [['records', 'Записи'], ['medcard', 'Медкарта']].map(([key, title]) =>
+    key === section ? `<h1><a href="${href(key)}" aria-current="page">${title}</a></h1>` : `<a href="${href(key)}">${title}</a>`
+  ).join('');
   return `<header class="main-head family-head">
     <nav class="section-switch" aria-label="Разделы">${sections}</nav>
-    <div class="patient-chips" role="group" aria-label="Пациент">
-      ${patients}<button type="button" class="patient-chip patient-add" data-action="add-profile" aria-haspopup="dialog" aria-label="Добавить пациента">${icon('plus', 20)}</button>
-    </div>
+    ${section === 'medcard' ? patientChipRow() : ''}
   </header>`;
 }
 

@@ -130,6 +130,8 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .tab-icon { width: 24px; height: 24px; display: block; }
 .tab-icon img { display: block; }
 .analyzes-card .analyzes-link { padding-block: 12px; }
+.analyzes-glyph { width: 32px; height: 32px; border-radius: 9.6px; background: var(--background-level-brand-tint-normal); color: var(--content-brand-normal); }
+.analyzes-glyph::before { content: ''; width: 16px; height: 16px; background: currentColor; mask: url("./assets/analyzes-flask.svg") center / contain no-repeat; }
 .analyzes-link .row-text > strong { font-size: 20px; line-height: 26px; font-weight: 700; }
 .analyzes-link .row-text > span { font-weight: 500; }
 .analyzes-count { display: inline-block; min-width: 24px; margin-inline-start: 3px; padding: 2px 6px; border-radius: 12px; background: var(--background-level-brand-tint-normal); color: var(--content-brand-strong); font-size: 12px; font-weight: 600; line-height: 18px; text-align: center; vertical-align: 2px; }

@@ -81,7 +81,7 @@ function footer(active) {
   }).join('');
 }
 
-const kinds = [['all', 'Все'], ['doctor', 'Приёмы'], ['online', 'Онлайн'], ['lab', 'Анализы']];
+const kinds = [['all', 'Все'], ['doctor', 'Приемы'], ['online', 'Онлайн'], ['lab', 'Анализы']];
 const appointmentType = { doctor: 'Очный приём', lab: 'Анализы', online: 'Онлайн-консультация' };
 function orderTone(item) {
   if (item.group === 'attention') return 'warn';
@@ -100,7 +100,7 @@ function orderCard(item) {
 function records() {
   const groups = [['attention', 'Требуют внимания'], ['upcoming', 'Предстоящие'], ['history', 'История']];
   const list = appointments.map((item) => findOrder(item.id)).filter((item) => item.patient === state.patient && (state.kind === 'all' || item.type === state.kind));
-  return `${mainHead('records')}<div class="content records"><div class="filters" aria-label="Фильтры записей">${kinds.map(([key, title]) => `<button type="button" class="chip${key === state.kind ? ' selected' : ''}" aria-pressed="${key === state.kind}" data-action="kind" data-value="${key}">${title}</button>`).join('')}</div>${list.length ? groups.map(([key, title]) => {
+  return `${mainHead('records')}<div class="content records"><div class="filters" role="group" aria-label="Фильтры записей">${kinds.map(([key, title]) => `<button type="button" class="chip" aria-pressed="${key === state.kind}" data-action="kind" data-value="${key}">${title}</button>`).join('')}</div>${list.length ? groups.map(([key, title]) => {
     const group = list.filter((item) => item.group === key).sort((a, b) => (key === 'history' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
     return group.length ? `<section class="stack">${sectionHead(title)}${group.map(orderCard).join('')}</section>` : '';
   }).join('') : empty('Записей пока нет', 'Выберите другой фильтр или пациента.', 'calendar')}</div>`;
@@ -312,7 +312,13 @@ const actions = {
   close: () => sheet.close(),
   patient: () => openSheet('Выберите пациента', profileChoices()),
   'choose-profile': (id) => { state.patient = id; state.kind = 'all'; state.query = ''; persist(); sheet.close(); render(); },
-  kind: (id) => { state.kind = id; render(); document.querySelector(`[data-action="kind"][data-value="${id}"]`).focus({preventScroll:true}); },
+  kind: (id) => {
+    const scrollLeft = screen.querySelector('.filters').scrollLeft;
+    state.kind = id;
+    render();
+    screen.querySelector('.filters').scrollLeft = scrollLeft;
+    screen.querySelector(`[data-action="kind"][data-value="${id}"]`).focus({ preventScroll: true });
+  },
   'lab-mode': (id) => { state.listMode = id; render(); document.querySelector(`[data-action="lab-mode"][data-value="${id}"]`).focus({preventScroll:true}); },
   period: (id) => { state.period = id; render(); document.querySelector(`[data-action="period"][data-value="${id}"]`).focus({preventScroll:true}); },
   upload: (id) => openSheet('Добавить анализ', `<p>Выберите, откуда добавить результат.</p><div class="sheet-options">${action('upload-source', `${icon('file', 24)} <span>Выбрать файл</span>${uiIcon('chevron')}`, 'sheet-option', `file/${id}`)}${action('upload-source', `${icon('image', 24)} <span>Добавить фото</span>${uiIcon('chevron')}`, 'sheet-option', `photo/${id}`)}</div>`),

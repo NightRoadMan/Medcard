@@ -1,0 +1,399 @@
+import { profiles, appointments, markers, reports, documents } from './prototype-data.js';
+
+const screen = document.querySelector('#screen');
+const tabbar = document.querySelector('#tabbar');
+const sheet = document.querySelector('#sheet');
+const notice = document.querySelector('#notice');
+const shell = document.querySelector('#app');
+const dateFormatter = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const numberFormatter = new Intl.NumberFormat('ru', { maximumFractionDigits: 3 });
+const demoToday = Date.parse('2026-12-04');
+const storageKey = 'medcard-prototype-v1';
+const saved = (() => { try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { return {}; } })();
+const state = {
+  patient: profiles[saved.patient] ? saved.patient : 'self', kind: 'all', listMode: 'reports', period: '6', query: '',
+  edited: saved.edited || {}, uploaded: saved.uploaded || [], updated: saved.updated || {},
+  orders: saved.orders || {}, dates: saved.dates || {}, messages: [], sheetData: null,
+};
+
+const paths = {
+  back: 'm15 19-7-7 7-7', chevron: 'm9 6 6 6-6 6', down: 'm6 9 6 6 6-6', close: 'm6 6 12 12M18 6 6 18',
+  person: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
+  calendar: 'M8 3v4m8-4v4M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm3 10h.01m4 0h.01',
+  vial: 'M8 3h8m-7 0v7l-4.2 7.1A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.2-3.9L15 10V3M7 15h10m-5 3h.01',
+  doctor: 'M6 3H4v6a5 5 0 0 0 10 0V3h-2M9 14v2a4 4 0 0 0 8 0v-3m3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  online: 'M3 6h12a2 2 0 0 1 2 2v2l4-3v10l-4-3v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z',
+  filter: 'M4 7h16M4 17h16m-11-3v6m6-16v6', clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 6v6l4 2',
+  file: 'M6 3h8l4 4v14H6V3Zm8 0v5h4M9 13h6m-6 4h6', download: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+  plus: 'M12 5v14M5 12h14', search: 'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-1.6 4.4L21 21',
+  trend: 'm3 17 6-6 4 4 7-9m-5 0h5v5', pin: 'M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  check: 'm5 12 4 4L19 6', info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-10-1v6m0-10h.01',
+  edit: 'm14 6 4 4m-13 9 4-.8L20 7a2.8 2.8 0 1 0-4-4L5 14l-1 6 1-1Z',
+  sparkle: 'M12 2c1.4 6 3 7.6 9 9-6 1.4-7.6 3-9 9-1.4-6-3-7.6-9-9 6-1.4 7.6-3 9-9Zm7 14c.5 2 1 2.5 3 3-2 .5-2.5 1-3 3-.5-2-1-2.5-3-3 2-.5 2.5-1 3-3Z',
+  send: 'm3 11 18-8-7 18-3-7-8-3Zm8 3L21 3', phone: 'M7 3H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3l-5-2-2 2a12 12 0 0 1-7-7l2-2-2-5Z',
+  alert: 'M12 8v5m0 4h.01M10.3 4a2 2 0 0 1 3.4 0l7.8 13A2 2 0 0 1 19.8 20H4.2a2 2 0 0 1-1.7-3l7.8-13Z',
+  clipboard: 'M9 5H5v16h14V5h-4M9 3h6v5H9V3Zm0 10h6m-6 4h6', folder: 'M3 7V5h7l2 3h9v12H3V7Z',
+  image: 'M3 4h18v16H3V4Zm0 12 5-5 4 4 3-3 6 6m-5-9h.01', refresh: 'M20 8a9 9 0 1 0 1 7m-1-12v5h-5',
+};
+const icon = (name, size = 24) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+const dateText = (date, year = false) => date ? `${dateFormatter.format(new Date(date))}${year ? ` ${date.slice(0, 4)}` : ''}` : 'Дата не указана';
+const fmt = (value) => numberFormatter.format(value);
+const route = () => (location.hash.slice(2) || 'home').split('/');
+const href = (dest) => `#/${dest}`;
+const link = (dest, content, cls = '', label = '') => `<a href="${href(dest)}" class="${cls}"${label ? ` aria-label="${escape(label)}"` : ''}>${content}</a>`;
+const action = (name, content, cls = '', data = '') => `<button type="button" class="${cls}" data-action="${name}"${data ? ` data-value="${escape(data)}"` : ''}>${content}</button>`;
+const button = (dest, content, type = 'primary') => link(dest, content, `button ${type}`);
+const badge = (content, tone = 'neutral') => `<span class="badge ${tone}">${content}</span>`;
+const sectionHead = (title, right = '') => `<div class="section-head"><h2>${title}</h2>${right}</div>`;
+const empty = (title, details, glyph = 'folder') => `<div class="empty">${icon(glyph, 26)}<h2>${title}</h2><p>${details}</p></div>`;
+const docList = () => [...reports, ...state.uploaded].map((doc) => ({ ...doc, date: state.dates[doc.id] ?? doc.date, ...(state.updated[doc.id]?.status ? { status: state.updated[doc.id].status } : {}) }));
+const findDoc = (id) => docList().find((item) => item.id === id);
+const findOrder = (id) => { const item = appointments.find((order) => order.id === id); return item && { ...item, ...state.orders[id] }; };
+const rowsOf = (doc) => Object.entries({ ...Object.fromEntries(doc.rows.map((row) => [row.key, row])), ...state.edited[doc.id] }).map(([key, row]) => typeof row === 'number' ? { key, value: row } : row).filter(Boolean);
+const refOf = (row) => row.incomparable ? null : row.range || markers[row.key].range;
+const unitOf = (row) => row.unit || markers[row.key].unit;
+const stateOf = (row) => { const ref = refOf(row); return !ref ? ['Без референса', 'neutral'] : row.value < ref[0] ? ['Ниже нормы', 'warn'] : row.value > ref[1] ? ['Выше нормы', 'warn'] : ['В норме', 'good']; };
+const patientDocs = () => docList().filter((doc) => doc.patient === state.patient).sort((a, b) => b.date.localeCompare(a.date));
+const statusMap = { ready: ['Расшифровка готова', 'good'], processing: ['Расшифровка готовится', 'neutral'], error: ['Не удалось расшифровать', 'warn'] };
+
+function persist() {
+  try { localStorage.setItem(storageKey, JSON.stringify({ patient: state.patient, edited: state.edited, uploaded: state.uploaded, updated: state.updated, orders: state.orders, dates: state.dates })); } catch { /* The current session still works. */ }
+}
+
+function titleBar(title, back = '', right = '') {
+  return `<header class="topbar"><div class="topbar-leading">${back ? `<a class="circle back" href="${href(back)}" data-back aria-label="Назад">${icon('back', 21)}</a>` : ''}</div><h1>${title}</h1><div class="topbar-trailing">${right}</div></header>`;
+}
+
+function mainHead(section) {
+  return `<header class="main-head"><div class="heading-row"><h1>Мои записи</h1>${action('patient', `<span class="avatar ${state.patient}">${profiles[state.patient].initials}</span>${profiles[state.patient].name}${icon('down', 14)}`, 'patient-button')}</div>
+  <nav class="tabs" aria-label="Мои записи и Медкарта">${[['records', 'Записи'], ['medcard', 'Медкарта']].map(([key, word]) => `<a class="${section === key ? 'selected' : ''}" ${section === key ? 'aria-current="page"' : ''} href="${href(key)}">${word}</a>`).join('')}</nav></header>`;
+}
+
+const mainTabItems = [['home', 'Главная', 'home'], ['records', 'Мои записи', 'records'], ['online', 'Онлайн-<br>консультации', 'chat'], ['tracker', 'Трекер<br>здоровья', 'tracker'], ['profile', 'Профиль', 'profile']];
+function footer(active) {
+  tabbar.innerHTML = mainTabItems.map(([id, title, asset]) => {
+    const selected = active === id;
+    const variant = id === 'home' && selected ? '-active' : id === 'records' && !selected ? '-inactive' : '';
+    return `<a href="${href(id)}"${selected ? ' aria-current="page"' : ''}><span class="tab-icon"><img src="./assets/tab-${asset}${variant}.svg" width="24" height="24" alt=""></span><span>${title}</span></a>`;
+  }).join('');
+}
+
+const kinds = [['all', 'Все'], ['doctor', 'Приёмы'], ['online', 'Онлайн'], ['lab', 'Анализы']];
+const appointmentIcon = { doctor: 'doctor', lab: 'vial', online: 'online' };
+const appointmentType = { doctor: 'Очный приём', lab: 'Анализы', online: 'Онлайн-консультация' };
+const orderTone = (item) => item.group === 'attention' ? 'warn' : item.doc || item.group === 'upcoming' ? 'good' : 'neutral';
+function orderCard(item) {
+  const attention = item.group === 'attention';
+  const channel = { 'РТЗ': 'РТЗ', 'По телефону': 'по телефону' }[item.method];
+  return link(`order/${item.id}`, `<div class="order-top"><div class="glyph ${item.type}">${icon(appointmentIcon[item.type], 22)}</div><div class="order-label"><h3>${item.title}</h3><span>${item.specialty ? `${item.specialty} · ` : ''}${item.place}</span></div>${icon('chevron', 18)}</div><div class="order-bottom"><span class="order-date">${dateText(item.date)}${item.group !== 'history' ? `, ${item.time}` : ''}</span><div class="order-state">${badge(`${attention ? icon('clock', 13) : item.doc ? icon('check', 13) : ''}${item.status}`, orderTone(item))}${channel && item.group !== 'history' ? `<small>${channel}</small>` : ''}</div></div>`, `order-card ${attention ? 'attention-card' : ''}`);
+}
+
+function records() {
+  const groups = [['attention', 'Требуют внимания'], ['upcoming', 'Предстоящие'], ['history', 'История']];
+  const list = appointments.map((item) => findOrder(item.id)).filter((item) => item.patient === state.patient && (state.kind === 'all' || item.type === state.kind));
+  return `${mainHead('records')}<div class="content records"><div class="filters" aria-label="Фильтры записей">${kinds.map(([key, title]) => `<button type="button" class="chip${key === state.kind ? ' selected' : ''}" aria-pressed="${key === state.kind}" data-action="kind" data-value="${key}">${title}</button>`).join('')}</div>${list.length ? groups.map(([key, title]) => {
+    const group = list.filter((item) => item.group === key).sort((a, b) => (key === 'history' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
+    return group.length ? `<section class="stack">${sectionHead(title)}${group.map(orderCard).join('')}</section>` : '';
+  }).join('') : empty('Записей пока нет', 'Выберите другой фильтр или пациента.', 'calendar')}</div>`;
+}
+
+function fileRow(dest, title, detail, glyph = 'file', extra = '') {
+  return link(dest, `<span class="glyph small ${glyph === 'trend' ? 'mint' : 'soft'}">${icon(glyph, 20)}</span><span class="row-text"><strong>${title}</strong><span>${detail}</span>${extra}</span>${icon('chevron', 18)}`, 'file-row');
+}
+
+function medcard() {
+  const latest = patientDocs().find((doc) => doc.status === 'ready');
+  return `${mainHead('medcard')}<div class="content medcard"><section class="analyzes-card"><div class="analyzes-top"><div class="glyph mint">${icon('vial', 25)}</div><div><h2>Анализы</h2><p>Результаты и динамика показателей</p></div></div><div class="analyzes-actions">${button('labs', 'Все анализы')}${action('upload', `${icon('plus', 20)} Добавить`, 'button white')}</div></section>
+  ${latest ? `<section class="stack">${sectionHead('Последний результат')}<div class="panel list-panel">${reportRow(latest)}</div></section>` : `<section>${empty('Анализов пока нет', 'Добавьте файл с результатами.', 'vial')}</section>`}
+  <section class="stack">${sectionHead('Медицинские данные')}<div class="panel list-panel">${fileRow('collection/conclusion', 'Заключения', 'После приёмов и консультаций', 'clipboard')}${fileRow('collection/document', 'Документы', 'Справки, выписки и другие файлы', 'folder')}${fileRow('collection/exam', 'Результаты обследований', 'ЭКГ, УЗИ и другие обследования', 'file')}</div></section></div>`;
+}
+
+function reportRow(doc) {
+  const [status, tone] = statusMap[doc.status];
+  return fileRow(`report/${doc.id}`, escape(doc.title), `${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')} · ${doc.source}`, 'file', badge(status, tone));
+}
+
+function labRows() {
+  const query = state.query.trim().toLocaleLowerCase('ru');
+  if (state.listMode === 'markers') {
+    const relevant = [...new Set(patientDocs().filter((doc) => doc.status === 'ready').flatMap((doc) => rowsOf(doc).map((row) => row.key)))];
+    const filtered = relevant.filter((id) => `${markers[id].name} ${markers[id].short}`.toLocaleLowerCase('ru').includes(query));
+    return filtered.length ? `<div class="panel list-panel">${filtered.map((id) => {
+      const marker = markers[id];
+      const measurement = series(id).find((point) => point.doc.date && !point.row.incomparable);
+      return fileRow(`marker/${id}`, marker.name + (id === 'tsh' ? ' (ТТГ)' : ''), measurement ? `${fmt(measurement.row.value)} ${unitOf(measurement.row)} · ${dateText(measurement.doc.date)}` : marker.group, 'trend');
+    }).join('')}</div>` : empty(query ? 'Ничего не найдено' : 'Показателей пока нет', query ? 'Попробуйте другое название.' : 'Они появятся после расшифровки.', 'search');
+  }
+  const docs = patientDocs().filter((doc) => `${doc.title} ${doc.source} ${rowsOf(doc).map((row) => `${markers[row.key].name} ${markers[row.key].short}`).join(' ')}`.toLocaleLowerCase('ru').includes(query));
+  return docs.length ? `<div class="panel list-panel">${docs.map(reportRow).join('')}</div>` : empty(query ? 'Ничего не найдено' : 'Анализов пока нет', query ? 'Попробуйте другое название.' : 'Добавьте файл с результатами.', 'search');
+}
+
+function labs() {
+  return `${titleBar('Анализы', 'medcard', action('upload', `<span class="sr-only">Добавить анализ</span>${icon('plus', 22)}`, 'circle'))}<div class="content detail-content"><div class="context-row"><span>Пациент</span>${action('patient', `${profiles[state.patient].name}${icon('down', 15)}`, 'text-button')}</div><div class="segmented" aria-label="Как показать анализы">${[['reports', 'Результаты'], ['markers', 'Показатели']].map(([key, label]) => action('lab-mode', label, state.listMode === key ? 'selected' : '', key)).join('')}</div><label class="search-field">${icon('search', 20)}<input type="search" id="lab-search" placeholder="Поиск по анализам и показателям" aria-label="Поиск по анализам и показателям" value="${escape(state.query)}"></label><section class="stack" id="lab-list">${labRows()}</section></div>`;
+}
+
+function orderPage(item) {
+  const doc = findDoc(item.doc);
+  const pending = item.labState === 'partial' || item.pending;
+  const withheld = item.labState === 'withheld';
+  const cancelled = item.status === 'Отменена';
+  const typeAction = cancelled ? '' : {
+    doctor: item.group !== 'history' ? action('directions', `${icon('pin', 19)} Построить маршрут`, 'button secondary', item.id) : '',
+    online: item.group === 'upcoming' ? action('join-online', `${icon('online', 19)} Войти в консультацию`, 'button primary', item.id) : '',
+    lab: item.group !== 'history' ? action('preparation', `${icon('clipboard', 19)} Подготовка к анализам`, 'button secondary', item.id) : '',
+  }[item.type];
+  const resultRows = doc ? `<div class="panel list-panel">${fileRow(`report/${doc.id}`, escape(doc.title), 'Бланк получен · ' + statusMap[doc.status][0], 'file')}${fileRow(`original/${doc.id}`, 'Открыть бланк', 'Исходный документ', 'download')}${pending ? `<div class="inline-status">${icon('clock', 19)}<span>Остальные результаты ожидаются</span></div>` : ''}</div>` : '';
+  const results = item.type !== 'lab' || cancelled ? '' : `<section class="stack">${sectionHead('Результаты')}${doc ? resultRows : `<div class="panel padded"><p>${withheld ? 'Лаборатория не передала бланк' : 'Бланк ожидается'}</p><small>${withheld ? 'Запросите результат в личном кабинете или на стойке лаборатории. Затем его можно добавить в Медкарту.' : 'Он появится в деталях заказа после получения из лаборатории.'}</small>${withheld ? action('upload', `${icon('plus', 18)} Добавить в Медкарту`, 'button secondary full') : ''}</div>`}</section>`;
+  return `${titleBar('Детали записи', 'records')}<div class="content detail-content"><div class="banner ${orderTone(item)}">${icon(item.group === 'attention' ? 'clock' : item.doc ? 'check' : 'info', 20)}<strong>${item.status}</strong></div><section class="panel padded order-detail"><div class="order-detail-head"><div class="glyph ${item.type}">${icon(appointmentIcon[item.type])}</div><div><h2>${item.title}</h2><p>${appointmentType[item.type]}</p></div></div><div class="meta-row">${icon('calendar', 20)}<div><strong>${dateText(item.date, true)} в ${item.time}</strong><small>${item.method ? `Подтверждение · ${item.method}` : appointmentType[item.type]}</small></div></div><div class="meta-row">${icon('pin', 20)}<div><strong>${item.place}</strong>${item.address ? `<small>${item.address}</small>` : ''}</div></div><div class="meta-row">${icon('person', 20)}<div><strong>${profiles[item.patient].full}</strong><small>Пациент</small></div></div></section>
+  ${results}${cancelled ? '<div class="panel padded"><h2>Запись отменена</h2><p>При необходимости можно выбрать новую дату.</p></div>' : ''}${item.conclusion ? `<section class="stack">${sectionHead('Медкарта')}<div class="panel list-panel">${fileRow('document/conclusion', 'Заключение терапевта', 'После приёма', 'clipboard')}</div></section>` : ''}
+  <div class="button-stack">${item.group === 'attention' ? action('confirm', `${icon(item.method === 'По телефону' ? 'phone' : 'check', 19)} Подтвердить запись`, 'button primary', item.id) : ''}${typeAction}${item.group === 'upcoming' ? `${action('reschedule', 'Перенести запись', 'button secondary', item.id)}${action('cancel-order', 'Отменить запись', 'button quiet danger', item.id)}` : ''}${item.group === 'history' ? action('repeat', item.type === 'online' ? 'Обратиться повторно' : 'Записаться ещё раз', 'button primary', item.id) : ''}</div></div>`;
+}
+
+function reportPage(doc) {
+  const [status, tone] = statusMap[doc.status];
+  const meta = `<div class="report-meta"><span>${profiles[doc.patient].full}</span><span>${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')}</span></div>`;
+  const grouped = Map.groupBy(rowsOf(doc), (row) => markers[row.key].group);
+  const stale = state.updated[doc.id]?.stale;
+  const outliers = rowsOf(doc).filter((row) => stateOf(row)[1] === 'warn').length;
+  const result = doc.status === 'ready' ? `<section class="stack"><div class="insight"><div class="insight-title">${icon('sparkle', 20)}<h2>Комментарий ИИ</h2></div><p>${stale ? 'Значения изменились. Обновите комментарий с учётом правок.' : outliers ? 'В бланке есть показатели за пределами лабораторного диапазона. Откройте показатель, чтобы посмотреть его динамику и референс.' : 'Значения с указанным в бланке референсом находятся в лабораторном диапазоне.'}</p>${stale ? action('refresh-ai', `${icon('refresh', 18)} Обновить комментарий`, 'button white full', doc.id) : button(`chat/report/${doc.id}`, `${icon('sparkle', 18)} Обсудить с ИИ`, 'white full')}</div></section><section class="stack"><div class="section-head"><h2>Все показатели</h2>${action('edit-menu', 'Изменить', 'text-button', doc.id)}</div>${[...grouped].map(([group, rows]) => `<div class="panel measure-panel"><h3>${group}</h3>${rows.map((row) => {
+    const [label, style] = stateOf(row);
+    const reference = refOf(row);
+    return link(`marker/${row.key}`, `<div class="metric-copy"><strong>${markers[row.key].name}${row.key === 'tsh' ? ' (ТТГ)' : ''}</strong><small>${reference ? `${fmt(reference[0])}–${fmt(reference[1])} ${unitOf(row)}` : 'Референс не указан'}</small></div><div class="metric-number"><strong>${fmt(row.value)} <small>${unitOf(row)}</small></strong>${badge(label, style)}</div>${icon('chevron', 17)}`, 'measure');
+  }).join('')}</div>`).join('') || '<div class="panel padded">В этом результате пока нет значений.</div>'}</section>` : `<div class="panel padded"><h2>${doc.status === 'error' ? 'Проверьте исходный файл' : 'Извлекаем показатели'}</h2><p>${doc.status === 'error' ? 'Откройте бланк или замените его более чёткой копией.' : 'Бланк уже можно открыть. Показатели появятся после расшифровки.'}</p>${doc.status === 'error' ? action('upload', 'Заменить файл', 'button secondary full', doc.id) : action('finish-demo', 'Проверить расшифровку', 'button secondary full', doc.id)}</div>`;
+  return `${titleBar('Результат анализа', 'labs')}<div class="content detail-content"><section class="panel padded result-head">${badge(`${icon(doc.status === 'ready' ? 'check' : doc.status === 'processing' ? 'clock' : 'alert', 15)}${status}`, tone)}<h2>${escape(doc.title)}</h2>${meta}${!doc.date ? action('set-date', 'Указать дату сдачи', 'text-button', doc.id) : ''}<p>${doc.source}</p></section><div class="panel list-panel">${fileRow(`original/${doc.id}`, 'Исходный бланк', 'Бланк получен · PDF', 'file')}${doc.appointment ? fileRow(`order/${doc.appointment}`, 'К записи', 'Связанный заказ в лаборатории', 'calendar') : ''}</div>${result}</div>`;
+}
+
+function series(key) {
+  return patientDocs().filter((doc) => doc.status === 'ready').flatMap((doc) => rowsOf(doc).filter((row) => row.key === key).map((row) => ({ doc, row })));
+}
+
+function chart(points, ref) {
+  if (!points.length) return '<div class="chart-empty">В выбранном периоде нет сопоставимых измерений.</div>';
+  const ordered = [...points].reverse();
+  const left = 25, right = 304, top = 14, bottom = 132;
+  const values = ordered.map(({ row }) => row.value);
+  const low = Math.min(...values, ...(ref || []));
+  const high = Math.max(...values, ...(ref || []));
+  const spread = high - low || Math.abs(high) || 1;
+  const start = Date.parse(ordered[0].doc.date);
+  const stop = Date.parse(ordered.at(-1).doc.date);
+  const y = (value) => bottom - ((value - (low - spread * .12)) / (spread * 1.24)) * (bottom - top);
+  const coord = ordered.map(({ row, doc }) => [start === stop ? (left + right) / 2 : left + (Date.parse(doc.date) - start) / (stop - start) * (right - left), y(row.value)]);
+  const ticks = [...new Set([low, (low + high) / 2, high])];
+  const labels = coord.length === 1 ? [0] : [...new Set([0, Math.floor(coord.length / 2), coord.length - 1])];
+  return `<svg class="chart" viewBox="0 0 324 161" role="img" aria-label="Динамика: ${ordered.map(({ row, doc }) => `${dateText(doc.date)}, ${fmt(row.value)}`).join('; ')}">${ref ? `<rect x="${left}" y="${y(ref[1])}" width="${right - left}" height="${y(ref[0]) - y(ref[1])}" rx="4" fill="#e9f6f1"/>` : ''}${ticks.map((tick) => `<path d="M${left} ${y(tick)}H${right}" stroke="#dde7e7" stroke-dasharray="3 4"/><text x="1" y="${y(tick) + 3}">${fmt(Number(tick.toPrecision(3)))}</text>`).join('')}${coord.length > 1 ? `<polyline points="${coord.map((pair) => pair.join(',')).join(' ')}" fill="none" stroke="#399fae" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}${coord.map(([x, yy], i) => `<circle cx="${x}" cy="${yy}" r="${i === coord.length - 1 ? 5 : 3.5}" fill="${i === coord.length - 1 ? '#31858c' : '#fff'}" stroke="#399fae" stroke-width="2"/>`).join('')}${labels.map((i) => `<text x="${coord[i][0]}" y="153" text-anchor="${coord.length === 1 || i !== 0 && i !== coord.length - 1 ? 'middle' : i === 0 ? 'start' : 'end'}">${dateText(ordered[i].doc.date)}</text>`).join('')}</svg>`;
+}
+
+function markerPage(key) {
+  const marker = markers[key];
+  const data = series(key);
+  const comparable = data.filter(({ doc, row }) => doc.date && !row.incomparable);
+  const recent = comparable[0];
+  const threshold = new Date(demoToday);
+  threshold.setUTCMonth(threshold.getUTCMonth() - Number(state.period === 'all' ? 0 : state.period));
+  const filtered = comparable.filter(({ doc }) => state.period === 'all' || Date.parse(doc.date) >= threshold.getTime());
+  const ref = recent ? refOf(recent.row) : null;
+  const others = data.filter(({ doc, row }) => !doc.date || row.incomparable);
+  const stale = data.find(({ doc }) => state.updated[doc.id]?.stale);
+  const discussion = stale ? action('refresh-ai', `${icon('refresh', 18)} Обновить комментарий`, 'button secondary full', stale.doc.id) : button(`chat/marker/${key}`, `${icon('sparkle', 18)} Обсудить с ИИ`, 'secondary full');
+  const historyRow = ({ doc, row }) => `<div class="history-row">${link(`report/${doc.id}`, `<span><strong>${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')}</strong><small>${doc.source}${row.incomparable ? ' · Другие единицы' : ''}</small></span><b>${fmt(row.value)} ${unitOf(row)}</b>${icon('chevron', 16)}`, 'history-link')}${action('edit', `<span class="sr-only">Изменить измерение</span>${icon('edit', 17)}`, 'icon-button', `${doc.id}/${key}`)}${!doc.date ? action('set-date', 'Указать дату', 'text-button', doc.id) : ''}</div>`;
+  return `${titleBar('Показатель', 'labs')}<div class="content detail-content"><section class="panel padded marker-head"><div class="glyph mint">${icon('trend', 24)}</div><h2>${marker.name}${key === 'tsh' ? ' (ТТГ)' : ''}</h2>${recent ? `<div class="big-number">${fmt(recent.row.value)} <small>${unitOf(recent.row)}</small></div>${badge(...stateOf(recent.row))}<p>${dateText(recent.doc.date)} · ${recent.doc.source}</p>${ref ? `<div class="ref-line"><span>Референс из бланка</span><strong>${fmt(ref[0])}–${fmt(ref[1])} ${unitOf(recent.row)}</strong></div>` : ''}` : '<p>Нет измерений с датой и сопоставимыми единицами.</p>'}</section><section class="panel padded graph-card"><h2>Динамика</h2><div class="segmented" aria-label="Период динамики">${[['6', '6 месяцев'], ['12', '1 год'], ['all', 'Всё время']].map(([id, label]) => action('period', label, state.period === id ? 'selected' : '', id)).join('')}</div>${chart(filtered, ref)}${ref && filtered.length ? '<div class="chart-legend"><i></i> Референс последнего бланка</div>' : ''}</section><section class="stack">${sectionHead('История измерений')}<div class="panel list-panel">${filtered.length ? filtered.map(historyRow).join('') : '<p class="panel-note">В этом периоде нет измерений.</p>'}</div></section>${others.length ? `<section class="stack">${sectionHead('Вне графика')}<div class="panel list-panel">${others.map(historyRow).join('')}</div></section>` : ''}<div class="panel padded"><h2>Что показывает</h2><p>${marker.about}</p>${discussion}</div></div>`;
+}
+
+const collections = { conclusion: 'Заключения', document: 'Документы', exam: 'Результаты обследований' };
+function collection(key) {
+  const doc = documents[key];
+  return `${titleBar(collections[key], 'medcard')}<div class="content detail-content">${doc.patient === state.patient ? `<div class="panel list-panel">${fileRow(`document/${key}`, doc.title, `${dateText(doc.date)} · ${doc.source}`, 'file')}</div>` : empty('Здесь пока пусто', 'Документы появятся в профиле этого пациента.')}</div>`;
+}
+
+function documentPage(key, original = false) {
+  const doc = documents[key];
+  return `${titleBar(original ? 'Исходный документ' : doc.type, `collection/${key}`)}<div class="content detail-content"><div class="panel padded"><h2>${doc.title}</h2><p>${dateText(doc.date, true)} · ${doc.source}</p><p>Пациент · ${profiles[doc.patient].full}</p>${original ? '<p class="panel-note">Демонстрационный документ</p>' : button(`document/${key}/original`, 'Открыть исходный документ', 'secondary full')}</div>${!original && doc.appointment ? `<div class="panel list-panel">${fileRow(`order/${doc.appointment}`, 'К записи', 'Связанный приём', 'calendar')}</div>` : ''}</div>`;
+}
+
+function original(doc) {
+  return `${titleBar('Исходный бланк', `report/${doc.id}`)}<div class="content detail-content"><div class="paper"><div class="paper-stamp">ДЕМОНСТРАЦИОННЫЙ БЛАНК</div><h2>${escape(doc.title)}</h2><dl><div><dt>Пациент</dt><dd>${profiles[doc.patient].full}</dd></div><div><dt>Дата сдачи</dt><dd>${dateText(doc.date, true)}</dd></div><div><dt>Источник</dt><dd>${doc.source}</dd></div></dl><table><thead><tr><th>Показатель</th><th>Значение</th></tr></thead><tbody>${doc.rows.map((row) => `<tr><td>${markers[row.key].name}</td><td>${fmt(row.value)} ${unitOf(row)}</td></tr>`).join('')}</tbody></table><p>Образец для прототипа</p></div>${action('print', `${icon('download', 20)} Сохранить бланк`, 'button secondary full')}</div>`;
+}
+
+function chat(type, id) {
+  const context = type === 'report' ? findDoc(id) : markers[id];
+  if (!context) return unavailable();
+  const dest = type === 'report' ? `report/${id}` : `marker/${id}`;
+  return `${titleBar('ИИ-врач', dest)}<div class="content detail-content chat"><div class="chat-context">${icon('sparkle', 20)}<div><strong>${escape(context.title || context.name)}</strong><small>Контекст обсуждения</small></div></div><div class="messages" aria-live="polite"><div class="message reply">О чём хотите узнать? Можно спросить о показателях, референсах или динамике.</div>${state.messages.map(({ text, from }) => `<div class="message ${from}">${escape(text)}</div>`).join('')}</div>${!state.messages.length ? `<div class="suggestions">${action('ask', 'Что значит референс?', 'chip', 'Что значит референс?')}${action('ask', 'Как читать динамику?', 'chip', 'Как читать динамику?')}</div>` : ''}<form id="chat-form" class="chat-form"><input name="prompt" autocomplete="off" required placeholder="Написать сообщение" aria-label="Сообщение"><button type="submit" class="circle" aria-label="Отправить">${icon('send', 20)}</button></form><small class="chat-note">Демонстрация · ответы подготовлены заранее</small></div>`;
+}
+
+const outerPages = { home: ['Главная', 'Найдите врача или клинику', 'search'], online: ['Онлайн-консультации', 'Предстоящие консультации', 'online'], tracker: ['Трекер здоровья', 'Показатели и динамика', 'trend'], profile: ['Профиль', 'Профили пациентов', 'person'] };
+function outerPage(key) {
+  if (key === 'home') return `<header class="main-head home-head"><div class="location">${icon('pin', 16)} Санкт-Петербург</div><h1>НаПоправку</h1></header><div class="content detail-content"><div class="home-search panel padded"><h2>Найдите врача или клинику</h2>${action('demo-search', `${icon('search', 20)} Врач, специальность или клиника`, 'search-field home-search-field')}</div><div class="home-services"><button data-action="demo-search" type="button"><span class="glyph mint">${icon('doctor', 23)}</span><strong>К врачу</strong></button>${link('online', `<span class="glyph online">${icon('online', 23)}</span><strong>Онлайн</strong>`)}<button data-action="demo-search" type="button"><span class="glyph lab">${icon('vial', 23)}</span><strong>Анализы</strong></button></div></div>`;
+  const [title, heading, glyph] = outerPages[key];
+  return `<header class="main-head outside-head"><h1>${title}</h1></header><div class="content detail-content"><div class="panel padded"><div class="glyph mint">${icon(glyph)}</div><h2>${heading}</h2>${key === 'profile' ? action('patient', 'Выбрать пациента', 'button secondary full') : ''}</div><div class="panel list-panel">${fileRow('records', 'Мои записи', 'Записи, документы и результаты', 'calendar')}</div></div>`;
+}
+function unavailable() {
+  return `${titleBar('Мои записи', 'records')}<div class="content detail-content">${empty('Экран недоступен', 'Вернитесь к списку записей.')}${button('records', 'К записям', 'secondary full')}</div>`;
+}
+
+function render(move = false) {
+  const [page, id, sub] = route();
+  const record = page === 'order' ? findOrder(id) : ['report', 'original'].includes(page) ? findDoc(id) : null;
+  const patient = record?.patient || (page === 'document' && documents[id]?.patient);
+  if (patient && patient !== state.patient) { state.patient = patient; persist(); }
+  const views = {
+    records, medcard, labs,
+    order: () => record ? orderPage(record) : unavailable(),
+    report: () => record ? reportPage(record) : unavailable(),
+    original: () => record ? original(record) : unavailable(),
+    marker: () => markers[id] ? markerPage(id) : unavailable(),
+    collection: () => documents[id] ? collection(id) : unavailable(),
+    document: () => documents[id] ? documentPage(id, sub === 'original') : unavailable(),
+    chat: () => chat(id, sub),
+  };
+  const root = ['records', 'medcard', ...Object.keys(outerPages)].includes(page);
+  tabbar.hidden = !root;
+  shell.classList.toggle('has-tabbar', root);
+  if (root) footer(page === 'medcard' ? 'records' : page);
+  screen.innerHTML = views[page]?.() || (outerPages[page] ? outerPage(page) : unavailable());
+  if (move) { screen.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+}
+
+function showNote(text) {
+  notice.textContent = text;
+  notice.hidden = false;
+  clearTimeout(showNote.timeout);
+  showNote.timeout = setTimeout(() => { notice.hidden = true; }, 2800);
+}
+
+function openSheet(title, body, data = null) {
+  state.sheetData = data;
+  sheet.innerHTML = `<div class="sheet-content"><header><h2 id="sheet-title">${title}</h2>${action('close', `<span class="sr-only">Закрыть</span>${icon('close', 20)}`, 'circle')}</header>${body}</div>`;
+  if (!sheet.open) sheet.showModal();
+}
+function profileChoices() {
+  return `<div class="profile-choices">${Object.entries(profiles).map(([id, profile]) => action('choose-profile', `<span class="avatar ${id}">${profile.initials}</span><span>${profile.full}<small>${id === 'self' ? 'Мой профиль' : 'Ребёнок'}</small></span>${id === state.patient ? icon('check', 19) : ''}`, 'profile-choice', id)).join('')}</div>`;
+}
+function openEdit(key) {
+  const [id, marker] = key.split('/');
+  const doc = findDoc(id);
+  const row = rowsOf(doc).find((row) => row.key === marker);
+  openSheet(row ? 'Изменить значение' : 'Добавить показатель', `<form id="edit-form" class="form-stack">${row ? `<p>${markers[marker].name}</p>` : `<label>Показатель<select name="marker">${Object.entries(markers).filter(([id]) => !rowsOf(doc).some((entry) => entry.key === id)).map(([id, m]) => `<option value="${id}">${m.name}</option>`).join('')}</select></label>`}<label>Значение${row ? `, ${unitOf(row)}` : ''}<input name="value" inputmode="decimal" value="${row ? fmt(row.value) : ''}" required placeholder="0,00" pattern="[0-9]+([.,][0-9]+)?"></label>${row ? link(`original/${id}`, `${icon('file', 18)} Сверить с бланком`, 'text-button') : ''}<button class="button primary full" type="submit">Сохранить</button>${row ? action('remove-value', 'Удалить значение', 'button quiet danger full', key) : ''}</form>`, { id, marker });
+}
+function uploadForm(replace, source) {
+  openSheet('Проверьте пациента', `<form id="upload-form" class="form-stack"><p>Результат добавится в Медкарту выбранного пациента.</p><label>Пациент<select name="patient">${Object.entries(profiles).map(([id, p]) => `<option value="${id}" ${state.patient === id ? 'selected' : ''}>${p.full}</option>`).join('')}</select></label><div class="upload-preview">${icon(source === 'photo' ? 'image' : 'file', 23)}<div><strong>${source === 'photo' ? 'Фото результата' : 'Демонстрационный бланк'}</strong><small>Будут использованы данные примера</small></div></div><label>Сценарий расшифровки<select name="outcome"><option value="ready">Читаемый бланк</option><option value="error">Нечитаемый бланк</option></select></label><button class="button primary full" type="submit">Добавить анализ</button></form>`, { replace, source });
+}
+function recordMessage(text) {
+  if (!text.trim()) return;
+  state.messages.push({ text: text.trim(), from: 'user' }, { text: /референс/i.test(text) ? 'Референс — диапазон из бланка лаборатории. В карточке показателя видны его границы и источник.' : 'В динамике собраны измерения с датой и сопоставимыми единицами. Из любой точки истории можно открыть бланк, из которого взято значение.', from: 'reply' });
+  render();
+  document.querySelector('#chat-form input').focus();
+  document.querySelector('#chat-form').scrollIntoView({ block: 'nearest' });
+}
+function setOrder(id, values) {
+  state.orders[id] = { ...state.orders[id], ...values };
+  persist();
+  sheet.close();
+  render();
+}
+const actions = {
+  close: () => sheet.close(),
+  patient: () => openSheet('Выберите пациента', profileChoices()),
+  'choose-profile': (id) => { state.patient = id; state.kind = 'all'; state.query = ''; persist(); sheet.close(); render(); },
+  kind: (id) => { state.kind = id; render(); document.querySelector(`[data-action="kind"][data-value="${id}"]`).focus({preventScroll:true}); },
+  'lab-mode': (id) => { state.listMode = id; render(); document.querySelector(`[data-action="lab-mode"][data-value="${id}"]`).focus({preventScroll:true}); },
+  period: (id) => { state.period = id; render(); document.querySelector(`[data-action="period"][data-value="${id}"]`).focus({preventScroll:true}); },
+  upload: (id) => openSheet('Добавить анализ', `<p>Выберите, откуда добавить результат.</p><div class="button-stack">${action('upload-source', `${icon('file', 21)} Выбрать файл`, 'button secondary full', `file/${id}`)}${action('upload-source', `${icon('image', 21)} Добавить фото`, 'button secondary full', `photo/${id}`)}</div>`),
+  'upload-source': (key) => { const [source, id] = key.split('/'); uploadForm(id, source); },
+  'finish-demo': (id) => { const doc = findDoc(id); state.updated[id] = { ...state.updated[id], status: doc.outcome || 'ready' }; persist(); render(); },
+  'edit-menu': (id) => { const doc = findDoc(id); const rows = rowsOf(doc); openSheet('Показатели', `<div class="profile-choices">${rows.map((row) => action('edit', `<span>${markers[row.key].name}<small>${fmt(row.value)} ${unitOf(row)}</small></span>${icon('edit', 18)}`, 'profile-choice edit-choice', `${id}/${row.key}`)).join('')}</div>${rows.length < Object.keys(markers).length ? action('edit', `${icon('plus', 18)} Добавить показатель`, 'button secondary full', `${id}/`) : ''}`); },
+  edit: openEdit,
+  'remove-value': (key) => { const [id, marker] = key.split('/'); openSheet('Удалить значение?', `<p>Оно исчезнет из результата и динамики. Бланк сохранится.</p>${action('do-remove', 'Удалить значение', 'button secondary danger full', `${id}/${marker}`)}`); },
+  'do-remove': (key) => { const [id, marker] = key.split('/'); changeValue(id, marker, null); showNote('Значение удалено'); },
+  'refresh-ai': (id) => { state.updated[id] = { ...state.updated[id], stale: false }; persist(); render(); showNote('Комментарий обновлён'); },
+  'set-date': (id) => openSheet('Дата сдачи', `<form id="date-form" class="form-stack"><label>Дата сдачи<input name="date" type="date" max="2026-12-04" required value="${findDoc(id).date}"></label><button class="button primary full" type="submit">Сохранить</button></form>`, { id }),
+  confirm: (id) => openSheet('Подтвердить запись', `<p>В этом сценарии клиника подтверждает заявку по телефону.</p>${action('do-confirm', 'Подтверждение получено', 'button primary full', id)}`),
+  'do-confirm': (id) => { setOrder(id, { group: 'upcoming', status: 'Подтверждена' }); showNote('Запись подтверждена'); },
+  'cancel-order': (id) => openSheet('Отменить запись?', `<p>Запись переместится в историю.</p>${action('do-cancel', 'Отменить запись', 'button secondary danger full', id)}`),
+  'do-cancel': (id) => { setOrder(id, { group: 'history', status: 'Отменена' }); showNote('Запись отменена'); },
+  reschedule: (id) => openSheet('Перенос записи', `<form id="reschedule-form" class="form-stack"><label>Новая дата<input name="date" type="date" min="2026-12-05" value="${findOrder(id).date}" required></label><label>Время<input name="time" type="time" value="${findOrder(id).time}" required></label><button class="button primary full" type="submit">Сохранить</button></form>`, { id }),
+  repeat: (id) => openSheet('Повторная запись', `<p>${findOrder(id).title} · ${findOrder(id).place}</p>${button('home', 'Перейти к поиску', 'primary full')}`),
+  directions: (id) => openSheet('Адрес клиники', `<p>${findOrder(id).place} · ${findOrder(id).address || 'Примерный проспект, 8'}</p><p>Демонстрационный адрес</p>`),
+  preparation: () => openSheet('Подготовка к анализам', '<p>Требования к подготовке зависят от состава заказа. В приложении здесь будут инструкции лаборатории для этих анализов.</p>'),
+  'join-online': (id) => openSheet('Онлайн-консультация', `<p>Начало ${dateText(findOrder(id).date)} в ${findOrder(id).time}.</p><p>Это демонстрация входа в консультацию.</p>`),
+  'demo-search': () => openSheet('Поиск', '<p>Поиск врачей и клиник находится за пределами этого прототипа.</p>'),
+  ask: recordMessage,
+  print: () => window.print(),
+};
+
+function changeValue(id, marker, value) {
+  state.edited[id] = { ...state.edited[id], [marker]: value };
+  state.updated[id] = { ...state.updated[id], stale: true };
+  persist();
+  sheet.close();
+  render();
+}
+
+let lastPage = '';
+window.addEventListener('hashchange', () => {
+  const [page] = route();
+  if (page !== 'chat' || lastPage !== 'chat') state.messages = [];
+  lastPage = page;
+  if (sheet.open) sheet.close();
+  render(true);
+});
+
+document.addEventListener('click', (event) => {
+  const control = event.target.closest('[data-action]');
+  if (control) actions[control.dataset.action]?.(control.dataset.value || '');
+  const back = event.target.closest('[data-back]');
+  if (back && history.state?.prototype) { event.preventDefault(); history.back(); }
+  const anchor = event.target.closest('a[href^="#/"]:not([data-back])');
+  if (anchor && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && anchor.hash !== location.hash) {
+    event.preventDefault();
+    history.pushState({ prototype: true }, '', anchor.hash);
+    window.dispatchEvent(new Event('hashchange'));
+  }
+  if (anchor && sheet.contains(anchor) && sheet.open) sheet.close();
+  if (event.target === sheet) sheet.close();
+});
+
+document.addEventListener('input', (event) => {
+  if (event.target.id === 'lab-search') { state.query = event.target.value; document.querySelector('#lab-list').innerHTML = labRows(); }
+});
+
+document.addEventListener('submit', (event) => {
+  const { id } = event.target;
+  if (!['chat-form', 'edit-form', 'upload-form', 'date-form', 'reschedule-form'].includes(id)) return;
+  event.preventDefault();
+  const fields = new FormData(event.target);
+  const data = state.sheetData;
+  if (id === 'chat-form') { recordMessage(fields.get('prompt')); return; }
+  if (id === 'edit-form') {
+    const marker = data.marker || fields.get('marker');
+    const old = rowsOf(findDoc(data.id)).find((row) => row.key === marker);
+    const value = Number(fields.get('value').replace(',', '.'));
+    if (!Number.isFinite(value)) return;
+    changeValue(data.id, marker, { ...old, key: marker, value });
+    showNote('Значение сохранено');
+  } else if (id === 'date-form') {
+    state.dates[data.id] = fields.get('date');
+    persist(); sheet.close(); render(); showNote('Дата сохранена');
+  } else if (id === 'reschedule-form') {
+    setOrder(data.id, { date: fields.get('date'), time: fields.get('time') });
+    showNote('Запись перенесена');
+  } else {
+    const old = findDoc(data.replace);
+    const demo = { id: `upload-${Date.now()}`, patient: fields.get('patient'), title: 'Анализы · ручная загрузка', date: '2026-12-04', source: 'Ручная загрузка', status: 'processing', outcome: fields.get('outcome'), rows: [{ key: 'tsh', value: 3.45 }, { key: 'hb', value: 133 }] };
+    if (old && state.uploaded.some((entry) => entry.id === old.id)) {
+      demo.id = old.id;
+      state.uploaded = state.uploaded.map((entry) => entry.id === old.id ? demo : entry);
+      delete state.updated[old.id];
+      delete state.edited[old.id];
+      delete state.dates[old.id];
+    } else state.uploaded.push(demo);
+    persist(); sheet.close();
+    if (route()[1] === demo.id) render(true);
+    else { history.pushState({ prototype: true }, '', href(`report/${demo.id}`)); window.dispatchEvent(new Event('hashchange')); }
+  }
+});
+
+if (!location.hash) history.replaceState(null, '', href('home'));
+render();

@@ -221,7 +221,7 @@ function aboutProgress(patient) {
 
 function aboutCard() {
   const [done, total] = aboutProgress(state.patient);
-  return `<div class="medical-island medical-list about-card">${fileRow('about', 'О пациенте', `Заполнено ${done} из ${total} разделов. Врачам будет проще помочь`, 'person')}</div>`;
+  return `<div class="medical-island medical-list about-card">${fileRow('about', 'О пациенте', `Заполнено ${done} из ${total} разделов. Врачам будет проще помочь`, 'person', { illustration: 'about' })}</div>`;
 }
 
 function aboutPage() {

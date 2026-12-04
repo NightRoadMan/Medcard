@@ -1,7 +1,6 @@
 /* Layout based on the 402 px Paper artboard. The prototype owns the footer. */
 .paper-home-viewport { container-type: inline-size; overflow: clip; }
-.paper-home-active > .status-bar { display: none; }
-.paper-home-active #screen { min-height: 100dvh; }
+.paper-home-active .status-bar { display: none; }
 .paper-home-content { position: relative; z-index: 1; }
 .paper-home-header { z-index: 2; }
 .paper-home { zoom: calc(100cqw / 402px); }

@@ -7,9 +7,9 @@
   <title>Медкарта — НаПоправку</title>
   <script src="./theme.js"></script>
   <link rel="stylesheet" href="./semantic-colors.css?v=tabbar-vitrina-1">
-  <link rel="stylesheet" href="./prototype.css?v=tabbar-vitrina-1">
-  <link rel="stylesheet" href="./home-screen.css?v=tabbar-vitrina-1">
-  <link rel="stylesheet" href="./theme.css?v=tabbar-vitrina-1">
+  <link rel="stylesheet" href="./prototype.css?v=phone-frame">
+  <link rel="stylesheet" href="./home-screen.css?v=phone-frame">
+  <link rel="stylesheet" href="./theme.css?v=phone-frame">
 </head>
 <body>
   <fieldset class="theme-picker">
@@ -20,12 +20,14 @@
     </div>
   </fieldset>
   <div class="app" id="app">
-    <div class="status-bar" aria-hidden="true"><strong>10:10</strong><span class="device-status"></span></div>
-    <main id="screen" tabindex="-1"></main>
+    <div class="device-scroll">
+      <div class="status-bar" aria-hidden="true"><strong>10:10</strong><span class="device-status"></span></div>
+      <main id="screen" tabindex="-1"></main>
+    </div>
     <nav id="tabbar" class="tabbar" aria-label="Главные разделы"></nav>
     <dialog id="sheet" class="sheet" aria-labelledby="sheet-title"></dialog>
     <div id="notice" class="notice" role="status" hidden></div>
   </div>
-  <script type="module" src="./prototype.js?v=tabbar-vitrina-1"></script>
+  <script type="module" src="./prototype.js?v=phone-frame"></script>
 </body>
 </html>

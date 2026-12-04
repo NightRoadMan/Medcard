@@ -2,6 +2,7 @@ import { profiles as demoProfiles, appointments, markers, reports, documents } f
 import { homeScreen } from './home-screen.js?v=tabbar-vitrina-1';
 
 const screen = document.querySelector('#screen');
+const deviceScroll = document.querySelector('.device-scroll');
 const tabbar = document.querySelector('#tabbar');
 const sheet = document.querySelector('#sheet');
 const notice = document.querySelector('#notice');
@@ -508,7 +509,7 @@ function render(move = false) {
     const right = lastChip.offsetLeft + lastChip.offsetWidth + gutter;
     patientChips.scrollLeft = Math.min(left, Math.max(previousPatientScroll, right - patientChips.clientWidth));
   }
-  if (move) { screen.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+  if (move) { screen.focus({ preventScroll: true }); deviceScroll.scrollTop = 0; }
 }
 
 function showNote(text) {
@@ -707,7 +708,7 @@ function showRoute() {
   if (view) {
     const source = linksTo(view.focusHref)[view.focusIndex];
     source?.focus({ preventScroll: true });
-    window.scrollTo(0, view.scrollY);
+    deviceScroll.scrollTop = view.scrollY;
   }
   if (editDraft) {
     const { editDraft: draft, ...entry } = history.state;
@@ -722,7 +723,7 @@ function navigate(hash, anchor) {
   if (['home', 'records', 'medcard', 'labs', 'marker'].includes(route()[0])) {
     const { patient, recordKinds, recordPatients, query, listMode } = state;
     const focusHref = anchor?.getAttribute('href');
-    entry.view = { patient, recordKinds, recordPatients, query, listMode, scrollY: window.scrollY, focusHref, focusIndex: linksTo(focusHref).indexOf(anchor) };
+    entry.view = { patient, recordKinds, recordPatients, query, listMode, scrollY: deviceScroll.scrollTop, focusHref, focusIndex: linksTo(focusHref).indexOf(anchor) };
   }
   if (anchor?.hasAttribute('data-verify-edit')) {
     const { id, marker } = state.sheetData;

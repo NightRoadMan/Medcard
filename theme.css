@@ -3,7 +3,8 @@
   align-items: center;
   justify-content: flex-end;
   min-width: 0;
-  width: min(100%, 430px);
+  width: min(100%, var(--device-frame-width));
+  flex: 0 0 var(--theme-picker-row);
   margin: 0 auto;
   padding: 8px 16px;
   border: 0;
@@ -46,9 +47,10 @@
 }
 
 @media (min-width: 800px) {
+  :root { --theme-picker-row: 0px; }
   .theme-picker {
     position: fixed;
-    inset-block-start: 20px;
+    inset-block-start: var(--device-top);
     inset-inline-start: calc(50% + 235px);
     z-index: 4;
     width: max-content;

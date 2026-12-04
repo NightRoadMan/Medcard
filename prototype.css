@@ -59,6 +59,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .status-bar { height: 44px; display: flex; padding: 0 23px 0 28px; align-items: center; justify-content: space-between; background: var(--white); font: 650 14px/1 -apple-system, BlinkMacSystemFont, sans-serif; }
 .device-status { background: url('./assets/status-right.svg') center right / contain no-repeat; width: 66px; height: 12px; }
 .main-head { background: var(--white); padding: 4px 0 0; }
+.medcard-head { padding-bottom: 12px; border-radius: 0 0 24px 24px; }
 .heading-row { min-height: 52px; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding-inline: 16px; }
 .outside-head { padding: 10px 16px 19px; }
 .patient-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px 16px 8px; }

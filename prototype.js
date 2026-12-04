@@ -69,7 +69,7 @@ function titleBar(title, back = '', right = '') {
 
 function mainHead(section) {
   const patients = Object.entries(profiles).map(([id, profile]) => `<button type="button" class="patient-chip" aria-pressed="${id === state.patient}" data-action="choose-profile" data-value="${id}"><span class="avatar ${id}" aria-hidden="true">${profile.initials}</span>${profile.name}</button>`).join('');
-  return `<header class="main-head"><div class="heading-row"><h1>Мои записи</h1></div><div class="patient-chips" role="group" aria-label="Пациент">${patients}</div>
+  return `<header class="main-head${section === 'medcard' ? ' medcard-head' : ''}"><div class="heading-row"><h1>Мои записи</h1></div><div class="patient-chips" role="group" aria-label="Пациент">${patients}</div>
   <nav class="section-switch" aria-label="Мои записи и Медкарта">${[['records', 'Записи'], ['medcard', 'Медкарта']].map(([key, word]) => `<a${section === key ? ' aria-current="page"' : ''} href="${href(key)}">${word}</a>`).join('')}</nav></header>`;
 }
 

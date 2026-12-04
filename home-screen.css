@@ -195,3 +195,7 @@
 .paper-home-layer-160 { align-items: center; background-color: var(--background-wrapper-controls-base); border-radius: 16px; box-sizing: border-box; display: flex; flex-basis: 370px; flex-grow: 1; flex-shrink: 1; gap: 8px; justify-content: center; min-width: 0px; outline: 2px solid var(--border-commercial-soft); outline-offset: -2px; overflow: clip; padding: 12px; }
 .paper-home-layer-161 { width: round(70.8333%, 1px); height: round(70.8333%, 1px); left: 12.5%; top: 12.5%; display: inline-block; overflow: visible; position: absolute; }
 .paper-home-layer-162 { align-content: end; box-sizing: border-box; color: var(--content-base-soft); flex-shrink: 0; font-family: "Montserrat", system-ui, sans-serif; font-feature-settings: "liga" 0; font-size: 16px; line-height: 24px; width: max-content; }
+
+/* Medcard tile in «Еще сервисы», from the Paper home screen (node 4YJ-0) */
+.paper-home-medcard-tile { color: inherit; text-decoration: none; }
+.paper-home-layer-medcard { background-image: url('./assets/home/medcard.png'); background-position: 50%; background-size: cover; box-sizing: border-box; filter: saturate(200%); height: 66px; left: calc(50% + 11.75px); position: absolute; top: calc(50% + 3px); translate: -50% -50%; width: 66px; }

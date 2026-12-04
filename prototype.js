@@ -1,5 +1,5 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
-import { homeScreen } from './home-screen.js?v=prescription-type';
+import { homeScreen } from './home-screen.js?v=medcard-tile';
 
 const screen = document.querySelector('#screen');
 const tabbar = document.querySelector('#tabbar');

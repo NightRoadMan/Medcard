@@ -250,6 +250,12 @@ export function homeScreen() {
                       <div class="paper-home-layer-116">
                         <div class="paper-rail paper-rail-more" tabindex="0" role="region" aria-label="Ещё сервисы">
                         <div class="paper-more-tiles paper-home-layer-5">
+                          <a class="paper-home-layer-92 paper-home-medcard-tile" href="#/medcard">
+                            <div class="paper-home-layer-117">
+                              <div class="paper-home-layer-medcard"></div>
+                            </div>
+                            <div class="paper-home-layer-121">Медкарта</div>
+                          </a>
                           <div class="paper-home-layer-92">
                             <div class="paper-home-layer-117">
                               <div class="paper-home-layer-120"></div>

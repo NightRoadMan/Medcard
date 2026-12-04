@@ -409,3 +409,12 @@ button.file-row { width: 100%; border: 0; background: none; font: inherit; color
 :root[data-theme="dark"] .tabbar-pill { box-shadow: none; background: color-mix(in srgb, var(--background-surface-raised) 70%, transparent); }
 :root[data-theme="dark"] .tabbar a[aria-current] { background: var(--background-wrapper-base-accent-default); box-shadow: none; mix-blend-mode: normal; }
 .tabbar .tab-icon { height: 28px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* Past records: card with its own CTA. Button = Витрина «Medium 44» (node 439:111222): 44 px, radius 16, 16/16 semibold. */
+.order-card-cta { padding: 0 0 16px; gap: 0; }
+.order-card-cta:hover { background-color: var(--background-surface-raised); }
+.order-card-link { display: grid; gap: 16px; padding: 16px; border-radius: 16px 16px 0 0; color: inherit; text-decoration: none; }
+.order-card-link:hover { background-color: var(--background-level-base-tint-soft); }
+.order-cta { display: flex; align-items: center; justify-content: center; gap: 8px; margin-inline: 16px; height: 44px; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 16px; font-size: 16px; line-height: 16px; font-weight: 600; color: var(--content-on-inverted); }
+.order-cta.brand { background: var(--background-wrapper-brand-accent-default); }
+.order-cta.telemed { background: var(--background-level-telemed-accent-normal); }

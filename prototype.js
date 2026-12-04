@@ -1,5 +1,5 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
-import { homeScreen } from './home-screen.js?v=paper-match-1';
+import { homeScreen } from './home-screen.js?v=paper-match-2';
 
 const screen = document.querySelector('#screen');
 const tabbar = document.querySelector('#tabbar');
@@ -146,7 +146,11 @@ function orderCard(item) {
   const subtitle = item.type === 'online' ? item.doctor || item.place : [item.doctor, item.place].filter(Boolean).join(' · ');
   const flagged = !!attentionReason(item);
   const note = [item.group === 'upcoming' && item.time, !flagged && orderStatusLabel(item), item.group === 'upcoming' && item.method !== 'Онлайн' && item.method].filter(Boolean).join(' · ');
-  return link(`order/${item.id}`, `<div class="order-top">${badge(typeIcon + appointmentType[item.type], `order-type ${item.type}`)}${uiIcon('chevron')}</div><div class="order-label"><h3>${item.listTitle || item.title}</h3><span>${subtitle}</span></div>${note ? `<div class="order-note">${note}</div>` : ''}${attentionLine(item)}`, 'order-card');
+  const body = `<div class="order-top">${badge(typeIcon + appointmentType[item.type], `order-type ${item.type}`)}${uiIcon('chevron')}</div><div class="order-label"><h3>${item.listTitle || item.title}</h3><span>${subtitle}</span></div>${note ? `<div class="order-note">${note}</div>` : ''}${attentionLine(item)}`;
+  if (item.group !== 'history') return link(`order/${item.id}`, body, 'order-card');
+  // Past records get their own repeat CTA (44 px, Витрина «Medium 44»): telemed in its colour, the rest in brand.
+  const cta = item.type === 'online' ? ['Обратиться повторно', 'telemed'] : ['Записаться еще раз', 'brand'];
+  return `<div class="order-card order-card-cta">${link(`order/${item.id}`, body, 'order-card-link')}${action('repeat', cta[0], `button order-cta ${cta[1]}`, item.id)}</div>`;
 }
 
 function recordDays(items, newestFirst) {
@@ -162,10 +166,11 @@ function records() {
   const list = appointments.map((item) => findOrder(item.id)).filter((item) =>
     (!recordPatients.length || recordPatients.includes(item.patient)) &&
     (!recordKinds.length || recordKinds.includes(item.type)));
-  const displayGroup = (item) => attentionReason(item) ? 'attention' : item.group;
+  // «Заявки» holds one card: the newest request still waiting for the clinic.
+  const requests = list.filter((item) => item.group === 'requests').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 1);
   const groups = [
-    ['attention', 'Требует внимания'], ['upcoming', 'Предстоящие'], ['history', 'История'],
-  ].map(([key, title]) => ({ key, title, items: list.filter((item) => displayGroup(item) === key) })).filter(({ items }) => items.length);
+    ['requests', 'Заявки', requests], ['upcoming', 'Предстоящие'], ['history', 'История'],
+  ].map(([key, title, items]) => ({ key, title, items: items || list.filter((item) => item.group === key) })).filter(({ items }) => items.length);
   const count = recordPatients.length + recordKinds.length;
   const indicator = count ? `<span class="record-filter-count" aria-hidden="true">${count}</span><span class="record-filter-chevron" aria-hidden="true"></span><span id="record-filter-selection" class="sr-only">Выбрано: ${count}</span>` : '';
   const filter = `<button type="button" class="chip record-filter" data-action="record-filters" data-filtered="${count > 0}" aria-label="Фильтры"${count ? ' aria-describedby="record-filter-selection"' : ''} aria-haspopup="dialog">${icon('filter', 16)}<span>Фильтры</span>${indicator}</button>`;

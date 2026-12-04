@@ -64,10 +64,9 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .patient-button { min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 5px; border-radius: 24px; font-size: 14px; font-weight: 600; }
 .avatar { display: inline-grid; flex-shrink: 0; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--teal-soft); color: #236d74; font-size: 14px; font-weight: 600; }
 .avatar.child { background: #f5e7d0; color: #76551c; }
-.tabs { display: grid; grid-template-columns: repeat(2, 1fr); margin-top: 4px; border-bottom: 1px solid var(--line); }
-.tabs a { position: relative; display: grid; place-items: center; min-height: 44px; color: var(--soft); font-weight: 600; }
-.tabs a.selected { color: var(--ink); }
-.tabs a.selected::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--yellow); }
+.section-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 4px 16px 0; border-radius: 16px; background: var(--canvas); }
+.section-switch a { display: grid; place-items: center; min-height: 36px; padding: 8px 12px; border: 1px solid transparent; border-radius: inherit; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 16px; font-feature-settings: "liga" 0; }
+.section-switch a[aria-current="page"] { background: var(--white); border-color: var(--line); }
 .content { display: grid; align-content: start; gap: 20px; padding: 16px; }
 .content.records { gap: 16px; padding-top: 0; }
 .detail-content { gap: 16px; }

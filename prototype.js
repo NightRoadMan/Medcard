@@ -69,7 +69,7 @@ function titleBar(title, back = '', right = '') {
 
 function mainHead(section) {
   return `<header class="main-head"><div class="heading-row"><h1>Мои записи</h1>${action('patient', `<span class="avatar ${state.patient}">${profiles[state.patient].initials}</span>${profiles[state.patient].name}${icon('down', 14)}`, 'patient-button')}</div>
-  <nav class="tabs" aria-label="Мои записи и Медкарта">${[['records', 'Записи'], ['medcard', 'Медкарта']].map(([key, word]) => `<a class="${section === key ? 'selected' : ''}" ${section === key ? 'aria-current="page"' : ''} href="${href(key)}">${word}</a>`).join('')}</nav></header>`;
+  <nav class="section-switch" aria-label="Мои записи и Медкарта">${[['records', 'Записи'], ['medcard', 'Медкарта']].map(([key, word]) => `<a${section === key ? ' aria-current="page"' : ''} href="${href(key)}">${word}</a>`).join('')}</nav></header>`;
 }
 
 const mainTabItems = [['home', 'Главная', 'home'], ['records', 'Мои записи', 'records'], ['online', 'Онлайн-<br>консультации', 'chat'], ['tracker', 'Трекер<br>здоровья', 'tracker'], ['profile', 'Профиль', 'profile']];

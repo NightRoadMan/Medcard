@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Варианты шапки «Моих записей» — НаПоправку</title>
+  <link rel="stylesheet" href="./semantic-colors.css">
+  <style>
+    @font-face {
+      font-family: Montserrat;
+      src: url("./assets/montserrat-cyrillic.woff2") format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
+      unicode-range: U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+    }
+    @font-face {
+      font-family: Montserrat;
+      src: url("./assets/montserrat-latin.woff2") format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
+      unicode-range: U+0000-00FF,U+2000-206F,U+20BD,U+2190-21FF;
+    }
+    :root {
+      --paper: #f3f5f4;
+      --ink: #142321;
+      --muted: #4f625d;
+      --line: #d7dfdc;
+      --accent: #215d53;
+      --accent-wash: #e0eeea;
+      --ui-surface: var(--background-surface-base);
+      --ui-canvas: var(--background-surface-canvas);
+      --ui-text: var(--content-base-normal);
+      --ui-soft: var(--content-base-soft);
+      --ui-border: var(--border-base-normal);
+      --ui-tint: var(--background-level-base-tint-normal);
+      --ui-brand: var(--content-brand-strong);
+      --ui-brand-tint: var(--background-level-brand-tint-normal);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 500 15px/1.5 Montserrat, system-ui, sans-serif; }
+    button, input { font: inherit; color: inherit; }
+    button { appearance: none; border: 0; background: none; padding: 0; cursor: pointer; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid #267683; outline-offset: 3px; }
+    h1, h2, h3, h4, p { margin: 0; }
+    .page { max-width: 1240px; margin-inline: auto; padding: 35px 36px 64px; }
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 20px;
+      padding: 24px 0 33px;
+      border-block: 1px solid var(--line);
+    }
+    .product { color: var(--accent); font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+    .intro h1 { font-size: clamp(28px, 4.3vw, 52px); line-height: 1.1; letter-spacing: -.055em; }
+    .intro p:last-child { color: var(--muted); margin-top: 14px; max-width: 62ch; }
+    .jump { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; align-self: end; min-height: 44px; font-weight: 650; font-size: 13px; }
+    .showcase { margin-top: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .concept { min-width: 0; display: flex; flex-direction: column; }
+    .concept-caption { min-height: 80px; padding-bottom: 15px; }
+    .concept-title { display: flex; flex-wrap: wrap; gap: 5px 10px; align-items: center; margin-bottom: 6px; }
+    .concept-title h2 { font-size: 19px; line-height: 1.2; letter-spacing: -.035em; }
+    .recommend { background: var(--accent-wash); color: var(--accent); border-radius: 20px; padding: 4px 8px; font-size: 10px; font-weight: 750; }
+    .concept-caption p { color: var(--muted); font-size: 12px; }
+    .concept-note { margin: 13px 2px 0; color: var(--muted); font-size: 12px; }
+    .concept-note strong { color: var(--ink); }
+    .device {
+      width: 100%;
+      --gutter: 15px;
+      position: relative;
+      isolation: isolate;
+      align-self: start;
+      min-width: 0;
+      height: 535px;
+      color: var(--ui-text);
+      background: var(--ui-canvas);
+      border: 1px solid #cbd6d3;
+      border-radius: 27px;
+      overflow: hidden;
+      box-shadow: 0 14px 30px -22px #314b45a0;
+      container-type: inline-size;
+    }
+    .device-frame { height: 100%; display: grid; grid-template-rows: 34px minmax(0, 1fr) 61px; }
+    .status-bar { display: flex; align-items: center; justify-content: space-between; padding: 2px 23px 0; background: var(--ui-surface); font-size: 12px; font-weight: 750; }
+    .status-bar img { width: 63px; }
+    .phone-scroll { overflow: auto; scrollbar-width: thin; }
+    .phone-head { background: var(--ui-surface); padding: 8px var(--gutter) 0; border-radius: 0 0 18px 18px; }
+    .head-line { display: flex; align-items: center; justify-content: space-between; min-height: 50px; gap: 9px; }
+    .phone-title { font-size: clamp(17px, 6.2cqi, 23px); font-weight: 800; letter-spacing: -.045em; line-height: 1.1; white-space: nowrap; }
+    .patient-trigger {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 0 1 auto;
+      white-space: nowrap;
+      min-height: 44px;
+      border-radius: 24px;
+      padding-inline: 5px 7px;
+      color: var(--ui-brand);
+      font-size: clamp(10px, 3.2cqi, 12px);
+      font-weight: 750;
+    }
+    .patient-trigger:hover { background: var(--ui-brand-tint); }
+    .patient-trigger span, .person-chip span { overflow: hidden; text-overflow: ellipsis; }
+    .avatar { width: 25px; height: 25px; border-radius: 50%; background: var(--background-level-brand-tint-strong); object-fit: cover; flex: 0 0 auto; }
+    .icon { display: inline-block; width: 1em; height: 1em; flex: 0 0 auto; vertical-align: middle; }
+    .patient-trigger .icon, .family-all .icon { width: 12px; height: 12px; }
+    .tabset { display: flex; }
+    .section-tab { min-height: 44px; position: relative; font-size: 13px; line-height: 1; font-weight: 750; color: var(--ui-soft); }
+    .tabset.flat { gap: 21px; }
+    .tabset.flat .section-tab[aria-pressed="true"] { color: var(--ui-text); }
+    .tabset.flat .section-tab[aria-pressed="true"]::after { position: absolute; content: ""; bottom: 0; inset-inline: 0; height: 3px; border-radius: 3px 3px 0 0; background: #e8ab23; }
+    .tabset.segmented { background: var(--ui-tint); border-radius: 16px; padding: 2px; }
+    .tabset.segmented .section-tab { flex: 1; min-height: 34px; border-radius: 14px; }
+    .tabset.segmented .section-tab[aria-pressed="true"] { background: var(--ui-surface); color: var(--ui-text); box-shadow: inset 0 0 0 1px var(--border-base-strong); }
+    .family .phone-head { padding-top: 7px; padding-bottom: 9px; }
+    .family .tabset { border-bottom: 1px solid var(--ui-border); }
+    .family .section-tab { font-size: clamp(16px, 5.8cqi, 21px); letter-spacing: -.045em; }
+    .family-strip, .baseline-patients { display: flex; align-items: center; gap: 6px; }
+    .family-strip { padding-top: 8px; }
+    .person-chip { display: inline-flex; align-items: center; gap: 5px; min-width: 0; min-height: 44px; padding-inline: 7px; border-radius: 24px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+    .person-chip[aria-pressed="true"] { background: var(--ui-brand-tint); color: var(--ui-brand); }
+    .person-chip:hover { box-shadow: inset 0 0 0 1px var(--border-brand-normal); }
+    .family-all { min-height: 44px; flex: 0 0 auto; margin-left: auto; padding-inline: 5px; display: flex; gap: 2px; align-items: center; color: var(--ui-brand); font-size: 11px; font-weight: 750; white-space: nowrap; }
+    .family-current-extra { min-height: 34px; width: 100%; justify-content: flex-start; }
+    .baseline .phone-head { border-radius: 0; padding-bottom: 0; }
+    .baseline .phone-title { font-size: 23px; }
+    .baseline .head-line { min-height: 61px; }
+    .baseline-patients { overflow: auto; margin: 0 -4px 10px; padding: 2px 4px; scrollbar-width: thin; }
+    .baseline-patients .person-chip { flex: 0 0 auto; min-height: 40px; gap: 7px; background: var(--ui-tint); border: 1px solid var(--border-base-strong); padding: 0 9px; }
+    .baseline-patients .person-chip span { max-width: 130px; }
+    .baseline-patients .person-chip[aria-pressed="true"] { background: var(--ui-brand-tint); border-color: var(--border-brand-normal); }
+    .baseline-patients .add-patient { width: 40px; justify-content: center; font-size: 17px; }
+    .baseline .phone-head:has(+ .medcard-body) { padding-bottom: 12px; border-radius: 0 0 18px 18px; }
+    .records-body { padding-bottom: 19px; }
+    .timeline { padding-inline: var(--gutter); }
+    .group-heading { margin: 13px 0 7px; font-size: 16px; font-weight: 800; letter-spacing: -.03em; }
+    .group-line { min-height: 49px; display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+    .group-line .group-heading { margin: 0; }
+    .type-trigger { min-height: 44px; display: inline-flex; align-items: center; color: var(--ui-soft); font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .type-trigger span { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--ui-border); background: var(--ui-surface); border-radius: 20px; padding: 5px 8px; }
+    .type-trigger[data-filtered="true"] { color: var(--ui-brand); }
+    .type-trigger[data-filtered="true"] span { background: var(--ui-brand-tint); border-color: var(--border-brand-normal); }
+    .type-trigger .icon { width: 14px; height: 14px; }
+    .filters { display: flex; justify-content: space-between; gap: 4px; padding: 6px var(--gutter) 0; }
+    .baseline .filters { background: var(--ui-surface); border-radius: 0 0 18px 18px; padding-bottom: 5px; }
+    .kind-chip { min-height: 44px; font-size: clamp(10px, 3.25cqi, 12px); font-weight: 700; }
+    .kind-chip span { display: block; background: var(--ui-surface); border-radius: 20px; padding: 6px clamp(6px, 2.3cqi, 12px); }
+    .baseline .kind-chip span { background: var(--ui-tint); }
+    .kind-chip[aria-pressed="true"] span { background: var(--background-level-base-accent-solid); color: var(--content-on-inverted); }
+    .record-day { color: var(--ui-soft); font-size: 11px; font-weight: 650; margin: 7px 0 6px; }
+    .record { margin-bottom: 9px; padding: 11px 12px; border-radius: 14px; background: var(--ui-surface); box-shadow: 0 2px 4px #1625280d; }
+    .record-title { font-size: 14px; font-weight: 750; letter-spacing: -.025em; line-height: 1.35; margin-top: 5px; }
+    .record-meta { font-size: 11px; color: var(--ui-soft); margin-top: 2px; }
+    .record-badge { display: inline-flex; padding: 2px 7px; border-radius: 5px; background: var(--ui-brand-tint); color: var(--ui-brand); font-size: 10px; line-height: 1.55; font-weight: 750; }
+    .record-badge.lab { background: var(--background-level-info-tint-normal); color: #284a78; }
+    .record-badge.online { background: var(--background-level-telemed-tint-normal); color: var(--content-telemed-strong); }
+    .record-status { font-size: 10px; font-weight: 650; color: var(--ui-soft); padding: 5px 7px; border-radius: 6px; background: var(--ui-tint); margin-top: 8px; }
+    .medcard-body { padding: 10px var(--gutter) 19px; }
+    .med-card { border-radius: 15px; background: var(--ui-surface); padding: 11px 12px; margin-bottom: 8px; }
+    .med-card-head { display: flex; align-items: center; gap: 9px; }
+    .med-card-head .glyph { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--ui-brand-tint); color: var(--ui-brand); font-size: 19px; }
+    .med-card-head h4, .med-card-head h3 { font-size: 14px; line-height: 1.3; }
+    .med-card-head p { color: var(--ui-soft); font-size: 11px; }
+    .med-result { font-size: 12px; border-top: 1px solid var(--ui-border); padding-top: 8px; margin-top: 8px; }
+    .med-result strong { display: block; }
+    .empty { padding: 17px 12px; background: var(--ui-surface); border-radius: 14px; font-size: 13px; }
+    .empty p { font-size: 12px; color: var(--ui-soft); margin-top: 3px; }
+    .empty button { color: var(--ui-brand); min-height: 44px; text-decoration: underline; font-weight: 700; }
+    .phone-nav { background: var(--ui-surface); border-top: 1px solid var(--ui-border); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px 3px 8px; gap: 2px; }
+    .phone-nav-item { text-align: center; display: grid; justify-items: center; align-content: start; gap: 3px; color: var(--ui-soft); font-size: clamp(6px, 2.35cqi, 8px); font-weight: 650; line-height: 1.17; }
+    .phone-nav-item img { width: 21px; height: 21px; }
+    .phone-nav-item.active { color: var(--ui-text); font-weight: 800; }
+    .overlay { position: absolute; z-index: 2; inset: 0; background: #15272466; }
+    .sheet { position: absolute; inset: auto 0 0; z-index: 3; width: 100%; max-width: none; max-height: calc(100% - 34px); overflow-y: auto; margin: 0; padding: 15px var(--gutter) 18px; border: 0; border-radius: 20px 20px 0 0; background: var(--ui-surface); color: var(--ui-text); }
+    .sheet > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; gap: 8px; }
+    .sheet h3 { font-size: 17px; line-height: 1.15; }
+    .sheet-close { flex: 0 0 44px; height: 44px; border-radius: 50%; color: var(--ui-soft); font-size: 20px; }
+    .sheet-close:hover, .sheet-option:hover { background: var(--ui-tint); }
+    .sheet-option { display: flex; align-items: center; gap: 10px; min-height: 48px; width: 100%; padding: 8px; border-radius: 10px; text-align: left; font-size: 13px; font-weight: 650; }
+    .sheet-option[aria-pressed="true"] { background: var(--ui-brand-tint); color: var(--ui-brand); }
+    .sheet-option span { flex: 1; overflow-wrap: anywhere; }
+    .sheet-add { color: var(--ui-brand); }
+    .sheet form { display: grid; gap: 8px; }
+    .sheet input { width: 100%; background: var(--ui-surface); border: 1px solid var(--border-base-strong); border-radius: 11px; padding: 9px 10px; min-height: 44px; }
+    .sheet label, .sheet form p { font-size: 12px; }
+    .sheet form p { color: var(--ui-soft); }
+    .sheet .submit { color: white; background: var(--ui-brand); min-height: 44px; border-radius: 11px; font-size: 13px; font-weight: 750; }
+    .sheet .text-button { min-height: 44px; color: var(--ui-brand); font-size: 12px; font-weight: 700; }
+    .baseline-block, .comparison, .sources { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 15px; }
+    .baseline-block summary { cursor: pointer; width: fit-content; padding: 8px 4px 8px 0; font-weight: 700; color: var(--accent); }
+    .baseline-inner { display: grid; grid-template-columns: minmax(0, 358px) minmax(0, 40ch); gap: 24px; align-items: start; margin-top: 12px; }
+    .baseline-inner > p, .comparison > p, .sources p { color: var(--muted); font-size: 13px; }
+    .comparison h2, .sources h2 { font-size: 22px; letter-spacing: -.035em; margin-bottom: 5px; }
+    .table-scroll { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 11px; font-size: 13px; text-align: left; }
+    th, td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    td { font-variant-numeric: tabular-nums; }
+    thead th { color: var(--muted); font-weight: 650; }
+    .sources ul { padding-left: 18px; margin: 8px 0 0; font-size: 13px; display: grid; gap: 4px; }
+    .sources li { padding-left: 2px; }
+    @media (max-width: 1020px) {
+      .page { padding-inline: 24px; }
+      .showcase { gap: 14px; }
+      .device { --gutter: 12px; }
+      .concept-title { align-content: start; min-height: 42px; }
+      .concept-caption { min-height: 100px; }
+    }
+    @media (max-width: 890px) {
+      .page { max-width: 610px; }
+      .showcase { grid-template-columns: minmax(0, 402px); gap: 30px; }
+      .showcase, .baseline-inner { justify-content: center; }
+      .concept-title { min-height: auto; }
+      .concept-caption { min-height: auto; padding-bottom: 11px; }
+      .device { --gutter: 16px; }
+    }
+    @media (max-width: 500px) {
+      .page { padding: 16px 12px 40px; }
+      .intro { grid-template-columns: 1fr; gap: 6px; padding-block: 17px 11px; }
+      .baseline-inner { grid-template-columns: minmax(0, 402px); }
+      .device { --gutter: 12px; }
+      th, td { padding-right: 8px; }
+      table { min-width: 365px; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10m-7 5h4"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M13.5 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5Zm0 0v5.5H19M8.5 13h7m-7 4h7"/></symbol>
+    <symbol id="lab" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v7l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3M8 15h8"/></symbol>
+  </svg>
+  <main class="page">
+    <header class="intro">
+      <div>
+        <p class="product">НаПоправку · Дизайн-прототип</p>
+        <h1>Шапка «Моих записей»</h1>
+        <p>Три варианта на одних демоданных. Смените пациента, отфильтруйте записи или откройте Медкарту в любом из экранов.</p>
+      </div>
+      <a href="#comparison" class="jump">Сравнить по нажатиям <span aria-hidden="true">↓</span></a>
+    </header>
+
+    <section class="showcase" aria-label="Варианты шапки">
+      <article class="concept" aria-labelledby="compact-title">
+        <header class="concept-caption">
+          <div class="concept-title"><h2 id="compact-title">Компактная шапка</h2><span class="recommend">Рекомендую</span></div>
+          <p>Текущий пациент рядом с заголовком. Тип записи — рядом со списком.</p>
+        </header>
+        <div class="device compact" data-preview="compact" role="region" aria-label="Прототип компактной шапки"></div>
+        <p class="concept-note"><strong>Подходит для просмотра записей.</strong> Смена пациента и фильтра требуют двух нажатий.</p>
+      </article>
+      <article class="concept" aria-labelledby="filters-title">
+        <header class="concept-caption">
+          <div class="concept-title"><h2 id="filters-title">Фильтры на виду</h2></div>
+          <p>Четыре типа в начале списка записей. Пациент остаётся в шапке.</p>
+        </header>
+        <div class="device quick-filters" data-preview="filters" role="region" aria-label="Прототип с быстрыми фильтрами"></div>
+        <p class="concept-note"><strong>Подходит для частой фильтрации.</strong> Все типы выбираются одним нажатием и занимают отдельный ряд.</p>
+      </article>
+      <article class="concept" aria-labelledby="family-title">
+        <header class="concept-caption">
+          <div class="concept-title"><h2 id="family-title">Семья под рукой</h2></div>
+          <p>Вкладки становятся заголовком. Два профиля доступны сразу.</p>
+        </header>
+        <div class="device family" data-preview="family" role="region" aria-label="Прототип с быстрым выбором семьи"></div>
+        <p class="concept-note"><strong>Подходит для семейных записей.</strong> Александра и Миша доступны за одно нажатие, остальные — через «Профили».</p>
+      </article>
+    </section>
+
+    <details class="baseline-block">
+      <summary>Посмотреть исходную шапку</summary>
+      <div class="baseline-inner">
+        <div class="device baseline" data-preview="baseline" role="region" aria-label="Исходный вариант шапки"></div>
+        <p>Под заголовком идут три ряда действий. В первом — пациенты и добавление, во втором — разделы, в третьем — типы записей.</p>
+      </div>
+    </details>
+
+    <section class="comparison" id="comparison" aria-labelledby="comparison-title">
+      <h2 id="comparison-title">Сколько нажатий нужно</h2>
+      <p>Из исходного состояния «Записей». Добавление считается до открытия формы.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Таблица сравнения">
+        <table>
+          <thead><tr><th scope="col">Действие</th><th scope="col">Исходная</th><th scope="col">Компактная</th><th scope="col">Фильтры</th><th scope="col">Семья</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Выбрать Мишу</th><td>1</td><td>2</td><td>2</td><td>1</td></tr>
+            <tr><th scope="row">Показать только анализы</th><td>1</td><td>2</td><td>1</td><td>2</td></tr>
+            <tr><th scope="row">Открыть Медкарту</th><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+            <tr><th scope="row">Открыть форму добавления пациента</th><td>1</td><td>2</td><td>2</td><td>2</td></tr>
+            <tr><th scope="row">Видимые кнопки над первой записью</th><td>9</td><td>4</td><td>7</td><td>6</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Референсы</h2>
+      <ul>
+        <li>Имя и переключатель пациента прямо над списком записей. <a href="https://mobbin.com/screens/aed4a45a-d704-43c2-90cc-d8d4299132e2?utm_source=codex&amp;utm_medium=ai-assistant&amp;utm_source_platform=mcp">Zocdoc в Mobbin</a></li>
+        <li>Добавление человека внутри выбора пациента. <a href="https://mobbin.com/screens/fd759938-5c38-4859-bf51-9e0c9a3ccbaf?utm_source=codex&amp;utm_medium=ai-assistant&amp;utm_source_platform=mcp">CVS Health в Mobbin</a></li>
+        <li>Кнопка фильтра открывает варианты в нижней панели календаря. <a href="https://mobbin.com/screens/c50fe776-6ece-4205-9ab5-ae2e20122b44?utm_source=codex&amp;utm_medium=ai-assistant&amp;utm_source_platform=mcp">Partiful в Mobbin</a></li>
+        <li>Имя открытого профиля и меню смены пациента вверху экрана. <a href="https://www.mychart.org/l/en-us/help/proxy/">Epic MyChart</a></li>
+        <li>Явное имя родственника после смены профиля и подписанная кнопка фильтра списка. <a href="https://www.nhs.uk/nhs-app/help/profile/family-and-carer-access/">NHS App</a> · <a href="https://design-system.nhsapp.service.nhs.uk/ios/toolbar/#filter-button">NHS App Design System</a></li>
+        <li>Видимые вкладки для перехода между связанными экранами и чипы для фильтрации содержимого. <a href="https://developer.apple.com/design/human-interface-guidelines/tab-views">Apple HIG</a> · <a href="https://developer.android.com/develop/ui/compose/components/chip">Android</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    const types = { all: 'Все', doctor: 'Приёмы', online: 'Онлайн', lab: 'Анализы' };
+    const badgeLabels = { doctor: 'Приём', online: 'Онлайн', lab: 'Анализы' };
+    const groups = { request: 'Заявки', upcoming: 'Предстоящие', history: 'История' };
+    const defaultProfiles = {
+      self: { name: 'Александра', label: 'Александра (Я)', avatar: 'alexandra.svg' },
+      child: { name: 'Миша', label: 'Миша', avatar: 'child-boy.png' },
+    };
+    const appointments = {
+      self: [
+        ['request', 'doctor', '8 декабря', 'Консультация врача', 'Клиника «Север»', 'Отправлена в клинику'],
+        ['upcoming', 'lab', '6 декабря', 'Заказ анализов', 'Лаборатория «Город» · 09:10', 'Подтверждена'],
+        ['upcoming', 'online', '9 декабря', 'Консультация терапевта', 'НаПоправку · 19:00', 'Подтверждена'],
+        ['history', 'lab', '28 ноября', 'Заказ анализов', 'Лаборатория «Город»', 'Результаты готовы'],
+      ],
+      child: [
+        ['upcoming', 'doctor', '7 декабря', 'Приём у педиатра', 'Клиника «Север» · 15:30', 'Подтверждена'],
+        ['history', 'lab', '24 ноября', 'Заказ анализов', 'Лаборатория «Город»', 'Результаты готовы'],
+      ],
+    };
+    const results = {
+      self: [['Биохимия крови', '2 декабря'], ['Ферритин', '1 декабря'], ['Анализы от 28 ноября', '28 ноября']],
+      child: [['Общий анализ крови', '24 ноября']],
+    };
+
+    const html = (value) => String(value).replace(/[&<>"']/g, character => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]
+    ));
+    const icon = (name) => `<svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#${name}"></use></svg>`;
+    const avatar = (profile) => `<img class="avatar" src="./assets/np-avatars/${profile.avatar}" alt="">`;
+    const button = (action, label, attributes = '') => `<button type="button" data-action="${action}" ${attributes}>${label}</button>`;
+
+    class HeaderDemo {
+      constructor(device) {
+        this.device = device;
+        this.mode = device.dataset.preview;
+        this.profiles = { ...defaultProfiles };
+        this.patient = 'self';
+        this.section = 'records';
+        this.type = 'all';
+        this.nextProfile = 1;
+
+        device.innerHTML = `
+          <div class="device-frame">
+            <div class="status-bar" aria-hidden="true"><span>10:10</span><img src="./assets/status-right.svg" alt=""></div>
+            <div class="phone-scroll"></div>
+            <div class="phone-nav" aria-hidden="true">
+              ${[['home', 'Главная'], ['records', 'Мои записи'], ['chat', 'Онлайн-<br>консультации'], ['tracker', 'Трекер<br>здоровья'], ['profile', 'Профиль']]
+                .map(([key, label]) => `<div class="phone-nav-item${key === 'records' ? ' active' : ''}"><img src="./assets/tab-${key}.svg" alt=""><span>${label}</span></div>`).join('')}
+            </div>
+          </div>
+          <div class="overlay" data-action="close" hidden></div>
+          <dialog class="sheet" aria-labelledby="${this.mode}-sheet-title"></dialog>`;
+        this.frame = device.querySelector('.device-frame');
+        this.scroller = device.querySelector('.phone-scroll');
+        this.overlay = device.querySelector('.overlay');
+        this.sheet = device.querySelector('dialog');
+
+        device.addEventListener('click', (event) => this.handleClick(event));
+        device.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && this.sheet.open) {
+            event.preventDefault();
+            this.closeSheet();
+          }
+        });
+        this.sheet.addEventListener('submit', event => this.addProfile(event));
+        this.render();
+      }
+
+      tabs() {
+        const style = this.mode === 'baseline' ? 'segmented' : 'flat';
+        return `<nav class="tabset ${style}" aria-label="Разделы">
+          ${[['records', 'Записи'], ['medcard', 'Медкарта']].map(([key, label]) =>
+            button('section', label, `class="section-tab" data-value="${key}" aria-pressed="${key === this.section}"`)).join('')}
+        </nav>`;
+      }
+
+      patientChip(key, extraClass = '') {
+        const profile = this.profiles[key];
+        const label = this.mode === 'family' ? profile.name : profile.label;
+        return button('patient', `${avatar(profile)}<span>${html(label)}</span>`,
+          `class="person-chip ${extraClass}" data-value="${key}" title="${html(profile.label)}" aria-pressed="${key === this.patient}"`);
+      }
+
+      header() {
+        const profile = this.profiles[this.patient];
+        if (this.mode === 'baseline') {
+          return `<header class="phone-head">
+            <div class="head-line"><h3 class="phone-title">Мои записи</h3></div>
+            <div class="baseline-patients" role="group" aria-label="Пациент">
+              ${Object.keys(this.profiles).map(key => this.patientChip(key)).join('')}
+              ${button('add', icon('plus'), 'class="person-chip add-patient" aria-label="Добавить пациента" aria-haspopup="dialog"')}
+            </div>${this.tabs()}
+          </header>`;
+        }
+        if (this.mode === 'family') {
+          return `<header class="phone-head">${this.tabs()}
+            <div class="family-strip" role="group" aria-label="Быстрый выбор пациента">
+              ${this.patientChip('self')}${this.patientChip('child')}
+              ${button('profiles', `Профили${icon('down')}`, 'class="family-all" aria-label="Все пациенты" aria-haspopup="dialog"')}
+            </div>
+            ${Object.hasOwn(defaultProfiles, this.patient) ? '' : this.patientChip(this.patient, 'family-current-extra')}
+          </header>`;
+        }
+        return `<header class="phone-head">
+          <div class="head-line"><h3 class="phone-title">Мои записи</h3>
+            ${button('profiles', `${avatar(profile)}<span>${html(profile.label)}</span>${icon('down')}`,
+              `class="patient-trigger" aria-label="Пациент: ${html(profile.label)}" title="${html(profile.label)}" aria-haspopup="dialog"`)}
+          </div>${this.tabs()}
+        </header>`;
+      }
+
+      filters() {
+        return `<div class="filters" role="group" aria-label="Тип записи">${Object.entries(types).map(([key, label]) =>
+          button('type', `<span>${label}</span>`, `class="kind-chip" data-value="${key}" aria-pressed="${key === this.type}"`)).join('')}</div>`;
+      }
+
+      typeTrigger() {
+        const label = this.type === 'all' ? 'Все типы' : types[this.type];
+        return button('types', `<span>${icon('filter')}${label}</span>`,
+          `class="type-trigger" aria-label="Тип записи: ${label}" aria-haspopup="dialog" data-filtered="${this.type !== 'all'}"`);
+      }
+
+      records() {
+        const chips = this.mode === 'filters' || this.mode === 'baseline';
+        const filtered = (appointments[this.patient] ?? []).filter(item => this.type === 'all' || item[1] === this.type);
+        const groupEntries = Object.entries(groups).filter(([key]) => filtered.some(item => item[0] === key));
+        const timeline = groupEntries.map(([key, title], index) => {
+          const cards = filtered.filter(item => item[0] === key).map(([, kind, date, name, place, status]) => `
+            <p class="record-day">${date}</p><article class="record">
+              <span class="record-badge ${kind}">${badgeLabels[kind]}</span>
+              <h4 class="record-title">${name}</h4><p class="record-meta">${place}</p>
+              <p class="record-status">${status}</p>
+            </article>`).join('');
+          const heading = `<h3 class="group-heading">${title}</h3>`;
+          return `<section aria-label="${title}">
+            ${index === 0 && !chips ? `<div class="group-line">${heading}${this.typeTrigger()}</div>` : heading}${cards}</section>`;
+        }).join('');
+        const empty = `${chips ? '' : `<div class="group-line"><h3 class="group-heading">Записи</h3>${this.typeTrigger()}</div>`}
+          <div class="empty"><strong>Записей пока нет</strong>
+            ${this.type === 'all' ? '<p>У этого пациента пока нет записей.</p>' : button('type', 'Показать все типы', 'data-value="all"')}
+          </div>`;
+        return `<div class="records-body">${chips ? this.filters() : ''}<div class="timeline">${timeline || empty}</div></div>`;
+      }
+
+      medcard() {
+        const rows = (results[this.patient] ?? []).map(([name, date]) =>
+          `<div class="med-result"><strong>${name}</strong><span class="record-meta">${date}</span></div>`).join('');
+        return `<div class="medcard-body">
+          <section class="med-card"><div class="med-card-head"><span class="glyph">${icon('lab')}</span><div>
+            <h3>Анализы</h3><p>Результаты и показатели</p></div></div>
+            ${rows || '<p class="med-result">Результатов пока нет</p>'}
+          </section>
+          <section class="med-card"><div class="med-card-head"><span class="glyph">${icon('file')}</span><div>
+            <h3>Документы</h3><p>${this.patient === 'self' ? 'Выписки и заключения' : 'Документов пока нет'}</p></div></div>
+          </section>
+        </div>`;
+      }
+
+      render(focusSelector) {
+        this.scroller.innerHTML = this.header() + (this.section === 'records' ? this.records() : this.medcard());
+        this.scroller.scrollTop = 0;
+        if (this.mode === 'baseline') {
+          this.scroller.querySelector('.baseline-patients').scrollLeft =
+            Math.max(0, this.scroller.querySelector('.person-chip[aria-pressed="true"]').offsetLeft - 15);
+        }
+        if (focusSelector) this.scroller.querySelector(focusSelector)?.focus({ preventScroll: true });
+      }
+
+      openSheet(title, content, origin, focusSelector = '.sheet-close') {
+        if (!this.sheet.open) {
+          this.origin = origin;
+          this.sheet.show();
+          this.frame.inert = true;
+          this.overlay.hidden = false;
+        }
+        this.sheet.innerHTML = `<header><h3 id="${this.mode}-sheet-title">${title}</h3>
+          ${button('close', '×', 'class="sheet-close" aria-label="Закрыть"')}</header>${content}`;
+        this.sheet.scrollTop = 0;
+        this.sheet.querySelector(focusSelector)?.focus();
+      }
+
+      closeSheet() {
+        if (!this.sheet.open) return;
+        this.sheet.close();
+        this.frame.inert = false;
+        this.overlay.hidden = true;
+        this.origin?.focus({ preventScroll: true });
+      }
+
+      profileOptions(origin) {
+        const options = Object.entries(this.profiles).map(([key, profile]) => {
+          const selected = key === this.patient;
+          return button('patient', `${avatar(profile)}<span>${html(profile.label)}</span>${selected ? icon('check') : ''}`,
+            `class="sheet-option" data-value="${key}" aria-pressed="${selected}"`);
+        }).join('');
+        this.openSheet('Пациенты', options + button('add', `${icon('plus')}<span>Добавить пациента</span>`, 'class="sheet-option sheet-add"'), origin);
+      }
+
+      filterOptions(origin) {
+        const options = Object.entries(types).map(([key, label]) => {
+          const selected = key === this.type;
+          return button('type', `<span>${key === 'all' ? 'Все типы' : label}</span>${selected ? icon('check') : ''}`,
+            `class="sheet-option" data-value="${key}" aria-pressed="${selected}"`);
+        }).join('');
+        this.openSheet('Тип записи', options, origin);
+      }
+
+      addForm(origin) {
+        const back = this.mode === 'baseline' ? '' : button('profiles', 'К списку пациентов', 'class="text-button"');
+        this.openSheet('Добавить пациента', `<form>
+          <p>Введите имя для демонстрационного профиля.</p>
+          <label for="${this.mode}-patient-name">Имя пациента</label>
+          <input id="${this.mode}-patient-name" name="patient" required maxlength="48" autocomplete="off">
+          <button class="submit" type="submit">Добавить</button>${back}
+        </form>`, origin, 'input');
+      }
+
+      selectPatient(key) {
+        if (key !== this.patient) this.type = 'all';
+        this.patient = key;
+        this.closeSheet();
+        const focus = this.mode === 'family' || this.mode === 'baseline'
+          ? '.person-chip[aria-pressed="true"]' : '.patient-trigger';
+        this.render(focus);
+      }
+
+      addProfile(event) {
+        event.preventDefault();
+        const input = event.target.elements.patient;
+        const name = input.value.trim();
+        if (!name) {
+          input.setCustomValidity('Введите имя пациента');
+          input.addEventListener('input', () => input.setCustomValidity(''), { once: true });
+          input.reportValidity();
+          return;
+        }
+        const key = `demo-${this.nextProfile++}`;
+        this.profiles[key] = { name, label: name, avatar: 'unisex.svg' };
+        this.selectPatient(key);
+      }
+
+      handleClick(event) {
+        const target = event.target.closest('[data-action]');
+        if (!target) return;
+        const { action, value } = target.dataset;
+        switch (action) {
+          case 'section':
+            this.section = value;
+            this.render('.section-tab[aria-pressed="true"]');
+            break;
+          case 'profiles': this.profileOptions(target); break;
+          case 'types': this.filterOptions(target); break;
+          case 'add': this.addForm(target); break;
+          case 'close': this.closeSheet(); break;
+          case 'patient': this.selectPatient(value); break;
+          case 'type':
+            this.type = value;
+            this.closeSheet();
+            this.render(this.mode === 'filters' || this.mode === 'baseline' ? '.kind-chip[aria-pressed="true"]' : '.type-trigger');
+            break;
+        }
+      }
+    }
+
+    document.querySelectorAll('[data-preview]').forEach(device => new HeaderDemo(device));
+  </script>
+</body>
+</html>

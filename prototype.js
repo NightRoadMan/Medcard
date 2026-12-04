@@ -1,6 +1,6 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
-import { homeScreen } from './home-screen.js?v=sticky-1';
+import { homeScreen } from './home-screen.js?v=inner-1';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -332,11 +332,13 @@ function labRows() {
   return docs.length ? `<section class="medical-island medical-list" aria-label="Результаты анализов">${docs.map(reportRow).join('')}</section>` : empty(query ? 'Ничего не найдено' : 'Анализов пока нет', query ? 'Попробуйте другое название.' : 'Добавьте файл с результатами.', 'search');
 }
 
+// «+ Добавить» inside each Медкарта section, pinned to the bottom like the Медкарта button.
+const sectionAdd = (name, value) => `<div class="section-add">${action(name, `${icon('plus', 20)} Добавить`, 'button primary full', value)}</div>`;
 function labs() {
-  return `${titleBar('Анализы', 'medcard', action('upload', `<span class="sr-only">Добавить анализ</span>${headerIcon('plus')}`, 'circle topbar-add'))}<div class="content medical-islands">
+  return `${titleBar('Анализы', 'medcard')}<div class="content medical-islands">
     <section class="medical-island lab-controls" aria-label="Фильтры анализов"><div class="context-row"><span>Пациент</span>${action('patient', `${escape(profiles[state.patient].name)}${icon('down', 15)}`, 'text-button')}</div><div class="segmented" aria-label="Как показать анализы">${[['reports', 'Результаты'], ['markers', 'Показатели']].map(([key, label]) => action('lab-mode', label, state.listMode === key ? 'selected' : '', key)).join('')}</div><label class="search-field">${icon('search', 20)}<input type="search" id="lab-search" placeholder="Поиск по анализам и показателям" aria-label="Поиск по анализам и показателям" value="${escape(state.query)}"></label></section>
     <div id="lab-list">${labRows()}</div>
-  </div>`;
+  </div>${sectionAdd('upload', '', 'Добавить анализ')}`;
 }
 
 function orderAsset(name) {
@@ -578,7 +580,7 @@ function findMedicalDocument(id) {
 function collection(key) {
   const entries = [...state.uploadedDocuments.filter((doc) => doc.category === key).reverse(), { ...documents[key], id: key }]
     .filter((doc) => doc.patient === state.patient);
-  return `${titleBar(medicalCollections[key].title, 'medcard')}<div class="content medical-islands">${entries.length ? `<div class="medical-island medical-list">${entries.map((doc) => fileRow(`document/${doc.id}`, escape(doc.title), `${dateText(doc.date)} · ${doc.source}`, 'file')).join('')}</div>` : empty('Здесь пока пусто', 'Документы появятся в профиле этого пациента.')}</div>`;
+  return `${titleBar(medicalCollections[key].title, 'medcard')}<div class="content medical-islands">${entries.length ? `<div class="medical-island medical-list">${entries.map((doc) => fileRow(`document/${doc.id}`, escape(doc.title), `${dateText(doc.date)} · ${doc.source}`, 'file')).join('')}</div>` : empty('Здесь пока пусто', 'Документы появятся в профиле этого пациента.')}</div>${sectionAdd('add-medical-document', key, `Добавить: ${medicalCollections[key].label.toLocaleLowerCase('ru')}`)}`;
 }
 
 function documentPage(doc, id, original = false) {
@@ -639,6 +641,7 @@ function render(move = false) {
   tabbar.hidden = !root;
   shell.classList.toggle('has-tabbar', root);
   shell.classList.toggle('has-medcard-add', page === 'medcard');
+  shell.classList.toggle('has-section-add', page === 'labs' || page === 'collection');
   shell.classList.toggle('paper-home-active', page === 'home');
   if (root) footer(page === 'medcard' ? 'records' : page);
   screen.innerHTML = views[page]?.() || (outerPages[page] ? outerPage(page) : unavailable());

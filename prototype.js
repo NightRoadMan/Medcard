@@ -143,24 +143,100 @@ function labs() {
   return `${titleBar('Анализы', 'medcard', action('upload', `<span class="sr-only">Добавить анализ</span>${uiIcon('plus')}`, 'circle'))}<div class="content detail-content"><div class="context-row"><span>Пациент</span>${action('patient', `${profiles[state.patient].name}${icon('down', 15)}`, 'text-button')}</div><div class="segmented" aria-label="Как показать анализы">${[['reports', 'Результаты'], ['markers', 'Показатели']].map(([key, label]) => action('lab-mode', label, state.listMode === key ? 'selected' : '', key)).join('')}</div><label class="search-field">${icon('search', 20)}<input type="search" id="lab-search" placeholder="Поиск по анализам и показателям" aria-label="Поиск по анализам и показателям" value="${escape(state.query)}"></label><section class="stack" id="lab-list">${labRows()}</section></div>`;
 }
 
-function orderPage(item) {
-  const doc = findDoc(item.doc);
-  const pending = item.labState === 'partial' || item.pending;
-  const withheld = item.labState === 'withheld';
-  const cancelled = item.status === 'Отменена';
+function orderAsset(name) {
+  return `<img class="icon" src="./assets/${name}.svg" alt="">`;
+}
+
+function orderHeader(backAsset) {
+  return `<header class="topbar order-topbar"><div class="topbar-leading"><a href="${href('records')}" data-back class="circle order-back" aria-label="Назад">${orderAsset(backAsset)}</a></div><h1>Детали записи</h1><div></div></header>`;
+}
+
+function orderStatus(item, showDate = false) {
   const tone = orderTone(item);
-  const statusIcon = ['warn', 'progress'].includes(tone) ? 'clock' : tone === 'good' ? 'check' : 'info';
-  const typeAction = cancelled ? '' : {
-    doctor: item.group !== 'history' ? action('directions', `${icon('pin', 19)} Построить маршрут`, 'button secondary', item.id) : '',
-    online: item.group === 'upcoming' ? action('join-online', `${icon('online', 19)} Войти в консультацию`, 'button primary', item.id) : '',
-    lab: item.group !== 'history' ? action('preparation', `${icon('clipboard', 19)} Подготовка к анализам`, 'button secondary', item.id) : '',
-  }[item.type];
-  const resultRows = doc ? `<div class="panel list-panel">${fileRow(`report/${doc.id}`, escape(doc.title), 'Бланк получен · ' + statusMap[doc.status][0], 'pdf')}${fileRow(`original/${doc.id}`, 'Открыть бланк', 'Исходный документ', 'download')}${pending ? `<div class="inline-status">${icon('clock', 19)}<span>Остальные результаты ожидаются</span></div>` : ''}</div>` : '';
-  const results = item.type !== 'lab' || cancelled ? '' : `<section class="stack">${sectionHead('Результаты')}${doc ? resultRows : `<div class="panel padded"><p>${withheld ? 'Лаборатория не передала бланк' : 'Бланк ожидается'}</p><small>${withheld ? 'Запросите результат в личном кабинете или на стойке лаборатории. Затем его можно добавить в Медкарту.' : 'Он появится в деталях заказа после получения из лаборатории.'}</small>${withheld ? action('upload', `${icon('plus', 18)} Добавить в Медкарту`, 'button secondary full') : ''}</div>`}</section>`;
-  return `${titleBar('Детали записи', 'records')}<div class="content detail-content order-content"><div class="banner ${tone}">${icon(statusIcon, 20)}<strong>${item.status}</strong></div><h2>${item.title}</h2>
-  ${results}<section class="order-detail" aria-label="Место, время и пациент"><div class="meta-row">${icon('calendar', 20)}<div><strong>${dateText(item.date, true)} в ${item.time}</strong><small>${item.method ? `Подтверждение · ${item.method}` : appointmentType[item.type]}</small></div></div><div class="meta-row">${icon('pin', 20)}<div><strong>${item.place}</strong>${item.address ? `<small>${item.address}</small>` : ''}</div></div><div class="meta-row">${icon('person', 20)}<div><strong>${profiles[item.patient].full}</strong><small>Пациент</small></div></div></section>
-  ${cancelled ? '<div class="panel padded"><h2>Запись отменена</h2><p>При необходимости можно выбрать новую дату.</p></div>' : ''}${item.conclusion ? `<section class="stack">${sectionHead('Медкарта')}<div class="panel list-panel">${fileRow('document/conclusion', 'Заключение терапевта', 'После приёма', 'clipboard')}</div></section>` : ''}
-  <div class="button-stack">${item.group === 'attention' ? action('confirm', `${icon(item.method === 'По телефону' ? 'phone' : 'check', 19)} Подтвердить запись`, 'button primary', item.id) : ''}${typeAction}${item.group === 'upcoming' ? `${action('reschedule', 'Перенести запись', 'button secondary', item.id)}${action('cancel-order', 'Отменить запись', 'button quiet danger', item.id)}` : ''}${item.group === 'history' ? action('repeat', item.type === 'online' ? 'Обратиться повторно' : 'Записаться ещё раз', 'button primary', item.id) : ''}</div></div>`;
+  const glyph = tone === 'good' ? orderAsset('order-check') : ['warn', 'progress'].includes(tone) ? orderAsset('order-clock') : icon('info', 16);
+  return `<div class="order-status ${tone}">${glyph}<div>${showDate ? `<strong>${dateText(item.date)}, ${item.time}</strong><span>${item.status === 'Подтверждена' ? 'Запись подтверждена' : item.status}</span>` : `<strong>${item.status}</strong>`}</div></div>`;
+}
+
+function orderPlace(item) {
+  return `<section class="order-place" aria-label="Место и контакты"><div class="order-place-main"><h3>${item.place}</h3>${item.address ? `<div class="order-address"><div><span>${item.address}</span>${item.landmark ? `<div class="order-landmark"><i></i>${item.landmark}</div>` : ''}</div>${action('directions', `<span class="sr-only">Адрес на карте</span>${orderAsset('order-map-icon')}`, 'order-icon-button', item.id)}</div>` : ''}${item.collectionUntil ? `<div class="order-landmark">${orderAsset('order-clock')} Забор до ${item.collectionUntil}</div>` : ''}</div>${item.phone ? `<div class="order-phone"><span>${item.phone}</span>${action('order-phone', 'Позвонить', 'text-button', item.id)}</div>` : ''}</section>`;
+}
+
+function orderMap(item) {
+  return item.address ? `<div class="order-map">${action('directions', `<img src="./assets/order-map.png" alt="Иллюстрация расположения клиники">`, 'order-map-preview', item.id)}${action('directions', `${orderAsset('order-route')} Построить маршрут`, 'order-route text-button', item.id)}</div>` : '';
+}
+
+function orderRewards(points) {
+  return points ? `<div class="order-rewards"><span>За эту запись вам начислены баллы.</span><strong>${fmt(points)} ${orderAsset('order-points')}</strong></div>` : '';
+}
+
+function orderMeta(item) {
+  return `<footer class="order-meta"><div><b>Пациент:</b> ${profiles[item.patient].full}</div>${item.method ? `<div><b>Подтверждение:</b> ${item.method}</div>` : ''}${item.created ? `<div><b>Запись от:</b> ${item.created}</div>` : ''}${item.reference ? `<div class="order-reference"><span><b>ID записи:</b> ${item.reference}</span>${action('copy-order', `<span class="sr-only">Скопировать номер записи</span>${orderAsset('order-copy')}`, 'order-icon-button', item.id)}</div>` : ''}</footer>`;
+}
+
+function orderButton(name, label, tone, item) {
+  return action(name, label, `button order-button ${tone}`, item.id);
+}
+
+function manageOrder(item) {
+  return item.group === 'upcoming' ? orderButton('manage-order', 'Перенести или отменить', 'secondary', item) : '';
+}
+
+function visitDetails(item) {
+  const online = item.type === 'online';
+  const visitTitle = online ? item.title : 'Консультация врача';
+  const doctor = item.doctor || item.specialty || item.title;
+  const portrait = item.portrait ? '<img class="visit-doctor" src="./assets/visit-doctor.jpg" alt="">' : `<span class="visit-doctor visit-avatar">${icon('person')}</span>`;
+  const documentsList = item.conclusion ? fileRow('document/conclusion', 'Заключение терапевта', 'После приёма', 'clipboard') : '';
+  const attachment = item.attachment ? action('view-visit-sample', `${uiIcon('pdf')} Пример документа ${uiIcon('chevron')}`, 'visit-attachment', item.id) : '';
+  return `${orderHeader('visit-back')}<div class="content order-content visit-details">
+    ${orderStatus(item, true)}
+    <section class="order-visit-summary">
+      <div class="order-title"><h2>${visitTitle}</h2>${item.price ? `<span>${fmt(item.price)} ₽</span>` : ''}</div>
+      ${action('order-clinician', `${portrait}<span>${doctor}${item.doctor && item.specialty ? `<small>${item.specialty}</small>` : ''}</span>${uiIcon('chevron')}`, 'visit-provider', item.id)}
+    </section>
+    ${orderPlace(item)}${online || item.status === 'Отменена' ? '' : orderMap(item)}
+    <div class="button-stack order-actions">
+      ${item.group === 'attention' ? orderButton('confirm', 'Подтвердить запись', 'primary', item) : ''}
+      ${online && item.group === 'upcoming' ? orderButton('join-online', 'Войти в консультацию', 'primary', item) : ''}
+      ${manageOrder(item)}
+      ${item.group === 'history' ? orderButton('repeat', online ? 'Обратиться повторно' : 'Записаться ещё раз', 'primary', item) : ''}
+    </div>
+    <section class="visit-documents"><div class="section-head"><h2>Документы</h2>${action('attach-visit', 'Добавить', 'text-button', item.id)}</div>${documentsList}${attachment}${!documentsList && !attachment ? '<small>JPEG или PNG</small>' : ''}</section>
+    ${orderRewards(item.reward)}${orderMeta(item)}
+  </div>`;
+}
+
+function labOrderResults(item, doc) {
+  if (item.status === 'Отменена') return '';
+  if (!doc) {
+    const withheld = item.labState === 'withheld';
+    return `<section class="order-lab-empty"><h3>${withheld ? 'Лаборатория не передала бланк' : 'Бланк ожидается'}</h3><p>${withheld ? 'Запросите результат в личном кабинете или на стойке лаборатории. Затем его можно добавить в Медкарту.' : 'Он появится в деталях заказа после получения из лаборатории.'}</p>${withheld ? action('upload', `${icon('plus', 18)} Добавить в Медкарту`, 'button secondary full') : ''}</section>`;
+  }
+  const tests = item.tests || [doc.title];
+  return `<section class="lab-order-results" aria-label="Результаты анализов">${tests.map((test, index) => `<div class="lab-order-row">${link(`report/${doc.id}`, `${uiIcon('pdf')}<span><strong>${test}</strong><small>Результат готов</small></span>`, 'lab-order-result')}${link(`original/${doc.id}`, uiIcon('download'), 'order-icon-button', index === 0 ? 'Открыть бланк' : `Открыть бланк: ${test}`)}</div>`).join('')}${doc.status !== 'ready' ? `<div class="lab-order-wait">${orderAsset('order-clock')} ${statusMap[doc.status][0]}</div>` : ''}${item.labState === 'partial' ? `<div class="lab-order-wait">${orderAsset('order-clock')} Остальные результаты ожидаются</div>` : ''}</section>`;
+}
+
+function labOrderDetails(item) {
+  const doc = findDoc(item.doc);
+  const prices = item.price ? `<div class="lab-order-price"><span>${fmt(item.price)} ₽</span>${item.originalPrice ? `<del>${fmt(item.originalPrice)} ₽</del>` : ''}${item.pointsUsed ? `<small>${orderAsset('order-points')} −${fmt(item.pointsUsed)} баллов</small>` : ''}</div>` : '';
+  return `${orderHeader('ui-back')}<div class="content order-content lab-order-details">
+    ${orderStatus(item, item.group !== 'history')}
+    <div class="order-title"><h2>${item.title}</h2>${prices}</div>
+    ${item.pointsUsed ? `<div class="lab-order-paid">${orderAsset('order-points')} Оплачено частично баллами</div>` : ''}
+    ${labOrderResults(item, doc)}
+    ${item.status === 'Отменена' ? '' : action('preparation', '<span class="order-prep-art"><img src="./assets/order-preparation.png" alt=""></span><span>Подготовка к анализам</span>' + uiIcon('chevron'), 'order-prep', item.id)}
+    ${orderPlace(item)}${orderRewards(item.reward)}${item.status === 'Отменена' ? '' : orderMap(item)}
+    <div class="button-stack order-actions">
+      ${manageOrder(item)}
+      ${item.group === 'history' ? orderButton('repeat', 'Записаться ещё раз', 'primary', item) : ''}
+      ${orderButton('order-support', 'Обратиться в поддержку', 'secondary', item)}
+    </div>
+    ${orderMeta(item)}
+  </div>`;
+}
+
+function orderPage(item) {
+  return item.type === 'lab' ? labOrderDetails(item) : visitDetails(item);
 }
 
 function reportPage(doc) {
@@ -350,6 +426,21 @@ const actions = {
   'do-confirm': (id) => { setOrder(id, { group: 'upcoming', status: 'Подтверждена' }); showNote('Запись подтверждена'); },
   'cancel-order': (id) => openSheet('Отменить запись?', `<p>Запись переместится в историю.</p>${action('do-cancel', 'Отменить запись', 'button secondary danger full', id)}`),
   'do-cancel': (id) => { setOrder(id, { group: 'history', status: 'Отменена' }); showNote('Запись отменена'); },
+  'manage-order': (id) => openSheet('Управление записью', `<div class="button-stack">${action('reschedule', 'Перенести запись', 'button secondary full', id)}${action('cancel-order', 'Отменить запись', 'button quiet danger full', id)}</div>`),
+  'order-clinician': (id) => {
+    const item = findOrder(id);
+    openSheet('Врач', `<p>${item.doctor || item.specialty || item.title}</p><p>${item.specialty || appointmentType[item.type]} · ${item.place}</p>`);
+  },
+  'order-phone': (id) => openSheet('Телефон клиники', `<p>${findOrder(id).phone}</p><p>Демонстрационный номер</p>`),
+  'order-support': () => openSheet('Поддержка', '<p>В приложении здесь открывается чат поддержки по заказу.</p>'),
+  'copy-order': async (id) => {
+    const reference = findOrder(id).reference;
+    try { await navigator.clipboard.writeText(reference); showNote('Номер записи скопирован'); }
+    catch { openSheet('Номер записи', `<p>${reference}</p>`); }
+  },
+  'attach-visit': (id) => openSheet('Добавить документ', `<p>К записи можно прикрепить изображение в JPEG или PNG.</p>${action('add-visit-sample', 'Добавить пример документа', 'button secondary full', id)}`),
+  'add-visit-sample': (id) => { setOrder(id, { attachment: true }); showNote('Пример документа добавлен'); },
+  'view-visit-sample': () => openSheet('Пример документа', '<p>Демонстрационное вложение к записи.</p>'),
   reschedule: (id) => openSheet('Перенос записи', `<form id="reschedule-form" class="form-stack"><label>Новая дата<input name="date" type="date" min="2026-12-05" value="${findOrder(id).date}" required></label><label>Время<input name="time" type="time" value="${findOrder(id).time}" required></label><button class="button primary full" type="submit">Сохранить</button></form>`, { id }),
   repeat: (id) => openSheet('Повторная запись', `<p>${findOrder(id).title} · ${findOrder(id).place}</p>${button('home', 'Перейти к поиску', 'primary full')}`),
   directions: (id) => openSheet('Адрес клиники', `<p>${findOrder(id).place} · ${findOrder(id).address || 'Примерный проспект, 8'}</p><p>Демонстрационный адрес</p>`),

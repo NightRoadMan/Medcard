@@ -725,3 +725,34 @@ a.order-cta { display: flex; align-items: center; justify-content: center; }
 .device-scroll .pinned-head { position: sticky; top: var(--status-bar-height); z-index: 5; }
 .pinned-head .topbar { position: static; }
 .pinned-head .patient-chips { padding-top: 4px; }
+
+/* ---- «Мои записи» view switch + family folders (ported from navigation-study/folder.css, scoped to .records-folders) ---- */
+.section-switch-row { display: flex; align-items: center; gap: 8px; margin: 4px var(--screen-gutter) 0; }
+.section-switch-row .section-switch { flex: 1; margin: 0; }
+.view-toggle { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 14px; color: var(--content-base-normal); background: var(--background-wrapper-base-tint-default); }
+.view-toggle:hover { color: var(--content-brand-strong); }
+.folder-page-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.folder-page-title, .folder-medcard-head { padding: 2px var(--screen-gutter) 14px; }
+.folder-page-title h1, .folder-medcard-head h1 { margin: 0; color: var(--content-base-normal); font-size: 27px; line-height: 34px; font-weight: 750; letter-spacing: -.045em; }
+.folder-medcard-head .patient-chips { padding-inline: 0; }
+.folder-back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; color: var(--content-brand-strong); font-size: 14px; font-weight: 600; }
+.folder-back .icon { margin-left: -6px; }
+.records-folders .content.records { gap: 16px; padding-top: 10px; grid-template-columns: minmax(0, 1fr); }
+.family-cards { min-width: 0; background: var(--background-surface-base); border-radius: 0 0 22px 22px; margin: -10px calc(-1 * var(--screen-gutter)) 0; padding: 6px 0 2px var(--screen-gutter); }
+.family-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: var(--screen-gutter); }
+.family-heading h2 { font-size: 19px; letter-spacing: -.04em; }
+.folder-controls { display: flex; gap: 2px; }
+.folder-step { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--content-base-normal); background: var(--background-surface-canvas); }
+.folder-step:disabled { opacity: .35; cursor: default; }
+.folder-rail { display: flex; position: relative; align-items: stretch; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; list-style: none; margin: 0; padding: 6px 0 3px; }
+.folder-rail::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: no-preference) { .glass-folder, .folder-add { transition: transform .15s; } .glass-folder:active, .folder-add:active { transform: scale(.975); } }
+.folder-item { flex: 0 0 calc((100% - 20px) / 2.5); min-width: 0; scroll-snap-align: start; }
+.folder-item:last-child { margin-right: var(--screen-gutter); }
+.glass-folder { position: relative; display: block; border-radius: 12px; }
+.glass-folder:focus-visible { outline-offset: -2px; }
+family-glass-folder { display: block; position: relative; isolation: isolate; width: 100%; aspect-ratio: 1.12; }
+.folder-badge { position: absolute; z-index: 40; top: 2px; right: 2px; padding: 2px 7px; border-radius: 10px; background: var(--content-brand-strong); color: #fff; font-size: 10px; line-height: 14px; font-weight: 700; white-space: nowrap; }
+.folder-badge.neutral { background: var(--background-surface-base); color: var(--content-base-normal); box-shadow: 0 0 0 1px var(--border-base-normal); }
+.folder-add-item { flex-basis: calc((100% - 20px) / 3.4); }
+.folder-add { display: grid; place-content: center; justify-items: center; gap: 6px; width: 100%; height: calc(100% - 9px); margin-top: 6px; border: 1.5px dashed var(--border-base-strong); border-radius: 18px; color: var(--content-brand-strong); font-size: 12px; line-height: 15px; font-weight: 600; text-align: center; }

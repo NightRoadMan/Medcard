@@ -11,7 +11,7 @@ export function homeScreen() {
             <button class="paper-home-layer-6" type="button" data-action="demo-search">
               <div class="paper-home-layer-7">
                 <div class="paper-home-layer-8">
-                  <img src="../assets/home/first-booking-flowers.svg" class="paper-home-layer-9" alt="">
+                  <img src="./assets/home/first-booking-flowers.svg" class="paper-home-layer-9" alt="">
                 </div>
                 <div class="paper-home-layer-10">
                   <div class="paper-home-layer-11">
@@ -99,7 +99,7 @@ export function homeScreen() {
                 </div>
               </div>
               <div class="paper-home-layer-42">
-                <img src="../assets/home/illustration-1.svg" class="paper-home-layer-43" alt="">
+                <img src="./assets/home/illustration-1.svg" class="paper-home-layer-43" alt="">
               </div>
             </button>
             <button class="paper-home-layer-44" type="button" data-action="demo-search">
@@ -384,7 +384,7 @@ export function homeScreen() {
         <div class="paper-home-layer-150">
           <div class="paper-home-layer-151">
             <div class="paper-home-layer-152"></div>
-            <img src="../assets/home/status-icons.svg" class="paper-home-layer-153" alt="">
+            <img src="./assets/home/status-icons.svg" class="paper-home-layer-153" alt="">
             <div class="paper-home-layer-154">
               <div class="paper-home-layer-155">
                 <div class="paper-home-layer-156">10:10</div>

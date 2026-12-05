@@ -838,3 +838,6 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 .file-row > .row-icon, .file-row > .medcard-illustration { align-self: flex-start; }
 .file-row > .badge { flex-shrink: 0; align-self: center; }
 .row-text .nowrap { white-space: nowrap; }
+
+/* Folder counter must stay under the pinned header when the list scrolls: keep folder z-indexes inside the island. */
+.family-cards { isolation: isolate; }

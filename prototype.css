@@ -841,3 +841,12 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 
 /* Folder counter must stay under the pinned header when the list scrolls: keep folder z-indexes inside the island. */
 .family-cards { isolation: isolate; }
+/* Status text in DS content colours (Tags · Secondary: Content/<colour>/normal), Artem 2026-12-05: contrast is acceptable. */
+:root { --content-negative-normal: #e66161; }
+:root[data-theme="dark"] { --content-negative-normal: #ff8f8f; }
+.badge.good, .badge.good > .icon { color: var(--content-positive-normal); }
+.badge.progress, .badge.request-sent { color: var(--content-brand-normal); }
+.badge.pending, .badge.pending > .icon { color: var(--content-commercial-normal); }
+.badge.warn, .badge.warn > .icon { color: var(--content-warning-strong); }
+.badge.negative, .badge.negative > .icon { color: var(--content-negative-normal); }
+.badge.neutral { color: var(--content-base-normal); }

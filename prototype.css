@@ -755,3 +755,8 @@ family-glass-folder { display: block; position: relative; isolation: isolate; wi
 .record-search { margin: 0; }
 .folder-last { display: block; margin: 2px 4px 0; overflow: hidden; color: var(--content-base-light); font-size: 11px; line-height: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 :root:not([data-theme="dark"]) .folder-last { color: #6e6f74; }
+/* Variant B islands (Artem): pinned «Мои записи» header island with a 24px bottom radius; «Медкарты семьи» is its own 24px island 8px below and scrolls with the content. */
+.folder-page-title, .folder-medcard-head { border-radius: 0 0 24px 24px; padding-bottom: 16px; }
+.family-cards { margin: 8px calc(-1 * var(--screen-gutter)) 0; padding: 16px 0 12px var(--screen-gutter); border-radius: 24px; }
+.records-folders .content.records { padding-top: 0; }
+.folder-add { border: 0; background: var(--background-level-brand-tint-normal); }

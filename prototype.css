@@ -868,3 +868,7 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 .lab-list-island { display: grid; gap: 4px; }
 .lab-list-island #lab-list > .medical-island, .lab-list-island #lab-list > .empty { padding: 0; margin: 0; background: none; border-radius: 0; }
 .lab-list-island #lab-list > .empty { padding-block: 24px 8px; }
+/* Patient chips (Artem 2026-12-05): the selected one shows avatar + name, the rest are avatar-only circles like «+». */
+.patient-chip:not([aria-pressed="true"]):not(.patient-add) { justify-content: center; width: 40px; min-width: 40px; padding: 0; gap: 0; }
+.patient-chip:not([aria-pressed="true"]):not(.patient-add) .patient-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.patient-chip:not([aria-pressed="true"]):not(.patient-add) .avatar { width: 28px; height: 28px; }

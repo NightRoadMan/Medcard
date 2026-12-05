@@ -21,43 +21,12 @@
 .folder-result strong { font-size: 13px; line-height: 17px; font-weight: 620; color: var(--content-base-normal); }
 .folder-empty strong { font-weight: 500; color: var(--content-base-soft); }
 .glass-folder:focus-visible, .folder-result:focus-visible { outline-offset: -2px; }
-@media (hover: hover) { .glass-folder:hover .glass-cover { filter: brightness(1.04); } a.folder-result:hover strong { text-decoration: underline; } }
+@media (hover: hover) { a.folder-result:hover strong { text-decoration: underline; } }
 @media (prefers-reduced-motion: no-preference) { .glass-folder { transition: transform .15s; } .glass-folder:active { transform: scale(.975); } }
 :root[data-theme="dark"] .folder-result small:has(i) { color:#81dfb9; }
-.folder-item {
-  flex: 0 0 calc((100% - 20px) / 2.5); min-width: 0; scroll-snap-align: start;
-  --folder-light: #d2faff; --folder-midtone: #bcebee; --folder-shade: #83aaae; --folder-back: #95bfc0;
-}
-.folder-item[data-tone="1"] { --folder-light:#ffdcda; --folder-midtone:#f7c9c8; --folder-shade:#c49899; --folder-back:#c89d9c; }
-.folder-item[data-tone="2"] { --folder-light:#f1ddff; --folder-midtone:#e2c8f1; --folder-shade:#b398bd; --folder-back:#c2aacb; }
+
+.folder-item { flex: 0 0 calc((100% - 20px) / 2.5); min-width: 0; scroll-snap-align: start; }
 .folder-item:last-child { margin-right: var(--screen-gutter); }
-.glass-folder { display:block; padding: 1px 2px 0; border-radius: 9px; }
-.folder-art {
-  position:relative; display:block; width:100%; aspect-ratio: 1 / 1.14; isolation:isolate;
-  --silhouette: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 108' preserveAspectRatio='none'%3E%3Cpath d='M0 22Q0 1 20 1H48C59 1 64 10 74 10H91Q120 10 120 37V80Q120 107 93 107H26Q0 107 0 81Z'/%3E%3C/svg%3E");
-  filter: drop-shadow(0 1px 1px #172a301f);
-}
-.folder-backplate, .glass-cover {
-  position:absolute; inset:22% 0 0; -webkit-mask:var(--silhouette) center / 100% 100% no-repeat; mask:var(--silhouette) center / 100% 100% no-repeat;
-}
-.folder-backplate { inset:19% 3% 2%; background:linear-gradient(145deg,var(--folder-back),var(--folder-midtone) 72%); }
-.mini-document {
-  position:absolute; left:13%; top:3%; width:56%; height:77%; overflow:hidden;
-  transform:rotate(-10deg); border:1px solid #b6b9b6; border-radius:6%;
-  background:linear-gradient(135deg,#fffef6,#e7ece7); box-shadow:0 1px 3px #20303e38;
-}
-.mini-document::before { content:''; position:absolute; inset:6% 9% 69%; background:linear-gradient(#61787c,#61787c) left 36% top 19% / 48% 9% no-repeat,linear-gradient(#afbbbb,#afbbbb) left 36% top 36% / 33% 6% no-repeat,repeating-linear-gradient(0deg,transparent 0 17%,#9ba9a6 19% 23%,transparent 25% 30%); }
-.mini-document::after { content:''; position:absolute; inset:29% 10% 20%; background:repeating-linear-gradient(to bottom,#afc4c6 0 1px,transparent 1px 4px); }
-.mini-document.layer-1 { left:28%; top:1%; width:49%; transform:rotate(5deg); }
-.mini-document.layer-2 { left:48%; top:11%; width:44%; transform:rotate(3deg); }
-.mini-conclusion { background:linear-gradient(145deg,#e8e1ca,#fffaf0 58%); }
-.mini-conclusion::before { border-top:4px solid #8c937f; }
-.mini-document.mini-exam { background:linear-gradient(138deg,#203846,#394858 42%,#22313e); border:2px solid #344457; }
-.mini-exam::before { inset:6% 9% 68%; border:0; background:linear-gradient(#e8efed,#e8efed) left top / 66% 9% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 66 22'%3E%3Cpath d='M0 15h12l4-4 4 5 5-14 4 19 5-9 4 3h27' fill='none' stroke='%23d0e1d9' stroke-width='1.7'/%3E%3C/svg%3E") left bottom / 100% 72% no-repeat; }
-.glass-cover {
-  background: radial-gradient(ellipse 84% 61% at 61% 5%,color-mix(in srgb,var(--folder-shade) 78%,transparent),transparent 94%),linear-gradient(175deg,color-mix(in srgb,var(--folder-midtone) 77%,transparent) 1%,var(--folder-light) 81%);
-  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
-}
-.folder-count { position:absolute; left:7%; bottom:7%; display:grid; place-items:center; min-width:26px; height:26px; padding:0 5px; border-radius:99px; background:#0671cf; box-shadow:0 0 0 1px #ffffff70; color:white; font:600 13px/1 -apple-system,BlinkMacSystemFont,sans-serif; }
-.folder-name { display:block; margin-top:7px; color:var(--content-base-normal); font-size:16px; font-weight:650; line-height:21px; letter-spacing:-.035em; overflow-wrap:anywhere; }
-.folder-result { padding-top:5px; min-height:44px; }
+.glass-folder { display: block; border-radius: 12px; }
+family-glass-folder { display: block; position: relative; isolation: isolate; width: 100%; aspect-ratio: 1.12; }
+.folder-result { padding-top: 3px; min-height: 48px; }

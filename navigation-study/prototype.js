@@ -1,3 +1,4 @@
+import './assets/patient-folders.js';
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './shared/prototype-data.js';
 import { preparationContent } from './shared/preparation.js';
 import { homeScreen } from './shared/home-screen.js?v=tz-1';
@@ -241,12 +242,10 @@ function patientFolder([id, profile], index) {
   const unread = age >= 0 && age <= recentDays && !state.seenReports[latest.id];
   const name = id === 'self' ? profile.full : profile.name;
   const previews = [...(labs.length ? ['lab'] : []), ...files.map(file => file.category)];
-  const thumbnails = ['lab', 'conclusion', 'exam', 'document'].filter(type => previews.includes(type)).slice(0, 3).map((type, i) =>
-    '<span class="mini-document mini-' + type + ' layer-' + i + '"></span>').join('');
-  const art = '<span class="folder-art" aria-hidden="true"><span class="folder-backplate"></span>' + thumbnails +
-    '<span class="glass-cover"></span><span class="folder-count">' + fmt(total) + '</span></span>';
-  const open = link('medcard/' + id, art + '<strong class="folder-name">' + escape(name) + '</strong>',
-    'glass-folder', 'Открыть Медкарту · ' + profile.full + '. Файлов: ' + total);
+  const types = ['lab', 'conclusion', 'exam', 'document'].filter(type => previews.includes(type)).slice(0, 3);
+  const images = types.map(type => type === 'lab' && latest?.id === 'child-test' ? 'child-lab' : type);
+  const art = `<family-glass-folder aria-hidden="true" data-name="${escape(name)}" data-count="${total}" data-tone="${index % 3}" data-previews="${images.join(' ')}"></family-glass-folder>`;
+  const open = link('medcard/' + id, art, 'glass-folder', 'Открыть Медкарту · ' + profile.full + '. Файлов: ' + total);
   const note = latest ? link('report/' + latest.id,
     '<small>' + (unread ? '<i></i> Новый результат' : 'Последний результат') + '</small><strong>' + escape(latest.title) + '</strong>',
     'folder-result', 'Открыть результат · ' + profile.full + ' · ' + latest.title)

@@ -1,0 +1,11 @@
+{
+  "name": "medcard-family-folders",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.25.12",
+    "preact": "^10.27.2"
+  }
+}

@@ -1,0 +1,105 @@
+.destination-head {
+  padding-block: 4px 12px;
+}
+
+.destination-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-inline: var(--screen-gutter);
+}
+
+.destination {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 48px 12px 12px;
+  min-height: 106px;
+  border: 1px solid var(--tile-border);
+  border-radius: 18px;
+  color: var(--tile-ink);
+  background: var(--tile-paper);
+  overflow: hidden;
+  text-decoration: none;
+  text-align: left;
+}
+
+.destination-records {
+  --tile-paper: #fff4dc;
+  --tile-ink: #503217;
+  --tile-border: #efddb2;
+  --tile-selected: #966318;
+}
+
+.destination-medcard {
+  --tile-paper: #eeeafd;
+  --tile-ink: #422b68;
+  --tile-border: #ded6f3;
+  --tile-selected: #7550a6;
+}
+
+[data-theme="dark"] .destination-records {
+  --tile-paper: #382c1b;
+  --tile-ink: #ffefd1;
+  --tile-border: #614e30;
+  --tile-selected: #f3c97d;
+}
+
+[data-theme="dark"] .destination-medcard {
+  --tile-paper: #30273f;
+  --tile-ink: #f1e4ff;
+  --tile-border: #51435f;
+  --tile-selected: #cda8ff;
+}
+
+.destination[aria-current] {
+  border-color: var(--tile-selected);
+  box-shadow: inset 0 0 0 1px var(--tile-selected);
+}
+
+.destination-art {
+  position: absolute;
+  top: 1px;
+  left: 7px;
+  height: 50px;
+  width: 50px;
+  object-fit: contain;
+}
+
+.destination-state {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tile-ink) 8%, transparent);
+}
+
+.destination[aria-current] .destination-state {
+  background: var(--tile-selected);
+  color: var(--tile-paper);
+}
+
+.destination strong {
+  font-size: 18px;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+  font-weight: 700;
+}
+
+.destination-detail {
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 500;
+  margin-top: 3px;
+}
+
+@media (max-height: 650px) {
+  .device-scroll .destination-head { position: static; }
+}

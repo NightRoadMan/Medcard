@@ -1,0 +1,29 @@
+.folder-page-title,
+.folder-medcard-head { padding: 2px var(--screen-gutter) 14px; }
+.folder-page-title h1,
+.folder-medcard-head h1 { margin: 0; color: var(--content-base-normal); font-size: 27px; line-height: 34px; font-weight: 750; letter-spacing: -.045em; }
+.folder-medcard-head .patient-chips { padding-inline: 0; }
+.folder-back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; color: var(--content-brand-strong); font-size: 14px; font-weight: 600; }
+.folder-back .icon { margin-left: -6px; }
+.content.records { gap: 18px; padding-top: 12px; }
+.record-folder { position: relative; isolation: isolate; padding-top: 10px; --folder-face: #d4edeb; --folder-ink: #163e40; --folder-paper: #fcfffe; }
+.folder-tab { position: absolute; z-index: -2; top: 0; left: 0; width: 86px; height: 34px; border-radius: 14px 14px 0 0; transform: skewX(20deg); transform-origin: bottom left; margin-left: 8px; background: #94c8c5; }
+.folder-sheet { position: absolute; z-index: -1; top: 4px; right: 20px; width: 43%; height: 44px; border: 1px solid #b6d5d3; border-radius: 6px; background: var(--folder-paper); transform: rotate(-2.5deg); padding: 5px 8px; }
+.folder-sheet i { display: inline-block; width: 16%; height: 2px; margin-right: 3px; vertical-align: top; background: #b1d4d2; }
+.folder-front { padding: 0 8px 8px; border: 1px solid #b4d8d5; border-radius: 0 16px 18px 18px; background: var(--folder-face); color: var(--folder-ink); }
+.folder-entry { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 8px 11px; min-height: 64px; }
+.folder-title,.folder-file-copy { display: grid; gap: 2px; min-width: 0; }
+.folder-title strong { font-size: 22px; line-height: 24px; font-weight: 750; letter-spacing: -.045em; }
+.folder-owner { font-size: 12px; line-height: 16px; font-weight: 600; }
+.folder-open { display: inline-flex; align-items: center; gap: 3px; padding: 6px 7px 6px 10px; border: 1px solid #8abdb8; border-radius: 30px; color: inherit; font-size: 12px; line-height: 15px; font-weight: 650; }
+.folder-file { display: flex; align-items: center; gap: 9px; padding: 8px 11px; min-height: 50px; background: var(--folder-paper); border-radius: 11px; }
+.folder-file > .icon { margin-left: auto; }
+.folder-file strong { color: var(--content-base-normal); font-size: 14px; line-height: 18px; font-weight: 650; overflow-wrap:anywhere; }
+.folder-file small { display: flex; align-items: center; gap: 5px; color: var(--folder-ink); font-size: 12px; line-height: 15px; font-weight: 500; }
+.folder-file small i { width: 6px; height: 6px; border-radius: 50%; background: #42887e; }
+.folder-file-icon { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: 9px; color: var(--folder-ink); background: var(--folder-face); }
+.folder-entry:hover .folder-open, .folder-entry:focus-visible .folder-open { background: var(--folder-paper); }
+.folder-file:hover,.folder-file:focus-visible { box-shadow: inset 0 0 0 2px #66aba4; }
+:root[data-theme="dark"] .record-folder { --folder-face:#254442; --folder-ink:#daefeb; --folder-paper:#25332f; }
+:root[data-theme="dark"] .folder-front { border-color:#466862; }
+:root[data-theme="dark"] .folder-tab { background:#4d726b; }

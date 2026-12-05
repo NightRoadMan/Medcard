@@ -1,7 +1,7 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=seg-1';
+import { homeScreen } from './home-screen.js?v=bio-1';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -356,7 +356,7 @@ function medcard() {
   const latest = results.slice(0, 3);
   return `${mainHead('medcard')}<div class="content medical-islands">
     <section class="medical-island medical-list analyzes-card" aria-labelledby="analyzes-title">
-      <h2 id="analyzes-title">${link('labs', `${medcardIllustration('labs')}<span class="row-text"><strong>Анализы <span class="analyzes-count" aria-label="Результатов: ${results.length}">${fmt(results.length)}</span></strong><span>Результаты и динамика показателей</span></span>${icon('chevron', 20)}`, 'file-row analyzes-link')}</h2>
+      <h2 id="analyzes-title">${link('labs', `${medcardIllustration('labs')}<span class="row-text"><strong>Анализы <span class="analyzes-count" aria-label="Результатов: ${results.length}">${fmt(results.length)}</span></strong><span>Результаты и динамика биомаркеров</span></span>${icon('chevron', 20)}`, 'file-row analyzes-link')}</h2>
       ${latest.length ? `<section class="analyzes-recent" aria-labelledby="analyzes-recent-title"><h3 id="analyzes-recent-title">Последние результаты</h3>${latest.map(reportRow).join('')}</section>` : '<p class="analyzes-empty">Здесь появятся результаты анализов.</p>'}
     </section>
     ${Object.entries(medicalCollections).map(([key, { title, detail, glyph }]) => `<div class="medical-island medical-list">${fileRow(`collection/${key}`, title, detail, glyph, { illustration: key })}</div>`).join('')}
@@ -399,11 +399,11 @@ function labRows() {
   if (state.listMode === 'markers') {
     const relevant = [...new Set(patientDocs().filter((doc) => doc.status === 'ready').flatMap((doc) => rowsOf(doc).map((row) => row.key)))];
     const filtered = relevant.filter((id) => `${markers[id].name} ${markers[id].short}`.toLocaleLowerCase('ru').includes(query));
-    return filtered.length ? `<section class="medical-island medical-list" aria-label="Показатели">${filtered.map((id) => {
+    return filtered.length ? `<section class="medical-island medical-list" aria-label="Биомаркеры">${filtered.map((id) => {
       const marker = markers[id];
       const measurement = series(id).find((point) => point.doc.date && !point.row.incomparable);
       return fileRow(`marker/${id}`, marker.name + (id === 'tsh' ? ' (ТТГ)' : ''), measurement ? `${fmt(measurement.row.value)} ${unitOf(measurement.row)} · ${dateText(measurement.doc.date)}` : marker.group, 'trend');
-    }).join('')}</section>` : empty(query ? 'Ничего не найдено' : 'Показателей пока нет', query ? 'Попробуйте другое название.' : 'Они появятся после расшифровки.', 'search');
+    }).join('')}</section>` : empty(query ? 'Ничего не найдено' : 'Биомаркеров пока нет', query ? 'Попробуйте другое название.' : 'Они появятся после расшифровки.', 'search');
   }
   const docs = patientDocs().filter((doc) => `${doc.title} ${doc.source} ${rowsOf(doc).map((row) => `${markers[row.key].name} ${markers[row.key].short}`).join(' ')}`.toLocaleLowerCase('ru').includes(query));
   return docs.length ? `<section class="medical-island medical-list" aria-label="Результаты анализов">${docs.map(reportRow).join('')}</section>` : empty(query ? 'Ничего не найдено' : 'Анализов пока нет', query ? 'Попробуйте другое название.' : 'Добавьте файл с результатами.', 'search');
@@ -413,7 +413,7 @@ function labRows() {
 const sectionAdd = (name, value) => `<div class="section-add">${action(name, `${icon('plus', 20)} Добавить`, 'button primary full', value)}</div>`;
 function labs() {
   return `<div class="pinned-head">${titleBar('Анализы', 'medcard')}${patientChipRow()}</div><div class="content medical-islands">
-    <section class="medical-island lab-controls" aria-label="Фильтры анализов"><div class="segmented" aria-label="Как показать анализы">${[['reports', 'Результаты'], ['markers', 'Биомаркеры']].map(([key, label]) => action('lab-mode', label, state.listMode === key ? 'selected' : '', key)).join('')}</div><label class="search-field">${icon('search', 20)}<input type="search" id="lab-search" placeholder="Поиск по анализам и показателям" aria-label="Поиск по анализам и показателям" value="${escape(state.query)}"></label></section>
+    <section class="medical-island lab-controls" aria-label="Фильтры анализов"><div class="segmented" aria-label="Как показать анализы">${[['reports', 'Результаты'], ['markers', 'Биомаркеры']].map(([key, label]) => action('lab-mode', label, state.listMode === key ? 'selected' : '', key)).join('')}</div><label class="search-field">${icon('search', 20)}<input type="search" id="lab-search" placeholder="Поиск по анализам и биомаркерам" aria-label="Поиск по анализам и биомаркерам" value="${escape(state.query)}"></label></section>
     <div id="lab-list">${labRows()}</div>
   </div>${sectionAdd('upload', '', 'Добавить анализ')}`;
 }
@@ -531,11 +531,11 @@ function reportPage(doc) {
   const stale = state.updated[doc.id]?.stale;
   const outliers = rowsOf(doc).filter((row) => stateOf(row)[1] === 'warn').length;
   const insight = aiComment(doc, stale);
-  const result = doc.status === 'ready' ? `<section class="medical-island"><div class="section-head"><h2>Все показатели</h2>${action('edit-menu', 'Изменить', 'text-button', doc.id)}</div>${[...grouped].map(([group, rows]) => `<section class="measure-group"><h3>${group}</h3>${rows.map((row) => {
+  const result = doc.status === 'ready' ? `<section class="medical-island"><div class="section-head"><h2>Все биомаркеры</h2>${action('edit-menu', 'Изменить', 'text-button', doc.id)}</div>${[...grouped].map(([group, rows]) => `<section class="measure-group"><h3>${group}</h3>${rows.map((row) => {
     const [label, style] = stateOf(row);
     const reference = refOf(row);
     return link(`marker/${row.key}`, `<div class="metric-copy"><strong>${markers[row.key].name}${row.key === 'tsh' ? ' (ТТГ)' : ''}</strong><small>${reference ? `${fmt(reference[0])}–${fmt(reference[1])} ${unitOf(row)}` : 'Референс не указан'}</small></div><div class="metric-number"><strong>${fmt(row.value)} <small>${unitOf(row)}</small></strong>${badge(label, style)}</div>${icon('chevron', 17)}`, 'measure');
-  }).join('')}</section>`).join('') || '<p>В этом результате пока нет значений.</p>'}</section>` : `<section class="medical-island medical-copy"><h2>${doc.status === 'error' ? 'Расшифровываем ещё раз' : 'Извлекаем показатели'}</h2><p>${doc.status === 'error' ? 'С первого раза бланк прочитать не удалось, мы уже запустили повторную расшифровку. Если файл нечёткий, его можно заменить.' : 'Бланк уже можно открыть. Показатели появятся после расшифровки.'}</p>${doc.status === 'error' ? action('upload', 'Заменить файл', 'button secondary full', doc.id) : action('finish-demo', 'Проверить расшифровку', 'button secondary full', doc.id)}</section>`;
+  }).join('')}</section>`).join('') || '<p>В этом результате пока нет значений.</p>'}</section>` : `<section class="medical-island medical-copy"><h2>${doc.status === 'error' ? 'Расшифровываем ещё раз' : 'Извлекаем биомаркеры'}</h2><p>${doc.status === 'error' ? 'С первого раза бланк прочитать не удалось, мы уже запустили повторную расшифровку. Если файл нечёткий, его можно заменить.' : 'Бланк уже можно открыть. Биомаркеры появятся после расшифровки.'}</p>${doc.status === 'error' ? action('upload', 'Заменить файл', 'button secondary full', doc.id) : action('finish-demo', 'Проверить расшифровку', 'button secondary full', doc.id)}</section>`;
   return `${titleBar('Результат анализа', 'labs')}<div class="content medical-islands">
     <section class="medical-island medical-copy result-head">${badge(`${icon(doc.status === 'ready' ? 'check' : 'clock', 15)}${status}`, tone)}<h2>${escape(doc.title)}</h2>${meta}${!doc.date ? action('set-date', 'Указать дату сдачи', 'text-button', doc.id) : ''}<p>${doc.source}</p></section>
     ${duplicateInformer(doc)}${doc.status === 'ready' ? insight : ''}
@@ -580,11 +580,11 @@ function aiShell(title, body, chatHref, stale, staleId) {
 function aiComment(doc, stale) {
   const flagged = rowsOf(doc).filter((row) => stateOf(row)[1] === 'warn');
   const subject = `report/${doc.id}`;
-  if (!flagged.length) return aiShell('Показатели в пределах нормы', `<p class="ai-text">Все значения с референсом из бланка в лабораторном диапазоне. Достаточно сдавать их на плановом осмотре.</p>${upsell(subject, 'терапевт', rowsOf(doc).find((row) => series(row.key).length > 2)?.key)}`, `chat/${subject}`, stale, doc.id);
+  if (!flagged.length) return aiShell('Биомаркеры в пределах нормы', `<p class="ai-text">Все значения с референсом из бланка в лабораторном диапазоне. Достаточно сдавать их на плановом осмотре.</p>${upsell(subject, 'терапевт', rowsOf(doc).find((row) => series(row.key).length > 2)?.key)}`, `chat/${subject}`, stale, doc.id);
   const lead = flagged[0];
   const specialist = specialists[lead.key]?.[1] || 'терапевт';
   const steps = [...new Set(flagged.flatMap((row) => stepsFor(row.key, row)))].slice(0, 3);
-  const title = flagged.length === 1 ? `${markers[lead.key].short} ${stateOf(lead)[0].toLocaleLowerCase('ru')}` : `${flagged.length} показателя требуют внимания`;
+  const title = flagged.length === 1 ? `${markers[lead.key].short} ${stateOf(lead)[0].toLocaleLowerCase('ru')}` : `${flagged.length} биомаркера требуют внимания`;
   return aiShell(title, `<p class="ai-text">Остальные значения в норме. Небольшое отклонение бывает из-за подготовки к сдаче, поэтому важна динамика.</p>
     <div class="ai-flags">${flagged.map(flagRow).join('')}</div>
     <h3 class="ai-sub">Что делать дальше</h3><ol class="ai-steps">${steps.map((step) => `<li>${step}</li>`).join('')}</ol>
@@ -596,8 +596,8 @@ function markerComment(key, recent, comparable, stale) {
   const trend = prev ? (recent.row.value > prev.row.value ? `выше, чем ${dateText(prev.doc.date)} (${fmt(prev.row.value)})` : recent.row.value < prev.row.value ? `ниже, чем ${dateText(prev.doc.date)} (${fmt(prev.row.value)})` : 'как в прошлый раз') : '';
   const specialist = specialists[key]?.[1] || 'терапевт';
   const body = tone === 'warn'
-    ? `<p class="ai-text">Последнее значение ${trend ? `${trend}` : 'вне диапазона бланка'}. ${comparable.length > 2 ? 'До этого показатель был в норме, поэтому одно значение ещё не повод для выводов.' : ''}</p><h3 class="ai-sub">Что делать дальше</h3><ol class="ai-steps">${stepsFor(key, recent.row).map((step) => `<li>${step}</li>`).join('')}</ol>${upsell(`marker/${key}`, specialist, comparable.length > 2 ? key : '')}`
-    : `<p class="ai-text">Показатель в норме${trend ? `, ${trend}` : ''}. Продолжайте сдавать его с той же периодичностью.</p>${upsell(`marker/${key}`, specialist, comparable.length > 2 ? key : '')}`;
+    ? `<p class="ai-text">Последнее значение ${trend ? `${trend}` : 'вне диапазона бланка'}. ${comparable.length > 2 ? 'До этого биомаркер был в норме, поэтому одно значение ещё не повод для выводов.' : ''}</p><h3 class="ai-sub">Что делать дальше</h3><ol class="ai-steps">${stepsFor(key, recent.row).map((step) => `<li>${step}</li>`).join('')}</ol>${upsell(`marker/${key}`, specialist, comparable.length > 2 ? key : '')}`
+    : `<p class="ai-text">Биомаркер в норме${trend ? `, ${trend}` : ''}. Продолжайте сдавать его с той же периодичностью.</p>${upsell(`marker/${key}`, specialist, comparable.length > 2 ? key : '')}`;
   return aiShell(tone === 'warn' ? `${markers[key].short} ${label.toLocaleLowerCase('ru')}` : `${markers[key].short} в норме`, body, `chat/marker/${key}`, !!stale, stale?.doc.id);
 }
 function duplicateInformer(doc) {
@@ -647,7 +647,7 @@ function markerPage(key) {
   const others = data.filter(({ doc, row }) => !doc.date || row.incomparable);
   const stale = data.find(({ doc }) => state.updated[doc.id]?.stale);
   const historyRow = ({ doc, row }) => `<div class="history-row">${link(`report/${doc.id}`, `<span><strong>${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')}</strong><small>${doc.source}${row.incomparable ? ' · Другие единицы' : ''}</small></span><b>${fmt(row.value)} ${unitOf(row)}</b>${icon('chevron', 16)}`, 'history-link')}${action('edit', `<span class="sr-only">Изменить измерение</span>${uiIcon('edit')}`, 'icon-button', `${doc.id}/${key}`)}${!doc.date ? action('set-date', 'Указать дату', 'text-button', doc.id) : ''}</div>`;
-  return `${titleBar('Показатель', 'labs')}<div class="content medical-islands"><section class="medical-island medical-copy marker-head"><h2>${marker.name}${key === 'tsh' ? ' (ТТГ)' : ''}</h2><p class="marker-patient">Пациент · ${escape(profiles[state.patient].full)}</p>${recent ? `<div class="big-number">${fmt(recent.row.value)} <small>${unitOf(recent.row)}</small></div>${badge(...stateOf(recent.row))}<p>${dateText(recent.doc.date)} · ${recent.doc.source}</p>${ref ? `<div class="ref-line"><span>Референс из бланка</span><strong>${fmt(ref[0])}–${fmt(ref[1])} ${unitOf(recent.row)}</strong></div>` : ''}` : '<p>Нет измерений с датой и сопоставимыми единицами.</p>'}</section>${recent ? markerComment(key, recent, comparable, stale) : ''}<section class="medical-island medical-copy graph-card"><h2>Динамика</h2><div class="segmented" aria-label="Период динамики">${[['6', '6 месяцев'], ['12', '1 год'], ['all', 'Всё время']].map(([id, label]) => action('period', label, state.period === id ? 'selected' : '', id)).join('')}</div>${chart(filtered, ref)}${ref && filtered.length ? '<div class="chart-legend"><i></i> Референс последнего бланка</div>' : ''}</section><section class="medical-island medical-history">${sectionHead('История измерений')}${filtered.length ? filtered.map(historyRow).join('') : '<p class="panel-note">В этом периоде нет измерений.</p>'}</section>${others.length ? `<section class="medical-island medical-history">${sectionHead('Вне графика')}${others.map(historyRow).join('')}</section>` : ''}<div class="medical-island medical-copy"><h2>Что показывает</h2><p>${marker.about}</p></div></div>`;
+  return `${titleBar('Биомаркер', 'labs')}<div class="content medical-islands"><section class="medical-island medical-copy marker-head"><h2>${marker.name}${key === 'tsh' ? ' (ТТГ)' : ''}</h2><p class="marker-patient">Пациент · ${escape(profiles[state.patient].full)}</p>${recent ? `<div class="big-number">${fmt(recent.row.value)} <small>${unitOf(recent.row)}</small></div>${badge(...stateOf(recent.row))}<p>${dateText(recent.doc.date)} · ${recent.doc.source}</p>${ref ? `<div class="ref-line"><span>Референс из бланка</span><strong>${fmt(ref[0])}–${fmt(ref[1])} ${unitOf(recent.row)}</strong></div>` : ''}` : '<p>Нет измерений с датой и сопоставимыми единицами.</p>'}</section>${recent ? markerComment(key, recent, comparable, stale) : ''}<section class="medical-island medical-copy graph-card"><h2>Динамика</h2><div class="segmented" aria-label="Период динамики">${[['6', '6 месяцев'], ['12', '1 год'], ['all', 'Всё время']].map(([id, label]) => action('period', label, state.period === id ? 'selected' : '', id)).join('')}</div>${chart(filtered, ref)}${ref && filtered.length ? '<div class="chart-legend"><i></i> Референс последнего бланка</div>' : ''}</section><section class="medical-island medical-history">${sectionHead('История измерений')}${filtered.length ? filtered.map(historyRow).join('') : '<p class="panel-note">В этом периоде нет измерений.</p>'}</section>${others.length ? `<section class="medical-island medical-history">${sectionHead('Вне графика')}${others.map(historyRow).join('')}</section>` : ''}<div class="medical-island medical-copy"><h2>Что показывает</h2><p>${marker.about}</p></div></div>`;
 }
 
 function findMedicalDocument(id) {
@@ -667,7 +667,7 @@ function documentPage(doc, id, original = false) {
 }
 
 function original(doc) {
-  return `${titleBar('Исходный бланк', `report/${doc.id}`)}<div class="content detail-content"><div class="paper"><div class="paper-stamp">ДЕМОНСТРАЦИОННЫЙ БЛАНК</div><h2>${escape(doc.title)}</h2><dl><div><dt>Пациент</dt><dd>${escape(profiles[doc.patient].full)}</dd></div><div><dt>Дата сдачи</dt><dd>${dateText(doc.date, true)}</dd></div><div><dt>Источник</dt><dd>${doc.source}</dd></div></dl><table><thead><tr><th>Показатель</th><th>Значение</th></tr></thead><tbody>${doc.rows.map((row) => `<tr><td>${markers[row.key].name}</td><td>${fmt(row.value)} ${unitOf(row)}</td></tr>`).join('')}</tbody></table><p>Образец для прототипа</p></div>${action('print', `${icon('download', 20)} Сохранить бланк`, 'button secondary full')}</div>`;
+  return `${titleBar('Исходный бланк', `report/${doc.id}`)}<div class="content detail-content"><div class="paper"><div class="paper-stamp">ДЕМОНСТРАЦИОННЫЙ БЛАНК</div><h2>${escape(doc.title)}</h2><dl><div><dt>Пациент</dt><dd>${escape(profiles[doc.patient].full)}</dd></div><div><dt>Дата сдачи</dt><dd>${dateText(doc.date, true)}</dd></div><div><dt>Источник</dt><dd>${doc.source}</dd></div></dl><table><thead><tr><th>Биомаркер</th><th>Значение</th></tr></thead><tbody>${doc.rows.map((row) => `<tr><td>${markers[row.key].name}</td><td>${fmt(row.value)} ${unitOf(row)}</td></tr>`).join('')}</tbody></table><p>Образец для прототипа</p></div>${action('print', `${icon('download', 20)} Сохранить бланк`, 'button secondary full')}</div>`;
 }
 
 function discussionKey(type, id) {
@@ -683,13 +683,13 @@ function chat(type, id) {
   const bot = (text) => `<div class="message reply"><div class="bot-label"><span class="bot-avatar" aria-hidden="true"></span>ИИ-врач</div><p>${text}</p></div>`;
   return `${titleBar('ИИ-врач', dest)}<div class="content chat copilot">
     <a class="chat-context" href="${href(dest)}">${type === 'report' ? '<span class="row-icon flask">' + flaskIcon(16) + '</span>' : `<span class="chat-context-icon">${icon('sparkle', 20)}</span>`}<span class="chat-context-text"><strong>${escape(context.title || context.name)}</strong><small>Контекст обсуждения</small></span>${uiIcon('chevron')}</a>
-    <div class="messages" aria-live="polite">${bot('О чём хотите узнать? Можно спросить о показателях, референсах или динамике.')}${messages.map(({ text, from }) => from === 'user' ? `<div class="message user">${escape(text)}</div>` : bot(escape(text))).join('')}</div>
+    <div class="messages" aria-live="polite">${bot('О чём хотите узнать? Можно спросить о биомаркерах, референсах или динамике.')}${messages.map(({ text, from }) => from === 'user' ? `<div class="message user">${escape(text)}</div>` : bot(escape(text))).join('')}</div>
     ${!messages.length ? `<div class="suggestions">${action('ask', 'Что значит референс?', 'tag', 'Что значит референс?')}${action('ask', 'Как читать динамику?', 'tag', 'Как читать динамику?')}</div>` : action('restart-chat', 'Начать заново', 'tag chat-restart')}
   </div>
   <div class="chat-dock"><form id="chat-form" class="chat-form"><input name="prompt" autocomplete="off" required placeholder="Спросить ИИ-врача..." aria-label="Сообщение"><button type="submit" class="chat-send" aria-label="Отправить">${icon('send', 24)}</button></form><small class="chat-note">ИИ-врач объясняет результаты, а не ставит диагноз · демо, ответы подготовлены заранее</small></div>`;
 }
 
-const outerPages = { online: ['Онлайн-консультации', 'Предстоящие консультации', 'online'], tracker: ['Трекер здоровья', 'Показатели и динамика', 'trend'], profile: ['Профиль', 'Профили пациентов', 'person'] };
+const outerPages = { online: ['Онлайн-консультации', 'Предстоящие консультации', 'online'], tracker: ['Трекер здоровья', 'Биомаркеры и динамика', 'trend'], profile: ['Профиль', 'Профили пациентов', 'person'] };
 function outerPage(key) {
   const [title, heading, glyph] = outerPages[key];
   return `<header class="main-head outside-head"><h1>${title}</h1></header><div class="content detail-content"><div class="panel padded"><div class="glyph mint">${icon(glyph)}</div><h2>${heading}</h2>${key === 'profile' ? action('patient', 'Выбрать пациента', 'button secondary full') : ''}</div><div class="panel list-panel">${fileRow('records', 'Мои записи', 'Записи, документы и результаты', 'calendar')}</div></div>`;
@@ -782,9 +782,9 @@ function openEdit(key, draftValue) {
   const doc = findDoc(id);
   if (!doc) return;
   const row = rowsOf(doc).find((row) => row.key === marker);
-  const field = row ? `<strong>${markers[marker].name}</strong>` : `<label>Показатель<select name="marker">${Object.entries(markers).filter(([id]) => !rowsOf(doc).some((entry) => entry.key === id)).map(([id, m]) => `<option value="${id}">${m.name}</option>`).join('')}</select></label>`;
+  const field = row ? `<strong>${markers[marker].name}</strong>` : `<label>Биомаркер<select name="marker">${Object.entries(markers).filter(([id]) => !rowsOf(doc).some((entry) => entry.key === id)).map(([id, m]) => `<option value="${id}">${m.name}</option>`).join('')}</select></label>`;
   const value = draftValue ?? (row ? fmt(row.value) : '');
-  openSheet(row ? 'Изменить значение' : 'Добавить показатель', `<form id="edit-form" class="form-stack">
+  openSheet(row ? 'Изменить значение' : 'Добавить биомаркер', `<form id="edit-form" class="form-stack">
     <dl class="form-context"><div><dt>Пациент</dt><dd>${escape(profiles[doc.patient].full)}</dd></div><div><dt>Дата сдачи</dt><dd>${dateText(doc.date, true)}</dd></div></dl>
     ${field}
     <label>Значение${row ? `, ${unitOf(row)}` : ''}<input name="value" inputmode="decimal" value="${escape(value)}" required placeholder="0,00" pattern="[0-9]+([.,][0-9]+)?"></label>
@@ -829,7 +829,7 @@ function recordMessage(text) {
   if (!text.trim()) return;
   const [, type, id] = route();
   const messages = state.chats[discussionKey(type, id)] ??= [];
-  messages.push({ text: text.trim(), from: 'user' }, { text: /референс/i.test(text) ? 'Референс — диапазон из бланка лаборатории. В карточке показателя видны его границы и источник.' : 'В динамике собраны измерения с датой и сопоставимыми единицами. Из любой точки истории можно открыть бланк, из которого взято значение.', from: 'reply' });
+  messages.push({ text: text.trim(), from: 'user' }, { text: /референс/i.test(text) ? 'Референс — диапазон из бланка лаборатории. В карточке биомаркера видны его границы и источник.' : 'В динамике собраны измерения с датой и сопоставимыми единицами. Из любой точки истории можно открыть бланк, из которого взято значение.', from: 'reply' });
   persist();
   render();
   document.querySelector('#chat-form input').focus();
@@ -925,7 +925,7 @@ const actions = {
     : openSheet('Общий анализ крови', `<p>Назначен в заключении терапевта от 18 ноября. От 1 200 ₽, результат завтра.</p><div class="sheet-actions">${action('upsell-done', 'Добавить в корзину', 'button order-cta brand', 'Анализ в корзине')}</div>`),
   'upload-source': (key) => { const [source, id] = key.split('/'); uploadForm(id, source); },
   'finish-demo': (id) => { const doc = findDoc(id); state.updated[id] = { ...state.updated[id], status: doc.outcome || 'ready' }; persist(); render(); },
-  'edit-menu': (id) => { const doc = findDoc(id); const rows = rowsOf(doc); openSheet('Показатели', `<div class="profile-choices">${rows.map((row) => action('edit', `<span>${markers[row.key].name}<small>${fmt(row.value)} ${unitOf(row)}</small></span>${icon('edit', 18)}`, 'profile-choice edit-choice', `${id}/${row.key}`)).join('')}</div>${rows.length < Object.keys(markers).length ? action('edit', `${icon('plus', 18)} Добавить показатель`, 'button secondary full', `${id}/`) : ''}`); },
+  'edit-menu': (id) => { const doc = findDoc(id); const rows = rowsOf(doc); openSheet('Биомаркеры', `<div class="profile-choices">${rows.map((row) => action('edit', `<span>${markers[row.key].name}<small>${fmt(row.value)} ${unitOf(row)}</small></span>${icon('edit', 18)}`, 'profile-choice edit-choice', `${id}/${row.key}`)).join('')}</div>${rows.length < Object.keys(markers).length ? action('edit', `${icon('plus', 18)} Добавить биомаркер`, 'button secondary full', `${id}/`) : ''}`); },
   edit: openEdit,
   'remove-value': (key) => { const [id, marker] = key.split('/'); openSheet('Удалить значение?', `<p>Оно исчезнет из результата и динамики. Бланк сохранится.</p>${action('do-remove', 'Удалить значение', 'button secondary danger full', `${id}/${marker}`)}`); },
   'do-remove': (key) => { const [id, marker] = key.split('/'); changeValue(id, marker, null); showNote('Значение удалено'); },
@@ -1140,8 +1140,8 @@ const demoScenarios = [
   { id: 'records', title: 'Мои записи', text: 'Объединённый раздел с Медкартой. Заявка, предстоящие и прошедшие записи: у каждой статус, фото, строка контекста и одна CTA.', go: 'records', view: 'tabs', match: ['records', 'order'] },
   { id: 'folders', title: 'Вариант B: папки семьи', text: 'Предложение дизайнера вместо вкладок Записи/Медкарта: папка Медкарты на каждого члена семьи, на папке статус.', go: 'records', view: 'folders', cta: 'Показать вариант B' },
   { id: 'lab', title: 'Результаты от лаборатории', text: 'Лаборатория присылает бланк, он сам уходит на расшифровку. Пуш «Пришли результаты», через 6 секунд — «Расшифровка готова».', go: 'order/checkup', run: 'demo-results', value: 'checkup', cta: 'Запустить' },
-  { id: 'report', title: 'Анализ и ИИ-комментарий', text: 'Робот подсвечивает показатели вне нормы, говорит, что делать дальше, и предлагает апсейл: чат с врачом, запись, регулярная сдача.', go: 'report/nov', match: ['report'] },
-  { id: 'marker', title: 'Показатель и динамика', text: 'ТТГ из всех источников: график с нормой, периоды, история, значения без даты и в других единицах отдельно.', go: 'marker/tsh', match: ['marker'] },
+  { id: 'report', title: 'Анализ и ИИ-комментарий', text: 'Робот подсвечивает биомаркеры вне нормы, говорит, что делать дальше, и предлагает апсейл: чат с врачом, запись, регулярная сдача.', go: 'report/nov', match: ['report'] },
+  { id: 'marker', title: 'Биомаркер и динамика', text: 'ТТГ из всех источников: график с нормой, периоды, история, значения без даты и в других единицах отдельно.', go: 'marker/tsh', match: ['marker'] },
   { id: 'upload', title: 'Загрузка анализа', text: 'Выбор пациента, форматы, информер о приватности. В форме можно выбрать сценарий: читаемый, нечитаемый (остаётся «В обработке») или дубль.', go: 'labs', run: 'upload', cta: 'Добавить анализ', match: ['labs'] },
   { id: 'chat-source', title: 'Анализ из чата с врачом', text: 'Файл, присланный в онлайн-консультации, сам попадает в Медкарту и ссылается на чат.', go: 'report/chat-cbc' },
   { id: 'ai', title: 'ИИ-врач', text: 'Чат в стиле Copilot с контекстом анализа.', go: 'chat/report/nov', match: ['chat'] },

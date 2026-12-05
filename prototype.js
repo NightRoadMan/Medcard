@@ -1,7 +1,7 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=filter-3';
+import { homeScreen } from './home-screen.js?v=filter-4';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -125,10 +125,8 @@ function patientChipRow() {
 function mainHead(section) {
   if (recordsView() === 'folders') {
     if (section === 'records') return `<header class="main-head folder-page-title"><h1>Мои записи</h1></header>`;
-    return `<header class="main-head family-head folder-medcard-head">
-    <div class="folder-back-row">${link('records', `${headerIcon('back')} Мои записи`, 'folder-back')}</div>
-    <h1>Медкарта</h1>${patientChipRow()}
-  </header>`;
+    // Same glass top bar as other inner screens (round back button), chips in the pinned island.
+    return `<div class="pinned-head">${titleBar('Медкарта', 'records')}${patientChipRow()}</div>`;
   }
   const sections = [['records', 'Записи'], ['medcard', 'Медкарта']].map(([key, title]) =>
     key === section ? `<h1><a href="${href(key)}" aria-current="page">${title}</a></h1>` : `<a href="${href(key)}">${title}</a>`

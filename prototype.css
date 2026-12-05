@@ -872,3 +872,6 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 .patient-chip:not([aria-pressed="true"]):not(.patient-add) { justify-content: center; width: 40px; min-width: 40px; padding: 0; gap: 0; }
 .patient-chip:not([aria-pressed="true"]):not(.patient-add) .patient-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .patient-chip:not([aria-pressed="true"]):not(.patient-add) .avatar { width: 28px; height: 28px; }
+
+/* Avatars sit on white so the chip tint never shows through the illustration (Artem 2026-12-05). */
+.avatar { background: #fff; }

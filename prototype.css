@@ -697,3 +697,25 @@ a.order-cta { display: flex; align-items: center; justify-content: center; }
 .plan-option strong { display: block; font-size: 15px; line-height: 20px; }
 .plan-option small { display: block; color: var(--content-base-soft); font-size: 13px; line-height: 16px; }
 .plan-option b { font-size: 15px; white-space: nowrap; }
+
+/* Demo panel: desktop only, right of the phone under the theme picker */
+.demo-panel { display: none; }
+@media (min-width: 1180px) and (min-height: 700px) {
+  .demo-panel { display: block; position: fixed; z-index: 3; inset-block: calc(var(--device-top) + 52px) var(--device-bottom); inset-inline-start: calc(50% + 235px); width: min(340px, calc(50vw - 260px)); overflow-y: auto; padding: 16px; border-radius: 24px; background: var(--background-surface-raised); box-shadow: 0 10px 40px color-mix(in srgb, var(--prototype-shadow-color) 10%, transparent); color: var(--content-base-normal); font-family: "Montserrat", system-ui, sans-serif; scrollbar-width: thin; }
+}
+.demo-panel h2 { margin: 0 0 12px; font-size: 16px; line-height: 20px; font-weight: 700; }
+.demo-modes { display: grid; gap: 8px; }
+.demo-modes > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--content-base-soft); }
+.demo-seg { display: flex; padding: 2px; border-radius: 10px; background: var(--background-level-base-tint-normal); }
+.demo-seg button { padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: var(--content-base-soft); font: 600 12px/16px "Montserrat", system-ui, sans-serif; cursor: pointer; }
+.demo-seg button[aria-pressed="true"] { background: var(--background-surface-raised); color: var(--content-base-normal); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.demo-hint { margin: 8px 0 12px; color: var(--content-base-soft); font-size: 12px; line-height: 16px; }
+.demo-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.demo-list button { display: grid; gap: 4px; width: 100%; padding: 12px; border: 1px solid var(--border-base-normal); border-radius: 16px; background: none; color: inherit; text-align: left; font-family: inherit; cursor: pointer; }
+.demo-list button:hover { background: var(--background-level-base-tint-soft); }
+.demo-list li.active button { border-color: var(--border-brand-normal); background: var(--background-wrapper-brand-tint-default); }
+.demo-list strong { font-size: 14px; line-height: 18px; }
+.demo-list span { color: var(--content-base-soft); font-size: 12px; line-height: 16px; }
+.demo-list em { color: var(--content-brand-normal); font-size: 12px; line-height: 16px; font-style: normal; font-weight: 600; }
+:root:not([data-theme="dark"]) .demo-list em { color: #226a70; }
+.demo-reset { margin-top: 12px; padding: 8px 0; border: 0; background: none; color: var(--content-base-soft); font: 600 12px/16px "Montserrat", system-ui, sans-serif; text-decoration: underline; cursor: pointer; }

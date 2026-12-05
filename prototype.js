@@ -1,6 +1,6 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
-import { homeScreen } from './home-screen.js?v=tz-1';
+import { homeScreen } from './home-screen.js?v=panel-1';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -409,7 +409,7 @@ function labOrderResults(item, doc) {
   if (item.status === 'Отменена') return '';
   if (!doc) {
     const withheld = item.labState === 'withheld';
-    return `<section class="order-lab-empty"><h3>${withheld ? 'Лаборатория не передала бланк' : 'Бланк ожидается'}</h3><p>${withheld ? 'Запросите результат в личном кабинете или на стойке лаборатории. Затем его можно добавить в Медкарту.' : 'Он появится в деталях заказа после получения из лаборатории. Расшифруем его автоматически.'}</p>${withheld ? action('upload', `${icon('plus', 18)} Добавить в Медкарту`, 'button secondary full') : action('demo-results', 'Демо: лаборатория прислала бланк', 'button order-cta tint', item.id)}</section>`;
+    return `<section class="order-lab-empty"><h3>${withheld ? 'Лаборатория не передала бланк' : 'Бланк ожидается'}</h3><p>${withheld ? 'Запросите результат в личном кабинете или на стойке лаборатории. Затем его можно добавить в Медкарту.' : 'Он появится в деталях заказа после получения из лаборатории. Расшифруем его автоматически.'}</p>${withheld ? action('upload', `${icon('plus', 18)} Добавить в Медкарту`, 'button secondary full') : ''}</section>`;
   }
   const tests = item.tests || [doc.title];
   const [status, tone] = statusMap[doc.status];
@@ -484,7 +484,7 @@ const flagRow = (row) => {
   const [label] = stateOf(row); const ref = refOf(row);
   return link(`marker/${row.key}`, `<span class="ai-flag-arrow ${label === 'Ниже нормы' ? 'low' : 'high'}" aria-hidden="true">${label === 'Ниже нормы' ? '↓' : '↑'}</span><span class="ai-flag-copy"><strong>${markers[row.key].short}</strong><small>${ref ? `Норма ${fmt(ref[0])}–${fmt(ref[1])}` : ''}</small></span><b>${fmt(row.value)} <small>${unitOf(row)}</small></b>${icon('chevron', 16)}`, 'ai-flag');
 };
-const pastTelemed = () => appointments.find((item) => item.group === 'history' && item.type === 'online' && item.patient === state.patient);
+const pastTelemed = () => localStorage.getItem('medcard-demo-nosub') === '1' ? null : appointments.find((item) => item.group === 'history' && item.type === 'online' && item.patient === state.patient);
 function upsell(subject, specialist, chronicKey) {
   const chat = pastTelemed();
   // ТЗ: основная аудитория без подписки → разовая консультация или подписка; с прошлым чатом → возобновить его.
@@ -1041,8 +1041,57 @@ document.addEventListener('submit', (event) => {
   }
 });
 
+// ---- Demo panel (desktop, right of the phone): scenarios with a short description, entry points and modes ----
+const demoScenarios = [
+  { id: 'home', title: 'Главная: «Врач назначил»', text: 'Назначения из заключения врача. Тап по карточке собирает корзину; анализ, которого нет в городе, остаётся в ней с пометкой.', go: 'home', run: 'prescription', cta: 'Открыть назначения' },
+  { id: 'records', title: 'Мои записи', text: 'Объединённый раздел с Медкартой. Заявка, предстоящие и прошедшие записи: у каждой статус, фото, строка контекста и одна CTA.', go: 'records', match: ['records', 'order'] },
+  { id: 'lab', title: 'Результаты от лаборатории', text: 'Лаборатория присылает бланк, он сам уходит на расшифровку. Пуш «Пришли результаты», через 6 секунд — «Расшифровка готова».', go: 'order/checkup', run: 'demo-results', value: 'checkup', cta: 'Запустить' },
+  { id: 'report', title: 'Анализ и ИИ-комментарий', text: 'Робот подсвечивает показатели вне нормы, говорит, что делать дальше, и предлагает апсейл: чат с врачом, запись, регулярная сдача.', go: 'report/nov', match: ['report'] },
+  { id: 'marker', title: 'Показатель и динамика', text: 'ТТГ из всех источников: график с нормой, периоды, история, значения без даты и в других единицах отдельно.', go: 'marker/tsh', match: ['marker'] },
+  { id: 'upload', title: 'Загрузка анализа', text: 'Выбор пациента, форматы, информер о приватности. В форме можно выбрать сценарий: читаемый, нечитаемый (остаётся «В обработке») или дубль.', go: 'labs', run: 'upload', cta: 'Добавить анализ', match: ['labs'] },
+  { id: 'chat-source', title: 'Анализ из чата с врачом', text: 'Файл, присланный в онлайн-консультации, сам попадает в Медкарту и ссылается на чат.', go: 'report/chat-cbc' },
+  { id: 'ai', title: 'ИИ-врач', text: 'Чат в стиле Copilot с контекстом анализа.', go: 'chat/report/nov', match: ['chat'] },
+  { id: 'medcard', title: 'Медкарта и семья', text: 'Вкладка Медкарты: анализы, документы, заключения, обследования. Чипсы пациентов и «+ Добавить» в каждом разделе.', go: 'medcard', match: ['medcard', 'collection', 'document'] },
+];
+function demoPanel() {
+  const noSub = localStorage.getItem('medcard-demo-nosub') === '1';
+  const [page, id] = route();
+  const current = demoScenarios.find((sc) => sc.go === `${page}${id ? `/${id}` : ''}`) || demoScenarios.find((sc) => sc.match?.includes(page));
+  const seg = (name, options, value) => `<div class="demo-seg" role="group">${options.map(([v, label]) => `<button type="button" data-demo-mode="${name}" data-value="${v}" aria-pressed="${v === value}">${label}</button>`).join('')}</div>`;
+  return `<h2>Сценарии демо</h2>
+    <div class="demo-modes">
+      <div><span>Чат с врачом</span>${seg('sub', [['0', 'Был'], ['1', 'Не было']], noSub ? '1' : '0')}</div>
+      <div><span>Пациент</span>${seg('patient', Object.entries(profiles).map(([key, p]) => [key, p.full]), state.patient)}</div>
+    </div>
+    <p class="demo-hint">«Не было» показывает апсейл без подписки: разовая консультация или подписка.</p>
+    <ol class="demo-list">${demoScenarios.map((sc) => `<li class="${sc === current ? 'active' : ''}"><button type="button" data-demo="${sc.id}"><strong>${sc.title}</strong><span>${sc.text}</span><em>${sc.cta || 'Открыть'} →</em></button></li>`).join('')}</ol>
+    <button type="button" class="demo-reset" data-demo-reset>Сбросить демо-данные</button>`;
+}
+const demoAside = document.createElement('aside');
+demoAside.className = 'demo-panel';
+demoAside.setAttribute('aria-label', 'Сценарии демо');
+document.body.append(demoAside);
+const renderDemoPanel = () => { demoAside.innerHTML = demoPanel(); };
+new MutationObserver(() => renderDemoPanel()).observe(screen, { childList: true });
+demoAside.addEventListener('click', (event) => {
+  const scenario = demoScenarios.find((sc) => sc.id === event.target.closest('[data-demo]')?.dataset.demo);
+  const mode = event.target.closest('[data-demo-mode]');
+  if (event.target.closest('[data-demo-reset]')) { localStorage.removeItem(storageKey); localStorage.removeItem('medcard-demo-nosub'); location.hash = href('home'); location.reload(); return; }
+  if (mode?.dataset.demoMode === 'sub') { localStorage.setItem('medcard-demo-nosub', mode.dataset.value); render(); renderDemoPanel(); return; }
+  if (mode?.dataset.demoMode === 'patient') { state.patient = mode.dataset.value; persist(); render(); renderDemoPanel(); return; }
+  if (!scenario) return;
+  if (sheet.open) sheet.close();
+  if (scenario.id === 'lab') {
+    // replayable: put the order back to «upcoming» before the lab «sends» the blank again
+    delete state.orders.checkup; state.uploaded = state.uploaded.filter((doc) => doc.id !== 'checkup-doc'); delete state.updated['checkup-doc']; persist();
+  }
+  navigate(href(scenario.go));
+  if (scenario.run) setTimeout(() => actions[scenario.run](scenario.value || ''), 450);
+  renderDemoPanel();
+});
 document.addEventListener('keydown', (event) => {
   if ((event.key === 'Enter' || event.key === ' ') && event.target.matches?.('[role="button"][data-action]')) { event.preventDefault(); event.target.click(); }
 });
 if (!location.hash) history.replaceState(null, '', href('home'));
 render();
+renderDemoPanel();

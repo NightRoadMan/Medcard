@@ -1,7 +1,7 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=folders-8';
+import { homeScreen } from './home-screen.js?v=demo-mobile-1';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -1144,7 +1144,7 @@ function demoPanel() {
   const [page, id] = route();
   const current = demoScenarios.find((sc) => sc.go === `${page}${id ? `/${id}` : ''}` && (!sc.view || sc.view === recordsView())) || demoScenarios.find((sc) => sc.match?.includes(page));
   const seg = (name, options, value) => `<div class="demo-seg" role="group">${options.map(([v, label]) => `<button type="button" data-demo-mode="${name}" data-value="${v}" aria-pressed="${v === value}">${label}</button>`).join('')}</div>`;
-  return `<h2>Сценарии демо</h2>
+  return `<div class="demo-head"><h2>Сценарии демо</h2><button type="button" class="demo-close" data-demo-close aria-label="Закрыть сценарии">${icon('close', 18)}</button></div>
     <div class="demo-modes">
       <div><span>Вариант экрана</span>${seg('view', [['tabs', 'A · Вкладки'], ['folders', 'B · Папки']], recordsView())}</div>
       <div><span>Чат с врачом</span>${seg('sub', [['0', 'Был'], ['1', 'Не было']], noSub ? '1' : '0')}</div>
@@ -1158,16 +1158,28 @@ const demoAside = document.createElement('aside');
 demoAside.className = 'demo-panel';
 demoAside.setAttribute('aria-label', 'Сценарии демо');
 document.body.append(demoAside);
+// Phones and narrow windows: the panel opens as a sheet from a small «Сценарии» button outside the phone UI.
+const demoOpen = document.createElement('button');
+demoOpen.type = 'button'; demoOpen.className = 'demo-open'; demoOpen.setAttribute('aria-haspopup', 'dialog');
+demoOpen.innerHTML = `${icon('sparkle', 14)}<span>Сценарии</span>`;
+const demoScrim = document.createElement('div'); demoScrim.className = 'demo-scrim';
+document.body.append(demoOpen, demoScrim);
+const setDemoSheet = (open) => { document.body.classList.toggle('demo-sheet-open', open); if (open) demoAside.scrollTop = 0; };
+demoOpen.addEventListener('click', () => setDemoSheet(true));
+demoScrim.addEventListener('click', () => setDemoSheet(false));
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && document.body.classList.contains('demo-sheet-open')) setDemoSheet(false); });
 const renderDemoPanel = () => { demoAside.innerHTML = demoPanel(); };
 new MutationObserver(() => renderDemoPanel()).observe(screen, { childList: true });
 demoAside.addEventListener('click', (event) => {
   const scenario = demoScenarios.find((sc) => sc.id === event.target.closest('[data-demo]')?.dataset.demo);
   const mode = event.target.closest('[data-demo-mode]');
+  if (event.target.closest('[data-demo-close]')) { setDemoSheet(false); return; }
   if (event.target.closest('[data-demo-reset]')) { localStorage.removeItem(storageKey); localStorage.removeItem('medcard-demo-nosub'); localStorage.removeItem(viewKey); location.hash = href('home'); location.reload(); return; }
   if (mode?.dataset.demoMode === 'view') { setRecordsView(mode.dataset.value); return; }
   if (mode?.dataset.demoMode === 'sub') { localStorage.setItem('medcard-demo-nosub', mode.dataset.value); render(); renderDemoPanel(); return; }
   if (mode?.dataset.demoMode === 'patient') { state.patient = mode.dataset.value; persist(); render(); renderDemoPanel(); return; }
   if (!scenario) return;
+  setDemoSheet(false);
   if (sheet.open) sheet.close();
   if (scenario.view && recordsView() !== scenario.view) setRecordsView(scenario.view);
   if (scenario.id === 'lab') {

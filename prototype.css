@@ -809,3 +809,7 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 :root[data-theme="dark"] .folder-caption b { color: #f4f4f1; }
 :root[data-theme="dark"] .folder-caption small { color: rgb(244 244 241 / .56); }
 :root[data-theme="dark"] .folder-caption i { background: rgb(255 255 255 / .92); color: #111113; }
+
+/* Folder badge: green counter of new items (Artem 2026-12-05) */
+.folder-badge, .folder-badge.neutral { top: 20px; right: 8px; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #4e9b4d; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 2px #fff, 0 2px 6px rgb(22 39 66 / .18); color: #fff; font-size: 12px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+:root[data-theme="dark"] .folder-badge { background: #4e9b4d; box-shadow: 0 0 0 2px #1b1b1f, 0 2px 6px rgb(0 0 0 / .4); color: #fff; }

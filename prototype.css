@@ -759,4 +759,11 @@ family-glass-folder { display: block; position: relative; isolation: isolate; wi
 .folder-page-title, .folder-medcard-head { border-radius: 0 0 24px 24px; padding-bottom: 16px; }
 .family-cards { margin: 8px calc(-1 * var(--screen-gutter)) 0; padding: 16px 0 12px var(--screen-gutter); border-radius: 24px; }
 .records-folders .content.records { padding-top: 0; }
-.folder-add { border: 0; background: var(--background-level-brand-tint-normal); }
+.folder-add { border: 0; background: none; gap: 8px; }
+.folder-add-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--background-level-brand-tint-normal); }
+
+/* «Фильтры»: round avatars of the patients whose records are listed. */
+.record-filter-faces { display: inline-flex; align-items: center; margin-inline-start: 2px; }
+.record-filter-faces .avatar, .record-filter-more { width: 20px; height: 20px; border-radius: 50%; box-shadow: 0 0 0 2px var(--background-surface-raised); background: var(--background-wrapper-base-tint-default); }
+.record-filter-faces > * + * { margin-inline-start: -6px; }
+.record-filter-more { display: grid; place-items: center; font-size: 9px; font-weight: 700; color: var(--content-base-normal); }

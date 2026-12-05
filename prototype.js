@@ -1,7 +1,7 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=folders-5';
+import { homeScreen } from './home-screen.js?v=filter-2';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -273,7 +273,7 @@ function patientFolder([id, profile], index) {
 }
 function folderPreview() {
   // Improvement: the last tile adds a family member, same as «+» in the patient chips.
-  const add = `<li class="folder-item folder-add-item"><button type="button" class="folder-add" data-action="add-profile" aria-haspopup="dialog">${icon('plus', 22)}<span>Добавить<br>члена семьи</span></button></li>`;
+  const add = `<li class="folder-item folder-add-item"><button type="button" class="folder-add" data-action="add-profile" aria-haspopup="dialog"><span class="folder-add-icon">${icon('plus', 22)}</span><span>Добавить<br>члена семьи</span></button></li>`;
   return `<section class="family-cards" aria-labelledby="family-heading"><div class="family-heading"><h2 id="family-heading">Медкарты семьи</h2><div class="folder-controls">${action('folders-prev', icon('back', 16), 'folder-step')}${action('folders-next', icon('chevron', 16), 'folder-step')}</div></div><ul class="folder-rail" aria-label="Папки пациентов">${Object.entries(profiles).map(patientFolder).join('')}${add}</ul></section>`;
 }
 let folderOffset = 0;
@@ -312,7 +312,10 @@ function records() {
   ].map(([key, title, items]) => ({ key, title, items: items || list.filter((item) => item.group === key) })).filter(({ items }) => items.length);
   const count = recordPatients.length + recordKinds.length;
   const indicator = count ? `<span class="record-filter-count" aria-hidden="true">${count}</span><span class="record-filter-chevron" aria-hidden="true"></span><span id="record-filter-selection" class="sr-only">Выбрано: ${count}</span>` : '';
-  const filter = `<button type="button" class="chip record-filter" data-action="record-filters" data-filtered="${count > 0}" aria-label="Фильтры"${count ? ' aria-describedby="record-filter-selection"' : ''} aria-haspopup="dialog">${icon('filter', 16)}<span>Фильтры</span>${indicator}</button>`;
+  // Avatars of whose records are shown (Figma Телемед 70885:1035518: round photo). All family until a patient filter is set.
+  const faceIds = (recordPatients.length ? recordPatients : Object.keys(profiles)).filter((pid) => Object.hasOwn(profiles, pid));
+  const filterFaces = `<span class="record-filter-faces" aria-hidden="true">${faceIds.slice(0, 3).map(avatar).join('')}${faceIds.length > 3 ? `<span class="record-filter-more">+${faceIds.length - 3}</span>` : ''}</span>`;
+  const filter = `<button type="button" class="chip record-filter" data-action="record-filters" data-filtered="${count > 0}" aria-label="Фильтры"${count ? ' aria-describedby="record-filter-selection"' : ''} aria-haspopup="dialog">${icon('filter', 16)}<span>Фильтры</span>${filterFaces}${indicator}</button>`;
   const timeline = groups.map(({ key, title, items }, index) => {
     const heading = `<h2 id="records-${key}">${title}</h2>`;
     return `<section class="record-group" aria-labelledby="records-${key}">

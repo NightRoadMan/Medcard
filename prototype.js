@@ -1,7 +1,7 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=demo-mobile-1';
+import { homeScreen } from './home-screen.js?v=folders-9';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -268,7 +268,9 @@ function patientFolder([id, profile], index) {
   const badge = pending ? `<span class="folder-badge">${icon('clock', 12)}<b>${pending}</b></span>` : fresh ? `<span class="folder-badge">${icon('sparkle', 12)}<b>${fresh}</b></span>` : '';
   const art = `<family-glass-folder aria-hidden="true" data-name="${escape(name)}" data-count="${total}" data-tone="${index % 3}" data-previews="${images.join(' ')}"></family-glass-folder>`;
   const label = `Открыть Медкарту · ${profile.full}. Документов: ${total}${pending ? `. В расшифровке: ${pending}` : fresh ? `. Новых результатов: ${fresh}` : ''}`;
-  return `<li class="folder-item">${link('medcard/' + id, art + badge, 'glass-folder', label)}</li>`;
+  // Our own caption over the widget: name, document count and the arrow render the same in every browser (the widget's own label is hidden).
+  const caption = `<span class="folder-caption" aria-hidden="true"><span><b>${escape(name)}</b><small>${plural(total, 'документ', 'документа', 'документов')}</small></span><i><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></i></span>`;
+  return `<li class="folder-item">${link('medcard/' + id, art + caption + badge, 'glass-folder', label)}</li>`;
 }
 function folderPreview() {
   // Improvement: the last tile adds a family member, same as «+» in the patient chips.

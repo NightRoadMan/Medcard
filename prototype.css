@@ -797,3 +797,15 @@ family-glass-folder > div > div:nth-child(2) { transform: translateY(-4px); }
 @media (min-width: 800px) and (max-width: 1179px) { body.demo-sheet-open .demo-panel { inset: auto 50% 0 auto; translate: 50% 0; width: min(420px, 100vw); } }
 @media (min-width: 1180px) and (min-height: 700px) { .demo-open { display: none; } }
 @media print { .demo-open { display: none; } }
+
+/* Folder caption rendered by us (name + count + arrow), placed where the widget draws its own; the widget's label layer is hidden. */
+.glass-folder { container-type: inline-size; }
+family-glass-folder > div > div:last-child > div:last-child { visibility: hidden; }
+.folder-caption { position: absolute; z-index: 35; left: 8.3cqw; right: 8.3cqw; bottom: calc(10px + 4.9cqw); display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; pointer-events: none; }
+.folder-caption > span { display: grid; min-width: 0; }
+.folder-caption b { overflow: hidden; color: #111113; font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; text-overflow: ellipsis; }
+.folder-caption small { margin-top: 2px; color: rgb(17 17 19 / .52); font-size: 11px; line-height: 14px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.folder-caption i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #111113; color: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / .25); }
+:root[data-theme="dark"] .folder-caption b { color: #f4f4f1; }
+:root[data-theme="dark"] .folder-caption small { color: rgb(244 244 241 / .56); }
+:root[data-theme="dark"] .folder-caption i { background: rgb(255 255 255 / .92); color: #111113; }

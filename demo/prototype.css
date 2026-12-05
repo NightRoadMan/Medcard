@@ -87,7 +87,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .device-scroll > .status-bar { flex-shrink: 0; position: sticky; top: 0; z-index: 6; }
 #screen { flex: 1 0 auto; outline: none; padding-bottom: var(--screen-bottom-padding); }
 .has-tabbar { --screen-bottom-padding: max(105px, calc(87px + env(safe-area-inset-bottom))); }
-.has-medcard-add { --screen-bottom-padding: calc(var(--tabbar-height) + 58px); }
+.has-medcard-add { --screen-bottom-padding: calc(var(--tabbar-height) + 66px); }
 .status-bar { height: 44px; display: flex; padding: 0 23px 0 28px; align-items: center; justify-content: space-between; background: var(--background-surface-base); font: 650 14px/1 -apple-system, BlinkMacSystemFont, sans-serif; }
 .device-status { background: url('../assets/status-right.svg') center right / contain no-repeat; width: 66px; height: 12px; }
 .main-head { background: var(--background-surface-base); padding: 4px 0 0; }
@@ -120,22 +120,12 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .medical-history .history-row { padding-inline: 0; }
 .medical-history > .section-head { padding-bottom: 8px; }
 .content.records { gap: 8px; padding-top: 12px; }
-.records-filter-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.records-filter-summary {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  min-width: 0;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  color: var(--content-base-soft);
-  font-size: 13px;
-  line-height: 18px;
-}
-.records-filter-bar .record-filter {
+.record-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.record-heading .record-filter {
   flex: 0 0 auto;
-  min-height: 44px;
-  padding: 8px 12px;
+  min-height: 32px;
+  margin-inline-start: auto;
+  padding: 8px;
   gap: 4px;
   border-radius: 16px;
   background: var(--background-surface-raised);
@@ -143,7 +133,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
   box-shadow: inset 0 0 0 1px var(--border-base-normal);
   font-feature-settings: "liga" 0;
 }
-.records-filter-bar .record-filter[data-filtered="true"] { box-shadow: inset 0 0 0 2px var(--border-commercial-normal); }
+.record-heading .record-filter[data-filtered="true"] { box-shadow: inset 0 0 0 2px var(--border-commercial-normal); }
 .record-filter > .icon { color: var(--content-commercial-normal); }
 .record-filter-count, .record-filter-chevron { width: 16px; height: 16px; flex: 0 0 16px; }
 .record-filter-count {
@@ -157,8 +147,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 }
 .record-filter-chevron { background: var(--content-base-light); mask: url('../assets/record-filter-chevron.svg') center no-repeat; }
 .record-timeline, .record-group, .record-days, .record-day { display: grid; min-width: 0; }
-.record-timeline { gap: 20px; }
-.record-group:not(:has(.request-card)) + .record-group { margin-top: 16px; }
+.record-timeline { gap: 36px; }
 .record-group { gap: 16px; }
 .record-days { gap: 24px; margin: 0; padding: 0; list-style: none; }
 .record-day { gap: 8px; }
@@ -198,7 +187,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .glyph.soft { background: var(--background-level-base-tint-normal); color: var(--content-base-soft); }
 .glyph.small { width: 38px; height: 38px; border-radius: 11px; }
 .badge { display: inline-flex; align-items: center; align-self: flex-start; justify-self: start; gap: 4px; padding: 4px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; line-height: 16px; }
-.good { background: var(--background-level-positive-tint-normal); color: var(--content-base-normal); }
+.good { background: var(--background-level-positive-tint-soft); color: var(--content-base-normal); }
 .warn { background: var(--background-level-warning-tint-normal); color: var(--content-base-normal); }
 .good > .icon { color: var(--content-positive-strong); }
 .warn > .icon { color: var(--content-warning-strong); }
@@ -228,8 +217,10 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .analyzes-recent h3 { padding-top: 12px; font-size: 14px; }
 .analyzes-empty { padding-block: 12px; color: var(--content-base-soft); }
 .medcard-add { position: absolute; z-index: 5; inset-inline: 0; bottom: calc(var(--tabbar-height) - 12px); padding: 8px 16px; }
-.has-medcard-add .notice { bottom: calc(var(--tabbar-height) + 60px); }
-.button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border-radius: 16px; font-weight: 600; text-align: center; font-size: 14px; line-height: 18px; }
+.has-medcard-add .notice { bottom: calc(var(--tabbar-height) + 68px); }
+.button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border-radius: 16px; font-weight: 600; text-align: center; font-size: 14px; line-height: 16px; }
+.button:where(.record-filter-actions *) { line-height: 18px; }
+.button.large, .medcard-add .button { min-height: 56px; border-radius: 20px; font-size: 16px; }
 .button.primary { background: var(--background-wrapper-brand-accent-default); color: var(--content-on-inverted); }
 .button.primary:hover { background: color-mix(in srgb, var(--background-wrapper-brand-accent-default) 86%, var(--content-inverse)); }
 .button.secondary { background: var(--background-wrapper-brand-tint-default); color: var(--content-brand-strong); }
@@ -376,6 +367,15 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .order-map-preview { display: block; width: 100%; padding: 0; border-radius: 16px; overflow: clip; }
 .order-map-preview img { display: block; width: 100%; height: 96px; object-fit: cover; }
 .order-route { justify-self: center; min-height: 36px; color: var(--content-base-normal); }
+.lab-order-details .order-route { color: var(--content-commercial-normal); }
+.lab-order-details .order-route > img { display: none; }
+.lab-order-details .order-route::before {
+  content: '';
+  flex: 0 0 24px;
+  height: 24px;
+  background: currentColor;
+  mask: url('../assets/order-route.svg') center / contain no-repeat;
+}
 .order-button { min-height: 56px; border-radius: 20px; font-size: 16px; line-height: 20px; }
 .order-actions { gap: 12px; }
 .order-actions:empty { display: none; }
@@ -391,10 +391,11 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .order-reference { display: flex; align-items: center; gap: 4px; }
 .order-reference .order-icon-button { min-width: 28px; min-height: 28px; }
 .order-icon-button { flex-shrink: 0; display: grid; place-items: center; min-width: 40px; min-height: 40px; padding: 0; }
-.lab-order-price { display: grid; justify-items: end; white-space: nowrap; font-size: 14px; line-height: 18px; color: var(--content-brand-strong); }
-.lab-order-price del { color: var(--content-base-soft); font-size: 12px; }
-.lab-order-price small { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.lab-order-paid { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 12px 16px; border-radius: 12px; background: var(--background-level-commercial-tint-strong); color: var(--content-base-normal); font-weight: 600; }
+.lab-order-price { display: grid; justify-items: end; white-space: nowrap; }
+.lab-order-price > span { color: var(--content-positive-normal); font-size: 15px; line-height: 18px; font-weight: 500; }
+.lab-order-price del { color: var(--content-base-light); font-size: 14px; line-height: 20px; font-weight: 500; }
+.lab-order-price small { display: inline-flex; align-items: center; gap: 4px; color: var(--content-base-normal); white-space: nowrap; }
+.lab-order-paid { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 12px 16px; border-radius: 12px; background: var(--background-level-commercial-tint-soft); color: var(--content-commercial-normal); font-weight: 600; }
 .lab-order-results { display: grid; }
 .lab-order-row { display: flex; min-height: 66px; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-base-normal); }
 .lab-order-result { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; padding-block: 8px; }
@@ -414,13 +415,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .chart-point.latest { fill: var(--content-brand-strong); }
 .sheet-grabber { justify-self: center; width: 36px; height: 4px; margin-bottom: 2px; border-radius: 4px; background: var(--border-base-strong); }
 .sheet-options { display: grid; }
-.sheet:has(.record-filter-form) { overflow: hidden; }
-.sheet-content:has(.record-filter-form) {
-  grid-template-rows: auto auto minmax(0, 1fr);
-  max-height: min(90dvh, calc(100dvh - var(--sheet-top-limit) - var(--sheet-bottom)));
-}
-.record-filter-form { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
-.record-filter-scroll { display: grid; align-content: start; gap: 16px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.record-filter-form { display: grid; gap: 16px; }
 .record-filter-form fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .record-filter-form legend { padding: 0; font-size: 14px; font-weight: 600; color: var(--content-base-soft); }
 .record-filter-form label { cursor: pointer; overflow-wrap: anywhere; }
@@ -447,7 +442,6 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
   .patient-chip .avatar { width: 22px; height: 22px; }
 }
 @media (max-width: 350px) {
-  :root { --screen-gutter: 12px; }
   .chip { padding-inline: 9px; }
   .patient-chips { gap: 4px; }
   .patient-chip { gap: 4px; padding-inline: 4px; }
@@ -493,7 +487,13 @@ button.file-row { width: 100%; border: 0; background: none; font: inherit; color
 .tabbar a:nth-child(3) { flex-grow: 86; }
 .tabbar a:is(:nth-child(3), :nth-child(4)) :is(.tab-icon, span:last-child) { position: relative; left: auto; right: auto; top: auto; width: 100%; flex-shrink: 0; }
 .tabbar a[aria-current] { border-radius: 100px; background: #e2e3e4; }
-:root[data-theme="dark"] .tabbar a[aria-current] { background: rgba(13, 13, 13, .55); }
+:where(:root[data-theme="dark"]) .tabbar a[aria-current] { background: rgba(13, 13, 13, .55); }
+.tabbar a[aria-current][href="#/records"] { background: var(--background-wrapper-tab-selection); }
+.tabbar a[aria-current][href="#/records"] .tab-icon {
+  background: var(--content-commercial-normal);
+  mask: url('../assets/tab-records.svg') center / 24px no-repeat;
+}
+.tabbar a[aria-current][href="#/records"] .tab-icon img { visibility: hidden; }
 .tabbar a[aria-current] > span:last-child { color: var(--content-commercial-normal); }
 
 /* Past records: card with its own CTA. Button = Витрина «Medium 44» (node 439:111222): 44 px, radius 16, 16/16 semibold. */
@@ -638,9 +638,259 @@ a.order-cta { display: flex; align-items: center; justify-content: center; }
 .order-card-meta b { font-weight: 600; }
 .order-card-meta > div { display: flex; align-items: center; gap: 4px; }
 .order-copy { display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -6px 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
-.request-card { padding-bottom: 12px; }
-.request-card .order-card-link { gap: 6px; padding-block: 12px 8px; }
-.request-card .request-sent { padding: 4px 8px; }
-.request-when { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; }
-.request-when .icon { flex: none; color: var(--content-base-soft); }
-.request-patient { color: var(--content-base-soft); font-size: 13px; line-height: 18px; }
+
+/* Bottom sheet motion (iOS-like curves). The clip keeps the sliding sheet inside the device screen. */
+@keyframes sheet-in {
+  from { transform: translateY(100%); clip-path: inset(-60px -60px 100% -60px); }
+  to { transform: none; clip-path: inset(-60px -60px 0 -60px); }
+}
+@keyframes sheet-out {
+  from { transform: none; clip-path: inset(-60px -60px 0 -60px); }
+  to { transform: translateY(100%); clip-path: inset(-60px -60px 100% -60px); }
+}
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scrim-out { from { opacity: 1; } to { opacity: 0; } }
+.sheet[open] { animation: sheet-in 420ms cubic-bezier(.32, .72, 0, 1); }
+.sheet[open]::backdrop { animation: scrim-in 300ms ease-out; }
+.sheet.is-closing { animation: sheet-out 260ms cubic-bezier(.4, 0, .9, .6) forwards; pointer-events: none; }
+.sheet.is-closing::backdrop { animation: scrim-out 260ms ease-in forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open], .sheet[open]::backdrop, .sheet.is-closing, .sheet.is-closing::backdrop { animation: none; }
+}
+
+/* «Мои записи» / «Медкарта»: the header stays pinned under the status bar while the list scrolls. */
+:root { --status-bar-height: 44px; }
+@media (min-width: 560px) and (min-height: 700px) { :root { --status-bar-height: 54px; } }
+.device-scroll .main-head { position: sticky; top: var(--status-bar-height); z-index: 5; }
+
+/* Inner screens: pinned top bar; Медкарта sections get a pinned «+ Добавить» at the bottom. */
+.device-scroll .topbar { position: sticky; top: var(--status-bar-height); z-index: 5; }
+.has-section-add #screen { display: flex; flex-direction: column; padding-bottom: 0; }
+.section-add { position: sticky; bottom: 0; z-index: 5; margin-top: auto; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--background-surface-canvas, #f4f5f6) 24px); }
+.section-add .button { min-height: 56px; border-radius: 20px; font-size: 16px; }
+@media (min-width: 560px) and (min-height: 700px) { .section-add { padding-bottom: 34px; } }
+.lab-controls .patient-chips { margin-inline: calc(-1 * var(--screen-gutter)); padding: 0 var(--screen-gutter); }
+.presc-list { display: grid; }
+.presc-row { display: grid; grid-template-columns: 18px 1fr auto; gap: 10px; align-items: start; padding: 12px 0; }
+.presc-row + .presc-row { border-top: 1px solid var(--border-base-normal); }
+.presc-row > .icon { margin-top: 1px; color: var(--content-brand-normal); }
+.presc-row.unavailable > .icon { color: #d46b00; }
+.presc-row span { display: grid; gap: 2px; }
+.presc-row strong { font-size: 15px; line-height: 20px; font-weight: 600; }
+.presc-row small { color: var(--content-base-soft); font-size: 13px; line-height: 16px; }
+.presc-row b { font-size: 15px; font-weight: 600; white-space: nowrap; }
+.sheet-actions .order-cta.brand { color: #fff; }
+/* In-app push */
+.push { position: sticky; top: calc(var(--status-bar-height) + 6px); z-index: 30; display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; margin: 0 8px -76px; padding: 12px; min-height: 70px; border-radius: 22px; background: color-mix(in srgb, var(--background-surface-raised) 92%, transparent); backdrop-filter: blur(20px); box-shadow: 0 10px 30px rgba(0, 0, 0, .18); color: var(--content-base-normal); text-decoration: none; animation: push-in .45s cubic-bezier(.32, .72, 0, 1); }
+.push.leaving { animation: push-out .35s ease-in forwards; }
+.push-app { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; background: var(--background-wrapper-brand-accent-default, #61b7c6); color: #fff; }
+.push strong { display: block; font-size: 14px; line-height: 18px; }
+.push small { display: block; color: var(--content-base-soft); font-size: 13px; line-height: 17px; }
+.push time { align-self: start; color: var(--content-base-soft); font-size: 12px; }
+@keyframes push-in { from { transform: translateY(-120%); opacity: 0; } }
+@keyframes push-out { to { transform: translateY(-120%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .push, .push.leaving { animation: none; } }
+/* Upsell plans (no subscription) */
+.plan-options { display: grid; gap: 8px; margin-top: 16px; }
+.plan-option { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; border: 1px solid var(--border-base-strong); border-radius: 16px; text-align: left; background: var(--background-surface-raised); color: var(--content-base-normal); }
+.plan-option:first-child { border-color: var(--background-level-telemed-accent-normal); }
+.plan-option strong { display: block; font-size: 15px; line-height: 20px; }
+.plan-option small { display: block; color: var(--content-base-soft); font-size: 13px; line-height: 16px; }
+.plan-option b { font-size: 15px; white-space: nowrap; }
+
+/* Demo panel: desktop only, right of the phone under the theme picker */
+.demo-panel { display: none; }
+@media (min-width: 1180px) and (min-height: 700px) {
+  .demo-panel { display: block; position: fixed; z-index: 3; inset-block: calc(var(--device-top) + 52px) var(--device-bottom); inset-inline-start: calc(50% + 235px); width: min(340px, calc(50vw - 260px)); overflow-y: auto; padding: 16px; border-radius: 24px; background: var(--background-surface-raised); box-shadow: 0 10px 40px color-mix(in srgb, var(--prototype-shadow-color) 10%, transparent); color: var(--content-base-normal); font-family: "Montserrat", system-ui, sans-serif; scrollbar-width: thin; }
+}
+.demo-panel h2 { margin: 0 0 12px; font-size: 16px; line-height: 20px; font-weight: 700; }
+.demo-modes { display: grid; gap: 8px; }
+.demo-modes > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--content-base-soft); }
+.demo-seg { display: flex; padding: 2px; border-radius: 10px; background: var(--background-level-base-tint-normal); }
+.demo-seg button { padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: var(--content-base-soft); font: 600 12px/16px "Montserrat", system-ui, sans-serif; cursor: pointer; }
+.demo-seg button[aria-pressed="true"] { background: var(--background-surface-raised); color: var(--content-base-normal); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.demo-hint { margin: 8px 0 12px; color: var(--content-base-soft); font-size: 12px; line-height: 16px; }
+.demo-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.demo-list button { display: grid; gap: 4px; width: 100%; padding: 12px; border: 1px solid var(--border-base-normal); border-radius: 16px; background: none; color: inherit; text-align: left; font-family: inherit; cursor: pointer; }
+.demo-list button:hover { background: var(--background-level-base-tint-soft); }
+.demo-list li.active button { border-color: var(--border-brand-normal); background: var(--background-wrapper-brand-tint-default); }
+.demo-list strong { font-size: 14px; line-height: 18px; }
+.demo-list span { color: var(--content-base-soft); font-size: 12px; line-height: 16px; }
+.demo-list em { color: var(--content-brand-normal); font-size: 12px; line-height: 16px; font-style: normal; font-weight: 600; }
+:root:not([data-theme="dark"]) .demo-list em { color: #226a70; }
+.demo-reset { margin-top: 12px; padding: 8px 0; border: 0; background: none; color: var(--content-base-soft); font: 600 12px/16px "Montserrat", system-ui, sans-serif; text-decoration: underline; cursor: pointer; }
+
+/* «Анализы»: patient chips live in the pinned header together with the top bar. */
+.pinned-head { background: var(--background-surface-base); border-radius: 0 0 24px 24px; padding-bottom: 16px; }
+.device-scroll .pinned-head { position: sticky; top: var(--status-bar-height); z-index: 5; }
+.pinned-head .topbar { position: static; }
+.pinned-head .patient-chips { padding-top: 4px; }
+
+/* ---- «Мои записи» view switch + family folders (ported from navigation-study/folder.css, scoped to .records-folders) ---- */
+.folder-page-title, .folder-medcard-head { padding: 2px var(--screen-gutter) 14px; }
+.folder-page-title h1, .folder-medcard-head h1 { margin: 0; color: var(--content-base-normal); font-size: 27px; line-height: 34px; font-weight: 750; letter-spacing: -.045em; }
+.folder-medcard-head .patient-chips { padding-inline: 0; }
+.folder-back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; color: var(--content-brand-strong); font-size: 14px; font-weight: 600; }
+.folder-back .icon { margin-left: -6px; }
+.records-folders .content.records { gap: 16px; padding-top: 10px; grid-template-columns: minmax(0, 1fr); }
+.family-cards { min-width: 0; background: var(--background-surface-base); border-radius: 0 0 22px 22px; margin: -10px calc(-1 * var(--screen-gutter)) 0; padding: 6px 0 2px var(--screen-gutter); }
+.family-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: var(--screen-gutter); }
+.family-heading h2 { font-size: 19px; letter-spacing: -.04em; }
+.folder-controls { display: flex; gap: 2px; }
+.folder-step { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--content-base-normal); background: var(--background-surface-canvas); }
+.folder-step:disabled { opacity: .35; cursor: default; }
+.folder-rail { display: flex; position: relative; align-items: stretch; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; list-style: none; margin: 0; padding: 6px 0 3px; }
+.folder-rail::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: no-preference) { .glass-folder, .folder-add { transition: transform .15s; } .glass-folder:active, .folder-add:active { transform: scale(.975); } }
+.folder-item { flex: 0 0 calc((100% - 20px) / 2.5); min-width: 0; scroll-snap-align: start; }
+.folder-item:last-child { margin-right: var(--screen-gutter); }
+.glass-folder { position: relative; display: block; border-radius: 12px; }
+.glass-folder:focus-visible { outline-offset: -2px; }
+family-glass-folder { display: block; position: relative; isolation: isolate; width: 100%; aspect-ratio: 1.12; }
+.folder-badge { position: absolute; z-index: 40; top: 2px; right: 2px; padding: 2px 7px; border-radius: 10px; background: var(--content-brand-strong); color: #fff; font-size: 10px; line-height: 14px; font-weight: 700; white-space: nowrap; }
+.folder-badge.neutral { background: var(--background-surface-base); color: var(--content-base-normal); box-shadow: 0 0 0 1px var(--border-base-normal); }
+.folder-add-item { flex-basis: calc((100% - 20px) / 3.4); }
+.folder-add { display: grid; place-content: center; justify-items: center; gap: 6px; width: 100%; height: calc(100% - 9px); margin-top: 6px; border: 1.5px dashed var(--border-base-strong); border-radius: 18px; color: var(--content-brand-strong); font-size: 12px; line-height: 15px; font-weight: 600; text-align: center; }
+.folder-page-title { display: grid; gap: 12px; }
+.record-search { margin: 0; }
+.folder-last { display: block; margin: 2px 4px 0; overflow: hidden; color: var(--content-base-light); font-size: 11px; line-height: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+:root:not([data-theme="dark"]) .folder-last { color: #6e6f74; }
+/* Variant B islands (Artem): pinned «Мои записи» header island with a 24px bottom radius; «Медкарты семьи» is its own 24px island 8px below and scrolls with the content. */
+.folder-page-title, .folder-medcard-head { border-radius: 0 0 24px 24px; padding-bottom: 16px; }
+.family-cards { margin: 8px calc(-1 * var(--screen-gutter)) 0; padding: 16px 0 12px var(--screen-gutter); border-radius: 24px; }
+.records-folders .content.records { padding-top: 0; }
+.folder-add { border: 0; background: none; gap: 8px; }
+.folder-add-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--background-level-brand-tint-normal); }
+
+/* «Фильтры»: round avatars of the patients whose records are listed. */
+.record-filter-faces { display: inline-flex; align-items: center; margin-inline-start: 2px; }
+.record-filter-faces .avatar, .record-filter-more { width: 20px; height: 20px; border-radius: 50%; box-shadow: 0 0 0 2px var(--background-surface-raised); background: var(--background-wrapper-base-tint-default); }
+.record-filter-faces > * + * { margin-inline-start: -6px; }
+.record-filter-more { display: grid; place-items: center; font-size: 9px; font-weight: 700; color: var(--content-base-normal); }
+/* Carousel arrows in the app's circle style (white + stroke); disabled stays muted. */
+.folder-step:not(:disabled) { background: var(--background-surface-base); box-shadow: inset 0 0 0 1px var(--border-base-normal); color: var(--content-base-normal); }
+/* Folder reads as one object: the widget's shadow box sat 4px below the front panel and showed a white strip; one drop shadow on the whole folder instead. */
+/* (no filter on the host: it breaks the front panel's backdrop blur in dark theme) */
+family-glass-folder > div > div:nth-child(2) { transform: translateY(-4px); }
+.folder-rail { margin-left: -8px; padding: 6px 0 12px 8px; scroll-padding-left: 8px; }
+.family-cards { padding-bottom: 4px; }
+
+/* Folder status: small glass chip in the top-right corner (variant C). */
+.folder-badge, .folder-badge.neutral { top: 22px; right: 8px; display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px 3px 5px; border-radius: 12px; background: rgb(255 255 255 / .72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px rgb(255 255 255 / .9), 0 2px 6px rgb(22 39 66 / .12); color: #226a70; font-size: 11px; line-height: 14px; font-weight: 700; }
+.folder-badge .icon { stroke-width: 2.6; }
+:root[data-theme="dark"] .folder-badge { background: rgb(30 30 34 / .6); box-shadow: 0 0 0 1px rgb(255 255 255 / .18); color: var(--content-brand-strong); }
+
+/* Demo panel on phones / narrow windows: «Сценарии» button + bottom sheet. */
+.demo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.demo-head h2 { margin: 0; }
+.demo-close { display: none; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--background-level-base-tint-normal); color: var(--content-base-normal); cursor: pointer; }
+.demo-open { position: fixed; z-index: 6; top: 8px; left: 16px; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border: 1px solid var(--border-base-normal); border-radius: 12px; background: var(--background-surface-raised); color: var(--content-base-normal); font: 600 12px/18px "Montserrat", system-ui, sans-serif; cursor: pointer; }
+.demo-open .icon { color: var(--content-brand-strong); }
+@media (min-width: 800px) { .demo-open { top: calc(var(--device-top) + 52px); left: calc(50% + 235px); } }
+.demo-scrim { display: none; }
+@media (max-width: 1179px), (max-height: 699px) {
+  body.demo-sheet-open .demo-scrim { display: block; position: fixed; inset: 0; z-index: 1000; background: rgb(0 0 0 / .4); }
+  body.demo-sheet-open .demo-panel { display: block; position: fixed; z-index: 1001; inset: auto 0 0; max-height: 82vh; max-height: 82dvh; overflow-y: auto; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: var(--background-surface-raised); color: var(--content-base-normal); font-family: "Montserrat", system-ui, sans-serif; box-shadow: 0 -10px 40px rgb(0 0 0 / .15); }
+  body.demo-sheet-open .demo-close { display: grid; }
+  .demo-panel .demo-seg { flex-wrap: wrap; justify-content: flex-end; }
+}
+@media (min-width: 800px) and (max-width: 1179px) { body.demo-sheet-open .demo-panel { inset: auto 50% 0 auto; translate: 50% 0; width: min(420px, 100vw); } }
+@media (min-width: 1180px) and (min-height: 700px) { .demo-open { display: none; } }
+@media print { .demo-open { display: none; } }
+
+/* Folder caption rendered by us (name + count + arrow), placed where the widget draws its own; the widget's label layer is hidden. */
+.glass-folder { container-type: inline-size; }
+family-glass-folder > div > div:last-child > div:last-child { visibility: hidden; }
+.folder-caption { position: absolute; z-index: 35; left: 8.3cqw; right: 8.3cqw; bottom: calc(10px + 4.9cqw); display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; pointer-events: none; }
+.folder-caption > span { display: grid; min-width: 0; }
+.folder-caption b { overflow: hidden; color: #111113; font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; text-overflow: ellipsis; }
+.folder-caption small { margin-top: 2px; color: rgb(17 17 19 / .52); font-size: 11px; line-height: 14px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.folder-caption i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #111113; color: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / .25); }
+:root[data-theme="dark"] .folder-caption b { color: #f4f4f1; }
+:root[data-theme="dark"] .folder-caption small { color: rgb(244 244 241 / .56); }
+:root[data-theme="dark"] .folder-caption i { background: rgb(255 255 255 / .92); color: #111113; }
+
+/* Folder badge: green counter of new items (Artem 2026-12-05) */
+.folder-badge, .folder-badge.neutral { top: 20px; right: 8px; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #4e9b4d; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 2px #fff, 0 2px 6px rgb(22 39 66 / .18); color: #fff; font-size: 12px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+:root[data-theme="dark"] .folder-badge { background: #4e9b4d; box-shadow: 0 0 0 2px #1b1b1f, 0 2px 6px rgb(0 0 0 / .4); color: #fff; }
+
+/* Status tags (audit 2026-12-05): one shape for every status = Tags · Small · Secondary (APP UI Kit):
+   24px pill, 8px side padding, 4px gap, 13/16 SemiBold. Colour by meaning:
+   good = done/normal, progress = sent/partly ready, pending = in processing (DS «Process» is yellow),
+   warn = out of range/duplicate, negative = cancelled, neutral = finished/no data. */
+:root { --background-level-negative-tint-normal: #ffebeb; --background-level-commercial-tint-normal: #fff9e9; }
+:root[data-theme="dark"] { --background-level-negative-tint-normal: #4a2a2a; --background-level-commercial-tint-normal: #4a3b1c; }
+.badge, .order-card .order-state, .order-card .request-sent { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 16px; font-size: 13px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+.badge:has(> .icon), .badge:has(> .record-symbol) { padding-left: 6px; }
+.badge > .icon { width: 14px; height: 14px; flex-shrink: 0; stroke-width: 2.2; }
+.badge.good { background: var(--background-level-positive-tint-normal); color: var(--content-base-normal); }
+.badge.good > .icon { color: var(--content-positive-strong); }
+.badge.progress, .badge.request-sent { background: var(--background-level-brand-tint-normal); color: var(--content-brand-strong); }
+.badge.pending { background: var(--background-level-commercial-tint-normal); color: var(--content-base-normal); }
+.badge.pending > .icon { color: var(--content-commercial-strong); }
+.badge.warn { background: var(--background-level-warning-tint-normal); color: var(--content-base-normal); }
+.badge.warn > .icon { color: var(--content-warning-strong); }
+.badge.negative { background: var(--background-level-negative-tint-normal); color: var(--content-negative-strong); }
+.badge.neutral { background: var(--background-level-base-tint-normal); color: var(--content-base-soft); }
+.order-status.negative { background: var(--background-level-negative-tint-normal); color: var(--content-base-normal); }
+.order-status.negative > .icon { color: var(--content-negative-strong); }
+/* Analysis rows: icon pinned to the top, status on the right next to the chevron (Artem 2026-12-05). */
+.file-row > .row-icon, .file-row > .medcard-illustration { align-self: flex-start; }
+.file-row > .badge { flex-shrink: 0; align-self: center; }
+.row-text .nowrap { white-space: nowrap; }
+
+/* Folder counter must stay under the pinned header when the list scrolls: keep folder z-indexes inside the island. */
+.family-cards { isolation: isolate; }
+/* Status text in DS content colours (Tags · Secondary: Content/<colour>/normal), Artem 2026-12-05: contrast is acceptable. */
+:root { --content-negative-normal: #e66161; }
+:root[data-theme="dark"] { --content-negative-normal: #ff8f8f; }
+.badge.good, .badge.good > .icon { color: var(--content-positive-normal); }
+.badge.progress, .badge.request-sent { color: var(--content-brand-normal); }
+.badge.pending, .badge.pending > .icon { color: var(--content-commercial-normal); }
+.badge.warn, .badge.warn > .icon { color: var(--content-warning-strong); }
+.badge.negative, .badge.negative > .icon { color: var(--content-negative-normal); }
+.badge.neutral { color: var(--content-base-normal); }
+
+/* Patient chips without stroke (Artem 2026-12-05): fill only, active = brand tint. */
+.patient-chip, .patient-chip[aria-pressed="true"] { border-color: transparent; }
+/* «Результаты / Биомаркеры» uses the same switch as «Записи / Медкарта» (Artem 2026-12-05). */
+.lab-controls .segmented { gap: 0; padding: 0; border-radius: 16px; background: var(--background-wrapper-base-tint-default); }
+.lab-controls .segmented button { min-height: 36px; padding: 8px 12px; border: 1px solid transparent; border-radius: 16px; color: var(--content-base-normal); font-size: 14px; font-weight: 600; line-height: 16px; box-shadow: none; }
+.lab-controls .segmented .selected { background: var(--background-wrapper-controls-base); border-color: var(--border-base-normal); box-shadow: none; }
+
+/* «Анализы Александры ⌄»: patient picker inside the title, brand colour like the city on Home. */
+.title-patient { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; color: var(--content-brand-strong); cursor: pointer; }
+.title-patient svg { flex-shrink: 0; margin-top: 2px; }
+.pinned-head:not(:has(.patient-chips)) { padding-bottom: 4px; }
+
+/* «Анализы»: switch in the pinned header, search at the top of the list island. */
+.lab-head .lab-controls { padding: 4px var(--screen-gutter) 0; }
+.lab-list-island { display: grid; gap: 4px; }
+.lab-list-island #lab-list > .medical-island, .lab-list-island #lab-list > .empty { padding: 0; margin: 0; background: none; border-radius: 0; }
+.lab-list-island #lab-list > .empty { padding-block: 24px 8px; }
+/* Patient chips (Artem 2026-12-05): the selected one shows avatar + name, the rest are avatar-only circles like «+». */
+.patient-chip:not([aria-pressed="true"]):not(.patient-add) { justify-content: center; width: 40px; min-width: 40px; padding: 0; gap: 0; }
+.patient-chip:not([aria-pressed="true"]):not(.patient-add) .patient-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.patient-chip:not([aria-pressed="true"]):not(.patient-add) .avatar { width: 28px; height: 28px; }
+
+/* Avatars sit on white so the chip tint never shows through the illustration (Artem 2026-12-05). */
+.avatar { background: #fff; }
+/* DEMO (Ornament study): biomarker rows with sparkline, status shape and panel groups. */
+.marker-group { margin: 16px 0 4px; color: var(--content-base-light); font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.marker-group:first-child { margin-top: 4px; }
+.marker-row { gap: 12px; }
+.marker-row .spark { display: block; flex-shrink: 0; width: 56px; height: 32px; border-radius: 8px; background: var(--background-level-base-tint-normal); overflow: hidden; }
+.spark-band { fill: var(--background-level-positive-tint-normal); }
+.spark-hatch { stroke: color-mix(in srgb, var(--content-positive-normal) 45%, transparent); stroke-width: 1; }
+.spark-line { fill: none; stroke: var(--content-base-soft); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.spark-dot { stroke: var(--background-surface-raised); stroke-width: 1.5; }
+.spark-dot.ok { fill: var(--content-positive-normal); }
+.spark-dot.out { fill: var(--content-warning-strong); }
+.spark-dot.none { fill: var(--content-base-light); }
+.status-shape { display: grid; place-items: center; flex-shrink: 0; width: 16px; height: 16px; }
+.status-shape.ok svg { fill: var(--content-positive-normal); }
+.status-shape.high svg, .status-shape.low svg { fill: var(--content-warning-strong); }
+.status-shape.none svg { fill: none; stroke: var(--content-base-light); stroke-width: 1.5; }
+.marker-group + .file-row { border-top: 0; }
+:root[data-theme="dark"] .spark-band { fill: color-mix(in srgb, var(--content-positive-normal) 18%, transparent); }
+:root[data-theme="dark"] .spark-hatch { stroke: color-mix(in srgb, var(--content-positive-normal) 30%, transparent); }

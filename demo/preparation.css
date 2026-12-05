@@ -1,0 +1,26 @@
+.sheet:has(.preparation-content) { overflow: hidden; }
+.sheet-content:has(> .preparation-content) {
+  max-height: inherit;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 0;
+  padding-inline: 0;
+}
+.sheet-content:has(> .preparation-content) > header { padding: 12px var(--screen-gutter); }
+.sheet-content:has(> .preparation-content) > header h2 { font-size: 22px; line-height: 28px; }
+.content.medical-islands.preparation-content {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding-bottom: 8px;
+  background: var(--background-surface-canvas);
+}
+.preparation-content:focus-visible { outline: 2px solid var(--content-brand-strong); outline-offset: -2px; }
+.preparation-actions { padding: 16px var(--screen-gutter) 0; }
+.preparation-row { display: flex; align-items: flex-start; gap: 8px; }
+.preparation-row > .icon { color: var(--content-brand-normal); }
+.preparation-row > div { min-width: 0; overflow-wrap: anywhere; }
+.preparation-row p { margin-top: 4px; color: var(--content-base-soft); font-size: 12px; font-weight: 500; line-height: 18px; }
+.preparation-row ul { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.preparation-row li { font-size: 13px; line-height: 18px; }
+.preparation-note { background: var(--background-level-warning-tint-normal); }
+.preparation-note > .icon { color: var(--content-commercial-normal); }
+.preparation-note p { font-size: 12px; font-weight: 600; line-height: 16px; }

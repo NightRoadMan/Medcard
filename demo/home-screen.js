@@ -306,14 +306,14 @@ export function homeScreen() {
             </div>
           </section>
           <section class="paper-prescriptions paper-home-layer-130" aria-label="Врач назначил">
-            <div class="paper-home-layer-131">
+            <div class="paper-home-layer-131" data-action="prescription" role="button" tabindex="0" aria-label="Врач назначил: анализы по назначению">
               <h2 class="paper-home-layer-132">Врач назначил</h2>
               <div class="paper-home-layer-133">
                 <svg class="paper-home-layer-134" aria-hidden="true" viewBox="0 0 5 10" width="5" height="10" xmlns="http://www.w3.org/2000/svg" overflow="visible"><path d="M0.000 10.000C0.000 10.000 5.000 5.000 5.000 5.000C5.000 5.000 0.000 0.000 0.000 0.000" vector-effect="non-scaling-stroke" fill="none" stroke="var(--content-commercial-normal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
               </div>
             </div>
             <div class="paper-home-layer-114">
-              <div class="paper-home-layer-135">
+              <div class="paper-home-layer-135" data-action="prescription" role="button" tabindex="0">
                 <div class="paper-home-layer-5">
                   <div class="paper-home-layer-136">
                     <span class="paper-home-layer-137">Анализы по назначению:</span> <span class="paper-home-prescription-detail">Общий анализ крови, тест на антитела к коронавирусу</span>
@@ -332,7 +332,7 @@ export function homeScreen() {
                 </div>
               </div>
               <div class="paper-home-layer-5">
-                <div class="paper-home-layer-145">
+                <div class="paper-home-layer-145" data-action="prescription-item" data-value="cbc" role="button" tabindex="0">
                   <div class="paper-home-layer-5">
                     <div class="paper-home-layer-146">Общий анализ крови</div>
                     <div class="paper-home-layer-143">
@@ -348,11 +348,11 @@ export function homeScreen() {
                     </div>
                   </div>
                 </div>
-                <div class="paper-home-layer-145">
+                <div class="paper-home-layer-145" data-action="prescription-item" data-value="ent" role="button" tabindex="0">
                   <div class="paper-home-layer-5">
                     <div class="paper-home-layer-146">Приём ЛОРа</div>
                     <div class="paper-home-layer-138">
-                      <svg class="paper-home-layer-144" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg" overflow="visible"><path transform="matrix(1 0 0 1 7 14)" d="M1.500 0.000C1.500 0.000 0.064 3.830 0.064 3.830C0.022 3.942 -0.000 4.061 -0.000 4.181C0.000 4.181 0.000 7.000 0.000 7.000C0.000 7.265 0.105 7.520 0.293 7.707C0.480 7.895 0.735 8.000 1.000 8.000C1.000 8.000 9.000 8.000 9.000 8.000C9.552 8.000 10.000 7.552 10.000 7.000C10.000 7.000 10.000 4.181 10.000 4.181C10.000 4.061 9.978 3.942 9.936 3.830C9.936 3.830 8.500 0.000 8.500 0.000" vector-effect="non-scaling-stroke" fill="none" stroke="var(--content-brand-normal)" stroke-width="2"></path></svg>
+                      <svg class="paper-home-layer-144 paper-ent-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg"><mask id="ent-mask-a" fill="white"><path d="M2 11C2 10.0714 2 9.60705 2.03425 9.2156C2.41491 4.86458 5.86458 1.41491 10.2156 1.03425C10.6071 1 11.0714 1 12 1C12.9286 1 13.3929 1 13.7844 1.03425C18.1354 1.41491 21.5851 4.86458 21.9658 9.2156C22 9.60705 22 10.0714 22 11V11.8C22 12.9148 22 13.4722 21.9261 13.9386C21.5195 16.506 19.506 18.5195 16.9386 18.9261C16.4722 19 15.9148 19 14.8 19H9.2C8.08519 19 7.52779 19 7.06139 18.9261C4.49404 18.5195 2.4805 16.506 2.07387 13.9386C2 13.4722 2 12.9148 2 11.8V11Z"/></mask><path d="M9.2 19H14.8C15.9148 19 16.4722 19 16.9386 18.9261C19.506 18.5195 21.5195 16.506 21.9261 13.9386C22 13.4722 22 12.9148 22 11.8V11C22 10.0714 22 9.60705 21.9658 9.2156C21.5851 4.86458 18.1354 1.41491 13.7844 1.03425C13.3929 1 12.9286 1 12 1C11.0714 1 10.6071 1 10.2156 1.03425C5.86458 1.41491 2.41491 4.86458 2.03425 9.2156C2 9.60705 2 10.0714 2 11V11.8C2 12.9148 2 13.4722 2.07387 13.9386C2.4805 16.506 4.49404 18.5195 7.06139 18.9261C7.52779 19 8.08519 19 9.2 19Z" stroke-width="4" stroke="var(--content-brand-normal)" mask="url(#ent-mask-a)"/><mask id="ent-mask-b" fill="white"><path d="M7 11C7 8.23858 9.23858 6 12 6C14.7614 6 17 8.23858 17 11V12.2308C17 13.7602 15.7602 15 14.2308 15H9.76923C8.23983 15 7 13.7602 7 12.2308V11Z"/></mask><path d="M9.76923 15H14.2308C15.7602 15 17 13.7602 17 12.2308V11C17 8.23858 14.7614 6 12 6C9.23858 6 7 8.23858 7 11V12.2308C7 13.7602 8.23983 15 9.76923 15Z" stroke-width="4" stroke="var(--content-brand-normal)" mask="url(#ent-mask-b)"/><path d="M8.5 14L7.12734 17.6604C7.06384 17.8298 7.03209 17.9144 7.01605 18.0029C7 18.0914 7 18.1818 7 18.3627V20C7 20.9428 7 21.4142 7.29289 21.7071C7.58579 22 8.05719 22 9 22H15C15.9428 22 16.4142 22 16.7071 21.7071C17 21.4142 17 20.9428 17 20V18.3627C17 18.1818 17 18.0914 16.984 18.0029C16.9679 17.9144 16.9362 17.8298 16.8727 17.6604L15.5 14" stroke-width="2" stroke="var(--content-brand-normal)"/></svg>
                     </div>
                   </div>
                   <div class="paper-home-layer-140">

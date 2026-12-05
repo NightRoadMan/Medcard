@@ -9,11 +9,13 @@
   --background-level-brand-tint-soft: #f2f9f9;
   --background-level-brand-tint-strong: #d7ecef;
   --background-level-commercial-accent-normal: #ffc63d;
+  --background-level-commercial-tint-soft: #fffbf0;
   --background-level-commercial-tint-strong: #fff8e5;
   --background-level-info-accent-normal: #66a3ff;
   --background-level-info-tint-normal: #e5f0ff;
   --background-level-negative-accent-normal: #ff7777;
   --background-level-positive-tint-normal: #f2fbf1;
+  --background-level-positive-tint-soft: #f4fbf4;
   --background-level-telemed-accent-normal: #8037fc;
   --background-level-telemed-tint-normal: #f2ebff;
   --background-level-warning-tint-normal: #fff3e5;
@@ -28,6 +30,7 @@
   --background-wrapper-brand-accent-default: #61b7c6;
   --background-wrapper-brand-tint-default: #e6f4f6;
   --background-wrapper-controls-base: #ffffff;
+  --background-wrapper-tab-selection: #e2e3e4;
   --border-base-inverse: #ffffff;
   --border-base-normal: #eaebed;
   --border-base-strong: #d7d7d9;
@@ -45,6 +48,7 @@
   --content-info-normal: #4886e2;
   --content-inverse: #0d0d0d;
   --content-negative-strong: #cc4d4d;
+  --content-positive-normal: #6abf68;
   --content-positive-strong: #4e9b4d;
   --content-telemed-normal: #7d3bee;
   --content-telemed-strong: #6b28e0;
@@ -61,10 +65,12 @@
     --background-level-brand-tint-normal: #213a3e;
     --background-level-brand-tint-soft: #1f2f32;
     --background-level-brand-tint-strong: #244549;
+    --background-level-commercial-tint-soft: #3b301d;
     --background-level-commercial-tint-strong: #5d481f;
     --background-level-info-tint-normal: #30456a;
     --background-level-info-tint-soft: #28364a;
     --background-level-positive-tint-normal: #355034;
+    --background-level-positive-tint-soft: #293d28;
     --background-level-telemed-accent-normal: #9a5ffd;
     --background-level-telemed-tint-normal: #3d2860;
     --background-level-warning-tint-normal: #4b3424;
@@ -78,6 +84,7 @@
     --background-wrapper-base-tint-default: #313132;
     --background-wrapper-brand-tint-default: #213a3e;
     --background-wrapper-controls-base: #1a1a1a;
+    --background-wrapper-tab-selection: rgba(13, 13, 13, .55);
     --border-base-inverse: #171717;
     --border-base-normal: #3f4045;
     --border-base-strong: #5d5e63;
@@ -95,6 +102,7 @@
     --content-info-normal: #66a3ff;
     --content-inverse: #1a1a1a;
     --content-negative-strong: #ffbdbd;
+    --content-positive-normal: #91d78f;
     --content-positive-strong: #baebb9;
     --content-telemed-normal: #9a5ffd;
     --content-telemed-strong: #c6a5fe;

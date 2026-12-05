@@ -1,4 +1,4 @@
-const themeKey = 'medcard-records-preview-theme';
+const themeKey = 'medcard-theme';
 const root = document.documentElement;
 
 try {

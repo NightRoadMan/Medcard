@@ -1,7 +1,7 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=folders-6';
+import { homeScreen } from './home-screen.js?v=folders-8';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -264,7 +264,8 @@ function patientFolder([id, profile], index) {
   // Improvement: a folder says when something needs a look (decoding in progress or a fresh result).
   const pending = labs.filter((doc) => doc.status !== 'ready').length;
   const fresh = labs.filter((doc) => doc.status === 'ready' && doc.date >= '2026-11-27').length;
-  const badge = pending ? `<span class="folder-badge neutral">В обработке: ${pending}</span>` : fresh ? `<span class="folder-badge">Новое: ${fresh}</span>` : '';
+  // Glass chip in the folder corner (Artem chose variant C): clock = decoding in progress, sparkle = new results.
+  const badge = pending ? `<span class="folder-badge">${icon('clock', 12)}<b>${pending}</b></span>` : fresh ? `<span class="folder-badge">${icon('sparkle', 12)}<b>${fresh}</b></span>` : '';
   const art = `<family-glass-folder aria-hidden="true" data-name="${escape(name)}" data-count="${total}" data-tone="${index % 3}" data-previews="${images.join(' ')}"></family-glass-folder>`;
   const label = `Открыть Медкарту · ${profile.full}. Документов: ${total}${pending ? `. В расшифровке: ${pending}` : fresh ? `. Новых результатов: ${fresh}` : ''}`;
   return `<li class="folder-item">${link('medcard/' + id, art + badge, 'glass-folder', label)}</li>`;

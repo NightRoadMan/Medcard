@@ -770,7 +770,12 @@ family-glass-folder { display: block; position: relative; isolation: isolate; wi
 /* Carousel arrows in the app's circle style (white + stroke); disabled stays muted. */
 .folder-step:not(:disabled) { background: var(--background-surface-base); box-shadow: inset 0 0 0 1px var(--border-base-normal); color: var(--content-base-normal); }
 /* Folder reads as one object: the widget's shadow box sat 4px below the front panel and showed a white strip; one drop shadow on the whole folder instead. */
-family-glass-folder > div > div:nth-child(2) { display: none; }
-family-glass-folder { filter: drop-shadow(0 4px 6px rgb(22 39 66 / .12)); }
+/* (no filter on the host: it breaks the front panel's backdrop blur in dark theme) */
+family-glass-folder > div > div:nth-child(2) { transform: translateY(-4px); }
 .folder-rail { margin-left: -8px; padding: 6px 0 12px 8px; scroll-padding-left: 8px; }
 .family-cards { padding-bottom: 4px; }
+
+/* Folder status: small glass chip in the top-right corner (variant C). */
+.folder-badge, .folder-badge.neutral { top: 22px; right: 8px; display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px 3px 5px; border-radius: 12px; background: rgb(255 255 255 / .72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px rgb(255 255 255 / .9), 0 2px 6px rgb(22 39 66 / .12); color: #226a70; font-size: 11px; line-height: 14px; font-weight: 700; }
+.folder-badge .icon { stroke-width: 2.6; }
+:root[data-theme="dark"] .folder-badge { background: rgb(30 30 34 / .6); box-shadow: 0 0 0 1px rgb(255 255 255 / .18); color: var(--content-brand-strong); }

@@ -1,7 +1,7 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=folders-4';
+import { homeScreen } from './home-screen.js?v=folders-5';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -269,9 +269,7 @@ function patientFolder([id, profile], index) {
   const badge = pending ? `<span class="folder-badge neutral">В обработке: ${pending}</span>` : fresh ? `<span class="folder-badge">Новое: ${fresh}</span>` : '';
   const art = `<family-glass-folder aria-hidden="true" data-name="${escape(name)}" data-count="${total}" data-tone="${index % 3}" data-previews="${images.join(' ')}"></family-glass-folder>`;
   const label = `Открыть Медкарту · ${profile.full}. Документов: ${total}${pending ? `. В расшифровке: ${pending}` : fresh ? `. Новых результатов: ${fresh}` : ''}`;
-  const last = [...labs, ...files].filter((doc) => doc.date).sort((a, b) => b.date.localeCompare(a.date))[0];
-  const caption = last ? `<span class="folder-last">Последнее: ${escape(last.title)}, ${dateText(last.date)}</span>` : '<span class="folder-last">Пока пусто: загрузите первый документ</span>';
-  return `<li class="folder-item">${link('medcard/' + id, art + badge, 'glass-folder', `${label}. ${last ? `Последнее: ${last.title}, ${dateText(last.date)}` : 'Пока пусто'}`)}${caption}</li>`;
+  return `<li class="folder-item">${link('medcard/' + id, art + badge, 'glass-folder', label)}</li>`;
 }
 function folderPreview() {
   // Improvement: the last tile adds a family member, same as «+» in the patient chips.
@@ -1130,7 +1128,7 @@ function setRecordsView(view) {
 const demoScenarios = [
   { id: 'home', title: 'Главная: «Врач назначил»', text: 'Назначения из заключения врача. Тап по карточке собирает корзину; анализ, которого нет в городе, остаётся в ней с пометкой.', go: 'home', run: 'prescription', cta: 'Открыть назначения' },
   { id: 'records', title: 'Мои записи', text: 'Объединённый раздел с Медкартой. Заявка, предстоящие и прошедшие записи: у каждой статус, фото, строка контекста и одна CTA.', go: 'records', view: 'tabs', match: ['records', 'order'] },
-  { id: 'folders', title: 'Вариант B: папки семьи', text: 'Предложение дизайнера вместо вкладок Записи/Медкарта: папка Медкарты на каждого члена семьи, на папке статус и что пришло последним.', go: 'records', view: 'folders', cta: 'Показать вариант B' },
+  { id: 'folders', title: 'Вариант B: папки семьи', text: 'Предложение дизайнера вместо вкладок Записи/Медкарта: папка Медкарты на каждого члена семьи, на папке статус.', go: 'records', view: 'folders', cta: 'Показать вариант B' },
   { id: 'lab', title: 'Результаты от лаборатории', text: 'Лаборатория присылает бланк, он сам уходит на расшифровку. Пуш «Пришли результаты», через 6 секунд — «Расшифровка готова».', go: 'order/checkup', run: 'demo-results', value: 'checkup', cta: 'Запустить' },
   { id: 'report', title: 'Анализ и ИИ-комментарий', text: 'Робот подсвечивает показатели вне нормы, говорит, что делать дальше, и предлагает апсейл: чат с врачом, запись, регулярная сдача.', go: 'report/nov', match: ['report'] },
   { id: 'marker', title: 'Показатель и динамика', text: 'ТТГ из всех источников: график с нормой, периоды, история, значения без даты и в других единицах отдельно.', go: 'marker/tsh', match: ['marker'] },

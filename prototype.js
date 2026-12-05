@@ -1,7 +1,7 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=ornament-main-1';
+import { homeScreen } from './home-screen.js?v=noflask-1';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -349,7 +349,7 @@ const medcardIllustration = (kind) => `<span class="medcard-illustration"><img s
 
 function fileRow(dest, title, detail, glyph = 'file', { extra = '', illustration } = {}) {
   const glyphMarkup = glyph === 'flask' ? flaskIcon(16) : ['pdf', 'download'].includes(glyph) ? uiIcon(glyph) : icon(glyph, 22);
-  const leading = illustration ? medcardIllustration(illustration) : `<span class="row-icon ${glyph}">${glyphMarkup}</span>`;
+  const leading = illustration ? medcardIllustration(illustration) : glyph ? `<span class="row-icon ${glyph}">${glyphMarkup}</span>` : '';
   return link(dest, `${leading}<span class="row-text"><strong>${title}</strong><span>${detail}</span></span>${extra}${uiIcon('chevron')}`, 'file-row');
 }
 
@@ -399,7 +399,7 @@ function aboutPage() {
 
 function reportRow(doc) {
   const [status, tone] = statusMap[doc.status];
-  return fileRow(`report/${doc.id}`, contentTitle(doc), `${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')} · <span class="nowrap">${doc.source}</span>`, 'flask', { extra: doc.duplicateOf ? badge(`${icon('copy', 14)}Дубль`, 'warn') : badge(status, tone) });
+  return fileRow(`report/${doc.id}`, contentTitle(doc), `${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')} · <span class="nowrap">${doc.source}</span>`, null, { extra: doc.duplicateOf ? badge(`${icon('copy', 14)}Дубль`, 'warn') : badge(status, tone) });
 }
 
 function labRows() {

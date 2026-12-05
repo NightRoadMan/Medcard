@@ -719,3 +719,9 @@ a.order-cta { display: flex; align-items: center; justify-content: center; }
 .demo-list em { color: var(--content-brand-normal); font-size: 12px; line-height: 16px; font-style: normal; font-weight: 600; }
 :root:not([data-theme="dark"]) .demo-list em { color: #226a70; }
 .demo-reset { margin-top: 12px; padding: 8px 0; border: 0; background: none; color: var(--content-base-soft); font: 600 12px/16px "Montserrat", system-ui, sans-serif; text-decoration: underline; cursor: pointer; }
+
+/* «Анализы»: patient chips live in the pinned header together with the top bar. */
+.pinned-head { background: var(--background-surface-base); border-radius: 0 0 24px 24px; padding-bottom: 16px; }
+.device-scroll .pinned-head { position: sticky; top: var(--status-bar-height); z-index: 5; }
+.pinned-head .topbar { position: static; }
+.pinned-head .patient-chips { padding-top: 4px; }

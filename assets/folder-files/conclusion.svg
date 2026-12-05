@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="190" viewBox="0 0 240 190">
-  <rect width="240" height="190" fill="#FFF1E4"/>
-  <rect x="12" y="11" width="42" height="42" rx="13" fill="#F7D4B9"/>
-  <g transform="translate(21 20)" fill="none" stroke="#79432D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="m8 13 3 3 6-7"/></g>
-  <text x="64" y="33" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#79432D">Заключение</text>
-  <text x="65" y="50" font-family="Arial,sans-serif" font-size="14" fill="#79432D">Терапевт</text>
-  <rect x="12" y="68" width="216" height="110" rx="13" fill="#fff" opacity=".85"/>
-  <rect x="24" y="94" width="169" height="5" rx="2.5" fill="#F7D4B9"/><rect x="24" y="108" width="143" height="5" rx="2.5" fill="#F7D4B9"/><rect x="24" y="122" width="164" height="5" rx="2.5" fill="#F7D4B9"/><rect x="24" y="136" width="97" height="5" rx="2.5" fill="#F7D4B9"/><path d="m164 154 8 7 16-17" fill="none" stroke="#F0A573" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="190" viewBox="0 0 240 190"><rect width="240" height="190" fill="#FFF4DB"/><rect x="10" y="8" width="220" height="182" rx="18" fill="#fff"/><rect x="26" y="28" width="150" height="6" rx="3.0" fill="#E8EBEE"/><rect x="26" y="42" width="120" height="6" rx="3.0" fill="#E8EBEE"/><rect x="26" y="56" width="160" height="6" rx="3.0" fill="#E8EBEE"/><rect x="26" y="70" width="100" height="6" rx="3.0" fill="#E8EBEE"/><rect x="26" y="84" width="140" height="6" rx="3.0" fill="#E8EBEE"/><path d="M30 128c14-14 22 8 34-4s16-14 22 2 14 4 22-6" fill="none" stroke="#9AA1A9" stroke-width="3" stroke-linecap="round"/><circle cx="178" cy="132" r="26" fill="none" stroke="#F3AA00" stroke-width="4"/><circle cx="178" cy="132" r="15" fill="#FFF4DB"/><path d="m170 132 6 6 11-12" fill="none" stroke="#F3AA00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>

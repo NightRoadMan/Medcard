@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="190" viewBox="0 0 240 190">
-  <rect width="240" height="190" fill="#F8F6DF"/>
-  <rect x="12" y="11" width="42" height="42" rx="13" fill="#E7E3AF"/>
-  <g transform="translate(21 20)" fill="none" stroke="#68632D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="m8 13 3 3 6-7"/></g>
-  <text x="64" y="33" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#68632D">Документ</text>
-  <text x="65" y="50" font-family="Arial,sans-serif" font-size="14" fill="#68632D">Медкарта</text>
-  <rect x="12" y="68" width="216" height="110" rx="13" fill="#fff" opacity=".85"/>
-  <rect x="24" y="94" width="169" height="5" rx="2.5" fill="#E7E3AF"/><rect x="24" y="108" width="143" height="5" rx="2.5" fill="#E7E3AF"/><rect x="24" y="122" width="164" height="5" rx="2.5" fill="#E7E3AF"/><rect x="24" y="136" width="97" height="5" rx="2.5" fill="#E7E3AF"/><path d="m164 154 8 7 16-17" fill="none" stroke="#B4A854" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="190" viewBox="0 0 240 190"><rect width="240" height="190" fill="#FDEDEB"/><rect x="10" y="8" width="220" height="182" rx="18" fill="#fff"/><rect x="10" y="8" width="220" height="44" rx="18" fill="#FDEDEB"/><rect x="10" y="34" width="220" height="18" fill="#FDEDEB"/><circle cx="40" cy="30" r="10" fill="#E98E85"/><rect x="26" y="70" width="170" height="6" rx="3.0" fill="#E8EBEE"/><rect x="26" y="84" width="140" height="6" rx="3.0" fill="#E8EBEE"/><rect x="26" y="98" width="176" height="6" rx="3.0" fill="#E8EBEE"/><rect x="26" y="112" width="120" height="6" rx="3.0" fill="#E8EBEE"/><rect x="26" y="126" width="150" height="6" rx="3.0" fill="#E8EBEE"/><rect x="26" y="140" width="90" height="6" rx="3.0" fill="#E8EBEE"/><rect x="176" y="0" width="16" height="40" rx="8" fill="none" stroke="#9AA1A9" stroke-width="4"/></svg>

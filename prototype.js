@@ -1,7 +1,7 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=badge-2';
+import { homeScreen } from './home-screen.js?v=status-1';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -45,6 +45,7 @@ const state = {
 };
 
 const paths = {
+  up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6',
   shield: 'M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6l-7-3Zm-3 9 2 2 4-4', copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   back: 'm15 19-7-7 7-7', chevron: 'm9 6 6 6-6 6', down: 'm6 9 6 6 6-6', close: 'm6 6 12 12M18 6 6 18',
   person: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
@@ -84,7 +85,9 @@ const href = (dest) => `#/${dest}`;
 const link = (dest, content, cls = '', label = '') => `<a href="${href(dest)}" class="${cls}"${label ? ` aria-label="${escape(label)}"` : ''}>${content}</a>`;
 const action = (name, content, cls = '', data = '', hasDialog = false) => `<button type="button" class="${cls}" data-action="${name}"${data ? ` data-value="${escape(data)}"` : ''}${hasDialog ? ' aria-haspopup="dialog"' : ''}>${content}</button>`;
 const button = (dest, content, type = 'primary') => link(dest, content, `button ${type}`);
-const badge = (content, tone = 'neutral') => `<span class="badge ${tone}">${content}</span>`;
+// Status tag = Tags · Small · Secondary from 📱 APP UI Kit (24px pill, tint background, 13/16 SemiBold). One icon per meaning.
+const badgeIcons = { 'Готово': 'check', 'В норме': 'check', 'В обработке': 'clock', 'Выше нормы': 'up', 'Ниже нормы': 'down' };
+const badge = (content, tone = 'neutral') => `<span class="badge ${tone}">${!content.includes('<') && badgeIcons[content] ? icon(badgeIcons[content], 14) : ''}${content}</span>`;
 const sectionHead = (title, right = '') => `<div class="section-head"><h2>${title}</h2>${right}</div>`;
 const empty = (title, details, glyph = 'folder') => `<div class="empty">${icon(glyph, 26)}<h2>${title}</h2><p>${details}</p></div>`;
 const docList = () => [...reports, ...state.uploaded].map((doc) => {
@@ -102,7 +105,7 @@ const unitOf = (row) => row.unit || markers[row.key].unit;
 const stateOf = (row) => { const ref = refOf(row); return !ref ? ['Без референса', 'neutral'] : row.value < ref[0] ? ['Ниже нормы', 'warn'] : row.value > ref[1] ? ['Выше нормы', 'warn'] : ['В норме', 'good']; };
 const patientDocs = (patient = state.patient) => docList().reverse().filter((doc) => doc.patient === patient).sort((a, b) => b.date.localeCompare(a.date));
 // ТЗ: статусы «В обработке» и «Готово»; при ошибке расшифровка перезапускается сама, статус не меняется.
-const statusMap = { ready: ['Готово', 'good'], processing: ['В обработке', 'neutral'], error: ['В обработке', 'neutral'] };
+const statusMap = { ready: ['Готово', 'good'], processing: ['В обработке', 'pending'], error: ['В обработке', 'pending'] };
 
 function persist() {
   try { localStorage.setItem(storageKey, JSON.stringify({ patient: state.patient, addedProfiles, edited: state.edited, uploaded: state.uploaded, updated: state.updated, orders: state.orders, dates: state.dates, uploadedDocuments: state.uploadedDocuments, chats: state.chats })); } catch { /* The current session still works. */ }
@@ -155,6 +158,7 @@ function orderStatusLabel(item) {
 }
 
 function orderTone(item) {
+  if (item.status === 'Отменена') return 'negative';
   if (item.group === 'requests' || item.labState === 'partial') return 'progress';
   return item.doc || item.group === 'upcoming' ? 'good' : 'neutral';
 }
@@ -202,9 +206,10 @@ function relativeDay(item) {
 const metro = (item) => item.landmark ? `м. ${item.landmark.replace(' · ', ', ')}` : '';
 function recordStatus(item) {
   if (item.group === 'requests') return badge(recordSymbol + item.status, 'request-sent');
-  if (item.status === 'Отменена') return badge(`${icon('close', 14)}Отменена`, 'warn order-state');
+  if (item.status === 'Отменена') return badge(`${icon('close', 14)}Отменена`, 'negative order-state');
   if (item.group === 'upcoming') return badge(`${icon('check', 14)}${item.status}`, 'good order-state');
-  return badge(orderStatusLabel(item), 'neutral order-state');
+  const tone = orderTone(item);
+  return badge(`${icon(tone === 'good' ? 'check' : tone === 'progress' ? 'clock' : 'info', 14)}${orderStatusLabel(item)}`, `${tone} order-state`);
 }
 function recordWho(item) {
   const photo = item.photo ? `records/${item.photo}` : item.portrait ? 'records/doctor-sokolova.jpg' : 'records/clinic.png';
@@ -337,7 +342,7 @@ const medcardIllustration = (kind) => `<span class="medcard-illustration"><img s
 function fileRow(dest, title, detail, glyph = 'file', { extra = '', illustration } = {}) {
   const glyphMarkup = glyph === 'flask' ? flaskIcon(16) : ['pdf', 'download'].includes(glyph) ? uiIcon(glyph) : icon(glyph, 22);
   const leading = illustration ? medcardIllustration(illustration) : `<span class="row-icon ${glyph}">${glyphMarkup}</span>`;
-  return link(dest, `${leading}<span class="row-text"><strong>${title}</strong><span>${detail}</span>${extra}</span>${uiIcon('chevron')}`, 'file-row');
+  return link(dest, `${leading}<span class="row-text"><strong>${title}</strong><span>${detail}</span></span>${extra}${uiIcon('chevron')}`, 'file-row');
 }
 
 const medicalCollections = {
@@ -386,7 +391,7 @@ function aboutPage() {
 
 function reportRow(doc) {
   const [status, tone] = statusMap[doc.status];
-  return fileRow(`report/${doc.id}`, escape(doc.title), `${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')} · ${doc.source}`, 'flask', { extra: doc.duplicateOf ? badge(`${icon('copy', 14)}Дубль`, 'warn') : badge(status, tone) });
+  return fileRow(`report/${doc.id}`, escape(doc.title), `${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')} · <span class="nowrap">${doc.source}</span>`, 'flask', { extra: doc.duplicateOf ? badge(`${icon('copy', 14)}Дубль`, 'warn') : badge(status, tone) });
 }
 
 function labRows() {
@@ -423,7 +428,7 @@ function orderHeader() {
 
 function orderStatus(item, showDate = false) {
   const tone = orderTone(item);
-  const glyph = item.group === 'requests' ? icon('send', 16) : tone === 'good' ? orderAsset('order-check') : ['warn', 'progress'].includes(tone) ? orderAsset('order-clock') : icon('info', 16);
+  const glyph = item.group === 'requests' ? icon('send', 16) : tone === 'good' ? orderAsset('order-check') : tone === 'negative' ? icon('close', 16) : ['warn', 'progress'].includes(tone) ? orderAsset('order-clock') : icon('info', 16);
   return `<div class="order-status ${tone}">${glyph}<div>${showDate ? `<strong>${dateText(item.date)}, ${item.time}</strong><span>${item.status === 'Подтверждена' ? 'Запись подтверждена' : orderStatusLabel(item)}</span>` : `<strong>${orderStatusLabel(item)}</strong>`}</div></div>`;
 }
 

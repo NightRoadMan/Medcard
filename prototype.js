@@ -1,6 +1,6 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
-import { homeScreen } from './home-screen.js?v=labchips-1';
+import { homeScreen } from './home-screen.js?v=tz-1';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -78,7 +78,7 @@ const sectionHead = (title, right = '') => `<div class="section-head"><h2>${titl
 const empty = (title, details, glyph = 'folder') => `<div class="empty">${icon(glyph, 26)}<h2>${title}</h2><p>${details}</p></div>`;
 const docList = () => [...reports, ...state.uploaded].map((doc) => {
   const update = state.updated[doc.id];
-  return { ...doc, ...update?.replacement, date: state.dates[doc.id] ?? doc.date, status: update?.status || doc.status };
+  return { ...doc, ...update?.replacement, date: state.dates[doc.id] ?? doc.date, status: update?.status || (doc.readyAt && Date.now() >= doc.readyAt ? 'ready' : doc.status) };
 });
 const findDoc = (id) => docList().find((item) => item.id === id);
 const findOrder = (id) => {
@@ -207,6 +207,7 @@ function recordContext(item) {
     const total = item.tests?.length || 1;
     if (upcoming) return `${icon('vial', 16)}<span>${plural(total, 'анализ', 'анализа', 'анализов')} · ${relativeDay(item).toLocaleLowerCase('ru')} до ${item.collectionUntil}</span>`;
     if (item.labState === 'withheld') return `${icon('file', 16)}<span>Бланк не передан</span>`;
+    if (findDoc(item.doc)?.status !== 'ready' && item.doc) return `${icon('clock', 16)}<span>Расшифровываем · ${plural(total, 'анализ', 'анализа', 'анализов')}</span>`;
     const ready = item.labState === 'partial' ? 1 : total;
     return `${icon('check', 16)}<span>Готово ${ready} из ${total}</span>`;
   }
@@ -408,7 +409,7 @@ function labOrderResults(item, doc) {
   if (item.status === 'Отменена') return '';
   if (!doc) {
     const withheld = item.labState === 'withheld';
-    return `<section class="order-lab-empty"><h3>${withheld ? 'Лаборатория не передала бланк' : 'Бланк ожидается'}</h3><p>${withheld ? 'Запросите результат в личном кабинете или на стойке лаборатории. Затем его можно добавить в Медкарту.' : 'Он появится в деталях заказа после получения из лаборатории.'}</p>${withheld ? action('upload', `${icon('plus', 18)} Добавить в Медкарту`, 'button secondary full') : ''}</section>`;
+    return `<section class="order-lab-empty"><h3>${withheld ? 'Лаборатория не передала бланк' : 'Бланк ожидается'}</h3><p>${withheld ? 'Запросите результат в личном кабинете или на стойке лаборатории. Затем его можно добавить в Медкарту.' : 'Он появится в деталях заказа после получения из лаборатории. Расшифруем его автоматически.'}</p>${withheld ? action('upload', `${icon('plus', 18)} Добавить в Медкарту`, 'button secondary full') : action('demo-results', 'Демо: лаборатория прислала бланк', 'button order-cta tint', item.id)}</section>`;
   }
   const tests = item.tests || [doc.title];
   const [status, tone] = statusMap[doc.status];
@@ -462,7 +463,7 @@ function reportPage(doc) {
   return `${titleBar('Результат анализа', 'labs')}<div class="content medical-islands">
     <section class="medical-island medical-copy result-head">${badge(`${icon(doc.status === 'ready' ? 'check' : 'clock', 15)}${status}`, tone)}<h2>${escape(doc.title)}</h2>${meta}${!doc.date ? action('set-date', 'Указать дату сдачи', 'text-button', doc.id) : ''}<p>${doc.source}</p></section>
     ${duplicateInformer(doc)}${doc.status === 'ready' ? insight : ''}
-    <section class="medical-island medical-list" aria-label="Бланк и запись">${fileRow(`original/${doc.id}`, 'Исходный бланк', 'Бланк получен · PDF', 'pdf')}${doc.appointment ? fileRow(`order/${doc.appointment}`, 'К записи', 'Связанный заказ в лаборатории', 'calendar') : ''}</section>
+    <section class="medical-island medical-list" aria-label="Бланк и запись">${fileRow(`original/${doc.id}`, 'Исходный бланк', 'Бланк получен · PDF', 'pdf')}${doc.appointment ? (findOrder(doc.appointment)?.type === 'online' ? fileRow(`order/${doc.appointment}`, 'Из чата с врачом', `${findOrder(doc.appointment).listTitle} · ${dateText(findOrder(doc.appointment).date)}`, 'online') : fileRow(`order/${doc.appointment}`, 'К записи', 'Связанный заказ в лаборатории', 'calendar')) : ''}</section>
     ${result}
   </div>`;
 }
@@ -486,7 +487,8 @@ const flagRow = (row) => {
 const pastTelemed = () => appointments.find((item) => item.group === 'history' && item.type === 'online' && item.patient === state.patient);
 function upsell(subject, specialist, chronicKey) {
   const chat = pastTelemed();
-  const chatLabel = chat ? `Обсудить в чате с ${chat.specialty === 'Терапевт' ? 'терапевтом' : 'врачом'}` : 'Обсудить с врачом онлайн';
+  // ТЗ: основная аудитория без подписки → разовая консультация или подписка; с прошлым чатом → возобновить его.
+  const chatLabel = chat ? `Обсудить в чате с ${chat.specialty === 'Терапевт' ? 'терапевтом' : 'врачом'}` : 'Консультация онлайн · 1 290 ₽';
   return `<div class="ai-actions">
     ${action('upsell-chat', chatLabel, 'button order-cta telemed', subject)}
     ${action('upsell-book', `Записаться к ${specialist === 'эндокринолог' ? 'эндокринологу' : 'терапевту'}`, 'button order-cta tint', specialist)}
@@ -658,6 +660,17 @@ function render(move = false) {
   if (move) { screen.focus({ preventScroll: true }); deviceScroll.scrollTop = 0; }
 }
 
+// In-app push (ТЗ: пуши о результатах от клиники и о готовой расшифровке).
+function showPush(title, text, dest) {
+  document.querySelector('.push')?.remove();
+  const push = document.createElement('a');
+  push.className = 'push'; push.href = href(dest); push.setAttribute('role', 'status');
+  push.innerHTML = `<span class="push-app" aria-hidden="true">${icon('vial', 18)}</span><span><strong>${title}</strong><small>${text}</small></span><time>сейчас</time>`;
+  push.addEventListener('click', () => push.remove());
+  document.querySelector('.device-scroll').prepend(push);
+  setTimeout(() => push.classList.add('leaving'), 4800);
+  setTimeout(() => push.remove(), 5200);
+}
 function showNote(text) {
   notice.textContent = text;
   notice.hidden = false;
@@ -796,11 +809,37 @@ const actions = {
   },
   'upsell-chat': (subject) => {
     const chat = pastTelemed();
-    openSheet(chat ? 'Продолжить чат с врачом' : 'Обсудить с врачом онлайн', `<p>${chat ? `Вернём вас в чат с врачом, у которого вы были ${dateText(chat.date)}: ${escape(chat.doctor)}, ${chat.specialty.toLocaleLowerCase('ru')}. Результаты приложим к первому сообщению.` : 'Подберём врача онлайн и приложим результаты к первому сообщению.'}</p><div class="informer">${icon('file', 20)}<p>${subject.startsWith('marker/') ? `${markers[subject.split('/')[1]].name}: динамика за всё время` : escape(findDoc(subject.split('/')[1])?.title || 'Результаты')}</p></div><div class="sheet-actions">${action('upsell-done', chat ? 'Перейти в чат' : 'Выбрать врача', 'button order-cta telemed', chat ? 'Чат открыт, результаты приложены' : 'Подбираем врача онлайн')}</div>`);
+    const attached = `<div class="informer">${icon('file', 20)}<p>${subject.startsWith('marker/') ? `${markers[subject.split('/')[1]].name}: динамика за всё время` : escape(findDoc(subject.split('/')[1])?.title || 'Результаты')}</p></div>`;
+    if (chat) return openSheet('Продолжить чат с врачом', `<p>Вернём вас в чат с врачом, у которого вы были ${dateText(chat.date)}: ${escape(chat.doctor)}, ${chat.specialty.toLocaleLowerCase('ru')}. Результаты приложим к первому сообщению.</p>${attached}<div class="sheet-actions">${action('upsell-done', 'Перейти в чат', 'button order-cta telemed', 'Чат открыт, результаты приложены')}</div>`);
+    openSheet('Обсудить с врачом онлайн', `<p>Врач посмотрит результаты и ответит в чате в течение 15 минут. Результаты приложим автоматически.</p>${attached}
+      <div class="plan-options">${action('upsell-done', '<span><strong>Разовая консультация</strong><small>Один врач, чат 24 часа</small></span><b>1 290 ₽</b>', 'plan-option', 'Оплата разовой консультации')}${action('upsell-done', '<span><strong>Подписка на онлайн-врачей</strong><small>Консультации без ограничений, любые специалисты</small></span><b>Подробнее</b>', 'plan-option', 'Открываем подписку')}</div>`);
   },
   'upsell-book': (specialist) => openSheet(`Запись: ${specialist}`, `<p>Ближайшие окна в клиниках рядом. Результаты анализов врач увидит в вашей Медкарте.</p><div class="slot-row">${['Сегодня, 18:30', 'Завтра, 10:00', 'Завтра, 16:15'].map((slot) => action('upsell-done', slot, 'tag', `Заявка отправлена: ${slot}`)).join('')}</div><div class="sheet-actions">${action('upsell-done', 'Все врачи и клиники', 'button order-cta tint', 'Открываем каталог врачей')}</div>`),
   'repeat-plan': (key) => openSheet('Сдавать регулярно', `<p>Напомним пересдать ${markers[key].short} и сохраним корзину с этим анализом, чтобы записаться в 2 касания.</p><div class="sheet-options">${[['3', 'Раз в 3 месяца'], ['6', 'Раз в полгода'], ['12', 'Раз в год']].map(([m, label]) => action('upsell-done', `<span>${label}</span>${uiIcon('chevron')}`, 'sheet-option', `Напомним сдать ${markers[key].short} через ${m} мес. Корзина сохранена`)).join('')}</div>`),
   'upsell-done': (text) => { sheet.close(); showNote(text); },
+  'demo-results': (id) => {
+    const item = findOrder(id);
+    const docId = `${id}-doc`;
+    if (!state.uploaded.some((doc) => doc.id === docId)) state.uploaded.push({ id: docId, patient: item.patient, date: '2026-12-04', source: item.place, title: `Анализы от ${dateText('2026-12-04')}`, appointment: id, status: 'processing', readyAt: Date.now() + 6000, rows: [{ key: 'tsh', value: 4.31 }, { key: 'hb', value: 126 }, { key: 'wbc', value: 5.4 }] });
+    setOrder(id, { group: 'history', status: 'Результаты готовы', doc: docId, date: '2026-12-04' });
+    showPush('Пришли результаты анализов', `${item.place} прислала бланк. Расшифровываем`, `order/${id}`);
+    setTimeout(() => {
+      if (['records', 'order', 'report', 'labs', 'medcard'].includes(route()[0])) render();
+      showPush('Расшифровка готова', 'ТТГ выше нормы. Посмотрите комментарий ИИ-врача', `report/${docId}`);
+    }, 6000);
+  },
+  // «Врач назначил» (ТЗ: из заключения в корзину; если анализа нет в городе — прямо сказать и оставить его в корзине)
+  prescription: () => {
+    const tests = [['Общий анализ крови', 690, true], ['Ферритин', 600, true], ['Антитела к коронавирусу, IgG', 1000, false]];
+    const available = tests.filter(([, , ok]) => ok);
+    openSheet('Анализы по назначению', `<p>Назначил терапевт Марина Владимировна Соколова в заключении от 18 ноября.</p>
+      <div class="presc-list">${tests.map(([name, price, ok]) => `<div class="presc-row${ok ? '' : ' unavailable'}">${icon(ok ? 'check' : 'alert', 18)}<span><strong>${name}</strong><small>${ok ? 'Есть в Лаборатории «Город», 1,3 км' : 'Пока нет в лабораториях вашего города'}</small></span><b>${ok ? `${fmt(price)} ₽` : '—'}</b></div>`).join('')}</div>
+      <div class="informer">${icon('info', 20)}<p>Недоступный анализ останется в корзине. Сообщим, когда его можно будет сдать.</p></div>
+      <div class="sheet-actions">${action('upsell-done', `Добавить в корзину · ${fmt(available.reduce((sum, [, price]) => sum + price, 0))} ₽`, 'button order-cta brand', `${available.length} анализа в корзине`)}</div>`);
+  },
+  'prescription-item': (key) => key === 'ent'
+    ? openSheet('Приём ЛОРа', `<p>Назначен в заключении терапевта от 18 ноября. Покажем врачей рядом со свободными окнами.</p><div class="sheet-actions">${action('upsell-done', 'Выбрать врача и время', 'button order-cta brand', 'Открываем запись к ЛОРу')}</div>`)
+    : openSheet('Общий анализ крови', `<p>Назначен в заключении терапевта от 18 ноября. От 1 200 ₽, результат завтра.</p><div class="sheet-actions">${action('upsell-done', 'Добавить в корзину', 'button order-cta brand', 'Анализ в корзине')}</div>`),
   'upload-source': (key) => { const [source, id] = key.split('/'); uploadForm(id, source); },
   'finish-demo': (id) => { const doc = findDoc(id); state.updated[id] = { ...state.updated[id], status: doc.outcome || 'ready' }; persist(); render(); },
   'edit-menu': (id) => { const doc = findDoc(id); const rows = rowsOf(doc); openSheet('Показатели', `<div class="profile-choices">${rows.map((row) => action('edit', `<span>${markers[row.key].name}<small>${fmt(row.value)} ${unitOf(row)}</small></span>${icon('edit', 18)}`, 'profile-choice edit-choice', `${id}/${row.key}`)).join('')}</div>${rows.length < Object.keys(markers).length ? action('edit', `${icon('plus', 18)} Добавить показатель`, 'button secondary full', `${id}/`) : ''}`); },
@@ -1002,5 +1041,8 @@ document.addEventListener('submit', (event) => {
   }
 });
 
+document.addEventListener('keydown', (event) => {
+  if ((event.key === 'Enter' || event.key === ' ') && event.target.matches?.('[role="button"][data-action]')) { event.preventDefault(); event.target.click(); }
+});
 if (!location.hash) history.replaceState(null, '', href('home'));
 render();

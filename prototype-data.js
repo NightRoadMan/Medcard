@@ -58,6 +58,7 @@ export const reports = [
   { id: 'old', patient: 'self', date: '2025-10-19', source: 'Лаборатория «Город»', title: 'Тиреотропный гормон (ТТГ)', status: 'ready', rows: [row('tsh', 2.11)] },
   { id: 'unknown', patient: 'self', date: '', source: 'Ручная загрузка', title: 'ТТГ · дата не указана', status: 'ready', rows: [row('tsh', 3.09)] },
   { id: 'different', patient: 'self', date: '2026-07-20', source: 'Ручная загрузка', title: 'ТТГ · другой метод', status: 'ready', rows: [row('tsh', 0.32, { unit: 'нг/мл', incomparable: true })] },
+  { id: 'chat-cbc', patient: 'self', date: '2026-11-18', source: 'Чат с терапевтом', title: 'Общий анализ крови', appointment: 'telemed-past', status: 'ready', rows: [row('hb', 129), row('rbc', 4.4), row('wbc', 5.8)] },
   { id: 'child-test', patient: 'child', date: '2026-11-24', source: 'Лаборатория «Город»', title: 'Общий анализ крови', appointment: 'child-lab', status: 'ready', rows: [row('hb', 128, { range: [110, 145] }), row('wbc', 7.2, { range: [5, 14.5] })] },
 ];
 

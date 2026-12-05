@@ -276,3 +276,12 @@
 :root:not([data-theme="dark"]) .paper-home :is(.paper-home-layer-135, .paper-home-layer-145) { box-shadow: rgba(63, 64, 69, .12) 0 18px 32px -2px; outline-color: #eaebed; }
 .paper-home .paper-home-layer-105 { z-index: 1; }
 :root:not([data-theme="dark"]) .paper-home .paper-home-layer-44 { background-image: linear-gradient(in oklab 49.27deg, rgb(57, 159, 174) 38.27%, rgb(136, 197, 206) 96.5%); }
+
+/* «Врач назначил» per Витрина Card/Services (3395:53514): 12px SemiBold label + 12/18 Regular list, tappable cards */
+.paper-home .paper-home-layer-136 { font-size: 12px; line-height: 18px; font-weight: 400; }
+.paper-home .paper-home-layer-137 { font-size: 12px; line-height: 16px; font-weight: 600; }
+.paper-home .paper-home-layer-146 { font-size: 12px; line-height: 18px; font-weight: 400; }
+.paper-home .paper-home-layer-138 .paper-ent-icon { position: static; width: 24px; height: 24px; }
+.paper-home [data-action^="prescription"] { cursor: pointer; }
+.paper-home [data-action^="prescription"]:focus-visible { outline: 2px solid var(--border-brand-normal); outline-offset: 2px; }
+.paper-home .paper-home-layer-137 { display: block; }

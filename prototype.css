@@ -670,3 +670,30 @@ a.order-cta { display: flex; align-items: center; justify-content: center; }
 .section-add .button { min-height: 56px; border-radius: 20px; font-size: 16px; }
 @media (min-width: 560px) and (min-height: 700px) { .section-add { padding-bottom: 34px; } }
 .lab-controls .patient-chips { margin-inline: calc(-1 * var(--screen-gutter)); padding: 0 var(--screen-gutter); }
+.presc-list { display: grid; }
+.presc-row { display: grid; grid-template-columns: 18px 1fr auto; gap: 10px; align-items: start; padding: 12px 0; }
+.presc-row + .presc-row { border-top: 1px solid var(--border-base-normal); }
+.presc-row > .icon { margin-top: 1px; color: var(--content-brand-normal); }
+.presc-row.unavailable > .icon { color: #d46b00; }
+.presc-row span { display: grid; gap: 2px; }
+.presc-row strong { font-size: 15px; line-height: 20px; font-weight: 600; }
+.presc-row small { color: var(--content-base-soft); font-size: 13px; line-height: 16px; }
+.presc-row b { font-size: 15px; font-weight: 600; white-space: nowrap; }
+.sheet-actions .order-cta.brand { color: #fff; }
+/* In-app push */
+.push { position: sticky; top: calc(var(--status-bar-height) + 6px); z-index: 30; display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; margin: 0 8px -76px; padding: 12px; min-height: 70px; border-radius: 22px; background: color-mix(in srgb, var(--background-surface-raised) 92%, transparent); backdrop-filter: blur(20px); box-shadow: 0 10px 30px rgba(0, 0, 0, .18); color: var(--content-base-normal); text-decoration: none; animation: push-in .45s cubic-bezier(.32, .72, 0, 1); }
+.push.leaving { animation: push-out .35s ease-in forwards; }
+.push-app { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; background: var(--background-wrapper-brand-accent-default, #61b7c6); color: #fff; }
+.push strong { display: block; font-size: 14px; line-height: 18px; }
+.push small { display: block; color: var(--content-base-soft); font-size: 13px; line-height: 17px; }
+.push time { align-self: start; color: var(--content-base-soft); font-size: 12px; }
+@keyframes push-in { from { transform: translateY(-120%); opacity: 0; } }
+@keyframes push-out { to { transform: translateY(-120%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .push, .push.leaving { animation: none; } }
+/* Upsell plans (no subscription) */
+.plan-options { display: grid; gap: 8px; margin-top: 16px; }
+.plan-option { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; border: 1px solid var(--border-base-strong); border-radius: 16px; text-align: left; background: var(--background-surface-raised); color: var(--content-base-normal); }
+.plan-option:first-child { border-color: var(--background-level-telemed-accent-normal); }
+.plan-option strong { display: block; font-size: 15px; line-height: 20px; }
+.plan-option small { display: block; color: var(--content-base-soft); font-size: 13px; line-height: 16px; }
+.plan-option b { font-size: 15px; white-space: nowrap; }

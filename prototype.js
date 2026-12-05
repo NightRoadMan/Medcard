@@ -1,6 +1,6 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
-import { homeScreen } from './home-screen.js?v=inner-1';
+import { homeScreen } from './home-screen.js?v=labchips-1';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -336,7 +336,7 @@ function labRows() {
 const sectionAdd = (name, value) => `<div class="section-add">${action(name, `${icon('plus', 20)} Добавить`, 'button primary full', value)}</div>`;
 function labs() {
   return `${titleBar('Анализы', 'medcard')}<div class="content medical-islands">
-    <section class="medical-island lab-controls" aria-label="Фильтры анализов"><div class="context-row"><span>Пациент</span>${action('patient', `${escape(profiles[state.patient].name)}${icon('down', 15)}`, 'text-button')}</div><div class="segmented" aria-label="Как показать анализы">${[['reports', 'Результаты'], ['markers', 'Показатели']].map(([key, label]) => action('lab-mode', label, state.listMode === key ? 'selected' : '', key)).join('')}</div><label class="search-field">${icon('search', 20)}<input type="search" id="lab-search" placeholder="Поиск по анализам и показателям" aria-label="Поиск по анализам и показателям" value="${escape(state.query)}"></label></section>
+    <section class="medical-island lab-controls" aria-label="Фильтры анализов">${patientChipRow()}<div class="segmented" aria-label="Как показать анализы">${[['reports', 'Результаты'], ['markers', 'Показатели']].map(([key, label]) => action('lab-mode', label, state.listMode === key ? 'selected' : '', key)).join('')}</div><label class="search-field">${icon('search', 20)}<input type="search" id="lab-search" placeholder="Поиск по анализам и показателям" aria-label="Поиск по анализам и показателям" value="${escape(state.query)}"></label></section>
     <div id="lab-list">${labRows()}</div>
   </div>${sectionAdd('upload', '', 'Добавить анализ')}`;
 }

@@ -850,3 +850,6 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 .badge.warn, .badge.warn > .icon { color: var(--content-warning-strong); }
 .badge.negative, .badge.negative > .icon { color: var(--content-negative-normal); }
 .badge.neutral { color: var(--content-base-normal); }
+
+/* Patient chips without stroke (Artem 2026-12-05): fill only, active = brand tint. */
+.patient-chip, .patient-chip[aria-pressed="true"] { border-color: transparent; }

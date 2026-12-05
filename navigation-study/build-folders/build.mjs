@@ -24,6 +24,8 @@ adapt('Math.max(120,Math.min(W*.92,H*1.1)*F.scale)','Math.min(W*.95,H*1.1)*F.sca
 adapt('center / cover no-repeat url','center top / cover no-repeat url');
 adapt('Math.max(11,fw*.047)','Math.max(13,fw*.091)');
 adapt('Math.max(10,fw*.039)','Math.max(11,fw*.07)');
+// Keep the shadow within the mobile rail so it fades before the scroll clip.
+adapt('boxShadow:T.shadow','boxShadow:"0 4px 9px -4px rgba(22,39,66,.2)"');
 // Spread the closed stack enough to identify the different scans at mobile size.
 adapt('let x=d*g.fw*.03,y=0','let x=d*g.fw*.075,y=-g.fh*.09');
 // A CSS colour between two background layers must be expressed as a gradient.

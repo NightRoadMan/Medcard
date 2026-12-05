@@ -31,7 +31,7 @@ const state = {
   patient: Object.hasOwn(profiles, saved.patient) ? saved.patient : 'self', recordKinds: [], recordPatients: [], listMode: 'reports', period: '6', query: '',
   edited: saved.edited || {}, uploaded: saved.uploaded || [], updated: saved.updated || {},
   orders: saved.orders || {}, dates: saved.dates || {}, uploadedDocuments: saved.uploadedDocuments || [],
-  seenReports: saved.seenReports || {}, chats: saved.chats || {}, sheetData: null,
+  chats: saved.chats || {}, sheetData: null,
 };
 
 const paths = {
@@ -95,7 +95,7 @@ const patientDocs = (patient = state.patient) => docList().reverse().filter((doc
 const statusMap = { ready: ['Готово', 'good'], processing: ['В обработке', 'neutral'], error: ['В обработке', 'neutral'] };
 
 function persist() {
-  try { localStorage.setItem(storageKey, JSON.stringify({ patient: state.patient, addedProfiles, edited: state.edited, uploaded: state.uploaded, updated: state.updated, orders: state.orders, dates: state.dates, uploadedDocuments: state.uploadedDocuments, chats: state.chats, seenReports: state.seenReports })); } catch { /* The current session still works. */ }
+  try { localStorage.setItem(storageKey, JSON.stringify({ patient: state.patient, addedProfiles, edited: state.edited, uploaded: state.uploaded, updated: state.updated, orders: state.orders, dates: state.dates, uploadedDocuments: state.uploadedDocuments, chats: state.chats })); } catch { /* The current session still works. */ }
 }
 
 function titleBar(title, back = '', right = '') {
@@ -238,19 +238,13 @@ function patientFolder([id, profile], index) {
   const files = [...Object.entries(documents).map(([category, doc]) => ({...doc, category})), ...state.uploadedDocuments].filter(doc => doc.patient === id);
   const total = labs.length + files.length;
   const latest = labs.find((doc) => doc.status === 'ready');
-  const age = latest?.date ? (demoToday - Date.parse(latest.date)) / 864e5 : Infinity;
-  const unread = age >= 0 && age <= recentDays && !state.seenReports[latest.id];
   const name = id === 'self' ? profile.full : profile.name;
   const previews = [...(labs.length ? ['lab'] : []), ...files.map(file => file.category)];
   const types = ['lab', 'conclusion', 'exam', 'document'].filter(type => previews.includes(type)).slice(0, 3);
   const images = types.map(type => type === 'lab' && latest?.id === 'child-test' ? 'child-lab' : type);
   const art = `<family-glass-folder aria-hidden="true" data-name="${escape(name)}" data-count="${total}" data-tone="${index % 3}" data-previews="${images.join(' ')}"></family-glass-folder>`;
-  const open = link('medcard/' + id, art, 'glass-folder', 'Открыть Медкарту · ' + profile.full + '. Файлов: ' + total);
-  const note = latest ? link('report/' + latest.id,
-    '<small>' + (unread ? '<i></i> Новый результат' : 'Последний результат') + '</small><strong>' + escape(latest.title) + '</strong>',
-    'folder-result', 'Открыть результат · ' + profile.full + ' · ' + latest.title)
-    : '<div class="folder-result folder-empty"><small>Результаты</small><strong>Пока нет анализов</strong></div>';
-  return '<li class="folder-item" data-tone="' + (index % 3) + '">' + open + note + '</li>';
+  const open = link('medcard/' + id, art, 'glass-folder', 'Открыть Медкарту · ' + profile.full + '. Документов: ' + total);
+  return '<li class="folder-item">' + open + '</li>';
 }
 
 function folderPreview() {
@@ -673,10 +667,6 @@ function render(move = false) {
   const previousPatientScroll = screen.querySelector('.patient-chips')?.scrollLeft ?? 0;
   const [page, id, sub] = route();
   const record = page === 'order' ? findOrder(id) : ['report', 'original'].includes(page) ? findDoc(id) : null;
-  if (page === 'report' && record?.status === 'ready' && !state.seenReports[id]) {
-    state.seenReports[id] = true;
-    persist();
-  }
   const medicalDocument = page === 'document' ? findMedicalDocument(id) : null;
   const folderPatient = page === 'medcard' && Object.hasOwn(profiles, id) ? id : null;
   const patient = folderPatient || (page === 'order' ? null : record?.patient) || medicalDocument?.patient;

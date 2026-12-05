@@ -467,13 +467,13 @@ button.file-row { width: 100%; border: 0; background: none; font: inherit; color
 .about-count.complete { color: var(--content-positive-strong); }
 
 /* Tab bar = Витрина «Tab Bar - iPhone»: light 439:109521, dark 6635:67995. */
-.tabbar { --tab-fade: #f4f5f6; height: var(--tabbar-height); padding: 16px 0 max(25px, env(safe-area-inset-bottom)); align-items: flex-end; background: linear-gradient(0deg, var(--tab-fade) 0%, color-mix(in srgb, var(--tab-fade) 0%, transparent) 81.553%); }
-:root[data-theme="dark"] .tabbar { --tab-fade: #1a1a1a; }
+.tabbar { height: var(--tabbar-height); padding: 16px 0 max(12px, env(safe-area-inset-bottom)); align-items: flex-end; background: transparent; pointer-events: none; }
 .tabbar::before { content: none; }
-.tabbar-pill { display: flex; align-items: center; width: calc(100% - 42px); flex-shrink: 0; padding: 4px; border-radius: 1000px; overflow: clip; backdrop-filter: blur(8px);
-  /* Figma renders the «Glass Effect» inset shadows as a light rim: white top line, #eeeff1 body, white bottom highlight (sampled from the 439:109521 render). */
-  background: linear-gradient(180deg, #fefefe 0, #f6f8f9 1px, #f1f3f3 3px, #eeeff1 6px, #eeeff1 50px, #f6f8f9 55px, #fdfdff 58px, #fff 59px, #fff 100%); }
-:root[data-theme="dark"] .tabbar-pill { background: var(--background-surface-glass-opacity); box-shadow: inset 0 40px 10px -40px #282828, inset 0 -40px 10px -40px #282828, inset 0 40px 30px -40px #e6e6e6; }
+.tabbar-pill { display: flex; align-items: center; width: calc(100% - 42px); flex-shrink: 0; padding: 4px; border-radius: 1000px; overflow: clip; pointer-events: auto;
+  background: color-mix(in srgb, var(--background-surface-canvas) 94%, transparent);
+  box-shadow: 0 2px 10px rgb(28 34 44 / .1), 0 0 0 1px var(--border-base-normal);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+@media (min-width: 560px) and (min-height: 700px) { .tabbar { padding-bottom: 25px; } }
 .tabbar a { position: relative; display: block; flex: 76 1 0; min-width: 0; width: auto; height: 54px; padding: 0; font-size: 8px; line-height: 10px; font-weight: 500; text-align: center; color: var(--content-base-normal); }
 :root[data-theme="dark"] .tabbar a { font-size: 9px; line-height: 11px; }
 .tabbar a + a { margin-left: -8px; }

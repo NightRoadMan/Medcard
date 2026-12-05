@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="190" viewBox="0 0 240 190">
+  <rect width="240" height="190" fill="#E6F8F1"/>
+  <rect x="12" y="11" width="42" height="42" rx="13" fill="#B5E6D6"/>
+  <g transform="translate(21 20)" fill="none" stroke="#175A52" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6m-5 0v6l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V4m-6 11h8"/></g>
+  <text x="64" y="33" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#175A52">Анализ</text>
+  <text x="65" y="50" font-family="Arial,sans-serif" font-size="14" fill="#175A52">Кровь</text>
+  <rect x="12" y="68" width="216" height="110" rx="13" fill="#fff" opacity=".85"/>
+  <rect x="24" y="93" width="85" height="5" rx="2.5" fill="#B5E6D6"/><rect x="166" y="92" width="33" height="7" rx="3.5" fill="#49B599" opacity=".75"/><rect x="24" y="114" width="107" height="5" rx="2.5" fill="#B5E6D6"/><rect x="166" y="113" width="24" height="7" rx="3.5" fill="#49B599" opacity=".75"/><rect x="24" y="135" width="71" height="5" rx="2.5" fill="#B5E6D6"/><rect x="166" y="134" width="37" height="7" rx="3.5" fill="#49B599" opacity=".75"/><rect x="24" y="156" width="96" height="5" rx="2.5" fill="#B5E6D6"/><rect x="166" y="155" width="29" height="7" rx="3.5" fill="#49B599" opacity=".75"/>
+</svg>

@@ -25,7 +25,7 @@ const demoToday = Date.parse('2026-12-04');
 const storageKey = 'medcard-folder-preview-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { return {}; } })();
 const addedProfiles = saved.addedProfiles || {};
-const profiles = { ...demoProfiles, ...addedProfiles };
+const profiles = { ...demoProfiles, mother: { name: 'Елена', full: 'Елена', subtitle: 'Мама' }, ...addedProfiles };
 const state = {
   patient: Object.hasOwn(profiles, saved.patient) ? saved.patient : 'self', recordKinds: [], recordPatients: [], listMode: 'reports', period: '6', query: '',
   edited: saved.edited || {}, uploaded: saved.uploaded || [], updated: saved.updated || {},
@@ -89,7 +89,7 @@ const rowsOf = (doc) => Object.entries({ ...Object.fromEntries(doc.rows.map((row
 const refOf = (row) => row.incomparable ? null : row.range || markers[row.key].range;
 const unitOf = (row) => row.unit || markers[row.key].unit;
 const stateOf = (row) => { const ref = refOf(row); return !ref ? ['Без референса', 'neutral'] : row.value < ref[0] ? ['Ниже нормы', 'warn'] : row.value > ref[1] ? ['Выше нормы', 'warn'] : ['В норме', 'good']; };
-const patientDocs = () => docList().reverse().filter((doc) => doc.patient === state.patient).sort((a, b) => b.date.localeCompare(a.date));
+const patientDocs = (patient = state.patient) => docList().reverse().filter((doc) => doc.patient === patient).sort((a, b) => b.date.localeCompare(a.date));
 // ТЗ: статусы «В обработке» и «Готово»; при ошибке расшифровка перезапускается сама, статус не меняется.
 const statusMap = { ready: ['Готово', 'good'], processing: ['В обработке', 'neutral'], error: ['В обработке', 'neutral'] };
 
@@ -232,22 +232,49 @@ function recordDays(items, newestFirst) {
   }).join('');
 }
 
+function patientFolder([id, profile], index) {
+  const latest = patientDocs(id).find((doc) => doc.status === 'ready');
+  const age = latest?.date ? (demoToday - Date.parse(latest.date)) / 864e5 : Infinity;
+  const unread = age >= 0 && age <= recentDays && !state.seenReports[latest.id];
+  const name = id === 'self' ? profile.full : profile.name;
+  const face = demoProfiles[id]?.avatar ? avatar(id) : '<span class="folder-monogram">' + escape(name.slice(0, 1)) + '</span>';
+  const owner = escape(profile.subtitle || 'Пациент');
+  const artwork = '<span class="folder-backplate"></span><span class="folder-paper sheet-rear"></span><span class="folder-paper sheet-top"><i></i><i></i><i></i></span>';
+  const front = '<span class="glass-cover"></span><span class="folder-identity"><span class="folder-portrait">' + face + '</span><strong>' + escape(name) + '</strong><small>' + owner + '</small></span>';
+  const open = link('medcard/' + id, artwork + front, 'glass-folder', 'Открыть Медкарту · ' + profile.full);
+  const note = latest ? link('report/' + latest.id,
+    '<small>' + (unread ? '<i></i> Новый результат' : 'Последний результат') + '</small><strong>' + escape(latest.title) + '</strong>',
+    'folder-result', 'Открыть результат · ' + profile.full + ' · ' + latest.title)
+    : '<div class="folder-result folder-empty"><small>Результаты</small><strong>Пока нет анализов</strong></div>';
+  return '<li class="folder-item" data-tone="' + (index % 3) + '">' + open + note + '</li>';
+}
+
 function folderPreview() {
-  const latest = patientDocs().find((doc) => doc.status === 'ready');
-  const daysSinceResult = latest?.date ? (demoToday - Date.parse(latest.date)) / 864e5 : Infinity;
-  const isNew = latest && daysSinceResult <= recentDays && !state.seenReports[latest.id];
-  const patientName = escape(profiles[state.patient].full);
-  const documentIcon = `<span class="folder-file-icon" aria-hidden="true">${icon('file', 22)}</span>`;
-  const detail = latest
-    ? link(`report/${latest.id}`, `${documentIcon}<span class="folder-file-copy"><small>${isNew ? '<i aria-hidden="true"></i> Новый результат' : 'Последний результат'}</small><strong>${escape(latest.title)}</strong></span>${icon('chevron', 16)}`, 'folder-file')
-    : link('labs', `${documentIcon}<span class="folder-file-copy"><small>Анализы</small><strong>Перейти к бланкам</strong></span>${icon('chevron', 16)}`, 'folder-file');
-  return `<section class="record-folder" aria-label="Медкарта пациента ${patientName}">
-    <div class="folder-tab" aria-hidden="true"></div><div class="folder-sheet" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="folder-front">
-      ${link('medcard', `<span class="folder-title"><span class="folder-owner">${patientName}</span><strong>Медкарта</strong></span><span class="folder-open">Открыть ${icon('chevron', 14)}</span>`, 'folder-entry', `Открыть Медкарту, ${profiles[state.patient].full}`)}
-      ${detail}
-    </div>
-  </section>`;
+  return '<section class="family-cards" aria-labelledby="family-heading"><div class="family-heading"><h2 id="family-heading">Медкарты семьи</h2><div class="folder-controls">' +
+    action('folders-prev', icon('back', 16), 'folder-step') + action('folders-next', icon('chevron', 16), 'folder-step') +
+    '</div></div><ul class="folder-rail" aria-label="Папки пациентов">' + Object.entries(profiles).map(patientFolder).join('') + '</ul></section>';
+}
+
+let folderOffset = 0;
+function setupFolderScroll(rail) {
+  const prev = screen.querySelector('[data-action="folders-prev"]');
+  const next = screen.querySelector('[data-action="folders-next"]');
+  prev.setAttribute('aria-label', 'Предыдущие папки');
+  next.setAttribute('aria-label', 'Следующие папки');
+  function sync() {
+    folderOffset = rail.scrollLeft;
+    prev.disabled = rail.scrollLeft < 1;
+    next.disabled = rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1;
+  }
+  rail.scrollLeft = folderOffset;
+  sync();
+  rail.addEventListener('scroll', sync, { passive: true });
+}
+
+function scrollFolders(direction) {
+  const rail = screen.querySelector('.folder-rail');
+  const step = rail.children[1].offsetLeft - rail.children[0].offsetLeft;
+  rail.scrollBy({left: direction * step, behavior: reducedMotion.matches ? 'instant' : 'smooth'});
 }
 
 function records() {
@@ -647,7 +674,8 @@ function render(move = false) {
     persist();
   }
   const medicalDocument = page === 'document' ? findMedicalDocument(id) : null;
-  const patient = (page === 'order' ? null : record?.patient) || medicalDocument?.patient;
+  const folderPatient = page === 'medcard' && Object.hasOwn(profiles, id) ? id : null;
+  const patient = folderPatient || (page === 'order' ? null : record?.patient) || medicalDocument?.patient;
   if (patient && patient !== state.patient) { state.patient = patient; persist(); }
   const views = {
     home: homeScreen, records, medcard, labs, about: aboutPage,
@@ -667,6 +695,8 @@ function render(move = false) {
   shell.classList.toggle('paper-home-active', page === 'home');
   if (root) footer(page === 'medcard' ? 'records' : page);
   screen.innerHTML = views[page]?.() || (outerPages[page] ? outerPage(page) : unavailable());
+  const rail = screen.querySelector('.folder-rail');
+  if (rail) setupFolderScroll(rail);
   const patientChips = screen.querySelector('.patient-chips');
   const activeChip = patientChips?.querySelector('[aria-pressed="true"]');
   if (activeChip) {
@@ -711,6 +741,7 @@ function chooseProfile(id) {
   sheet.close();
   if (state.patient === id) return;
   state.patient = id;
+  if (route()[0] === 'medcard' && route()[1]) history.replaceState(history.state, '', href('medcard/' + id));
   state.query = '';
   persist();
   render();
@@ -781,6 +812,8 @@ function setOrder(id, values) {
   render();
 }
 const actions = {
+  'folders-prev': () => scrollFolders(-1),
+  'folders-next': () => scrollFolders(1),
   close: () => sheet.close(),
   preparation: (id) => {
     const order = findOrder(id);

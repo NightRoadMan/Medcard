@@ -769,3 +769,8 @@ family-glass-folder { display: block; position: relative; isolation: isolate; wi
 .record-filter-more { display: grid; place-items: center; font-size: 9px; font-weight: 700; color: var(--content-base-normal); }
 /* Carousel arrows in the app's circle style (white + stroke); disabled stays muted. */
 .folder-step:not(:disabled) { background: var(--background-surface-base); box-shadow: inset 0 0 0 1px var(--border-base-normal); color: var(--content-base-normal); }
+/* Folder reads as one object: the widget's shadow box sat 4px below the front panel and showed a white strip; one drop shadow on the whole folder instead. */
+family-glass-folder > div > div:nth-child(2) { display: none; }
+family-glass-folder { filter: drop-shadow(0 4px 6px rgb(22 39 66 / .12)); }
+.folder-rail { margin-left: -8px; padding: 6px 0 12px 8px; scroll-padding-left: 8px; }
+.family-cards { padding-bottom: 4px; }

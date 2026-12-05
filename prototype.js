@@ -1,7 +1,7 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=avatars-1';
+import { homeScreen } from './home-screen.js?v=ornament-main-1';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -399,7 +399,7 @@ function aboutPage() {
 
 function reportRow(doc) {
   const [status, tone] = statusMap[doc.status];
-  return fileRow(`report/${doc.id}`, escape(doc.title), `${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')} · <span class="nowrap">${doc.source}</span>`, 'flask', { extra: doc.duplicateOf ? badge(`${icon('copy', 14)}Дубль`, 'warn') : badge(status, tone) });
+  return fileRow(`report/${doc.id}`, contentTitle(doc), `${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')} · <span class="nowrap">${doc.source}</span>`, 'flask', { extra: doc.duplicateOf ? badge(`${icon('copy', 14)}Дубль`, 'warn') : badge(status, tone) });
 }
 
 function labRows() {
@@ -407,11 +407,13 @@ function labRows() {
   if (state.listMode === 'markers') {
     const relevant = [...new Set(patientDocs().filter((doc) => doc.status === 'ready').flatMap((doc) => rowsOf(doc).map((row) => row.key)))];
     const filtered = relevant.filter((id) => `${markers[id].name} ${markers[id].short}`.toLocaleLowerCase('ru').includes(query));
-    return filtered.length ? `<section class="medical-island medical-list" aria-label="Биомаркеры">${filtered.map((id) => {
+    const groups = [...new Set(filtered.map((id) => markers[id].group))];
+    return filtered.length ? `<section class="medical-island medical-list" aria-label="Биомаркеры">${groups.map((group) => `<h3 class="marker-group">${escape(group)}</h3>${filtered.filter((id) => markers[id].group === group).map((id) => {
       const marker = markers[id];
       const measurement = series(id).find((point) => point.doc.date && !point.row.incomparable);
-      return fileRow(`marker/${id}`, marker.name + (id === 'tsh' ? ' (ТТГ)' : ''), measurement ? `${fmt(measurement.row.value)} ${unitOf(measurement.row)} · ${dateText(measurement.doc.date)}` : marker.group, 'trend');
-    }).join('')}</section>` : empty(query ? 'Ничего не найдено' : 'Биомаркеров пока нет', query ? 'Попробуйте другое название.' : 'Они появятся после расшифровки.', 'search');
+      const detail = measurement ? `${fmt(measurement.row.value)} ${unitOf(measurement.row)} · ${ago(measurement.doc.date)}` : 'Нет сопоставимых значений';
+      return link(`marker/${id}`, `${sparkline(id)}<span class="row-text"><strong>${marker.name}${id === 'tsh' ? ' (ТТГ)' : ''}</strong><span>${detail}</span></span>${measurement ? statusShape(measurement.row) : ''}${uiIcon('chevron')}`, 'file-row marker-row');
+    }).join('')}`).join('')}</section>` : empty(query ? 'Ничего не найдено' : 'Биомаркеров пока нет', query ? 'Попробуйте другое название.' : 'Они появятся после расшифровки.', 'search');
   }
   const docs = patientDocs().filter((doc) => `${doc.title} ${doc.source} ${rowsOf(doc).map((row) => `${markers[row.key].name} ${markers[row.key].short}`).join(' ')}`.toLocaleLowerCase('ru').includes(query));
   return docs.length ? `<section class="medical-island medical-list" aria-label="Результаты анализов">${docs.map(reportRow).join('')}</section>` : empty(query ? 'Ничего не найдено' : 'Анализов пока нет', query ? 'Попробуйте другое название.' : 'Добавьте файл с результатами.', 'search');
@@ -615,6 +617,44 @@ function duplicateInformer(doc) {
 }
 const privacyInformer = () => `<div class="informer">${icon('shield', 20)}<p><strong>Перед расшифровкой скрываем ваше имя и контакты.</strong> Бланк видите только вы и врачи, которым вы его покажете.</p></div>`;
 const uploadFormats = '<p class="upload-formats">PDF, JPG, PNG или HEIC · до 50 МБ · до 10 страниц</p>';
+
+// DEMO (Ornament study): how old a value is, status by shape, a sparkline with the normal band.
+function ago(date) {
+  if (!date) return 'дата не указана';
+  const days = Math.max(0, Math.round((demoToday - Date.parse(date)) / 864e5));
+  if (days === 0) return 'сегодня';
+  if (days < 31) return `${days} дн. назад`;
+  if (days < 365) return `${Math.round(days / 30.4)} мес. назад`;
+  return `${Math.round(days / 365)} г. назад`;
+}
+function statusShape(row) {
+  const [label, tone] = stateOf(row);
+  const kind = tone === 'good' ? 'ok' : label === 'Выше нормы' ? 'high' : label === 'Ниже нормы' ? 'low' : 'none';
+  const glyph = kind === 'high' ? '<path d="M6 1.5 11 10H1z"/>' : kind === 'low' ? '<path d="M6 10.5 1 2h10z"/>' : '<circle cx="6" cy="6" r="4.5"/>';
+  return `<span class="status-shape ${kind}" role="img" aria-label="${label}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">${glyph}</svg></span>`;
+}
+function sparkline(key) {
+  const points = series(key).filter((p) => p.doc.date && !p.row.incomparable).sort((a, b) => a.doc.date.localeCompare(b.doc.date)).slice(-6);
+  if (!points.length) return '<span class="spark"></span>';
+  const ref = refOf(points[points.length - 1].row);
+  const values = points.map((p) => p.row.value).concat(ref || []);
+  let lo = Math.min(...values), hi = Math.max(...values);
+  if (ref) { const span = ref[1] - ref[0]; lo = Math.min(lo, ref[0] - span * .45); hi = Math.max(hi, ref[1] + span * .45); }
+  const pad = (hi - lo || hi || 1) * .12; lo -= pad; hi += pad;
+  const W = 56, H = 32, y = (v) => (H - 3 - (v - lo) / (hi - lo) * (H - 6)).toFixed(1), x = (i) => (points.length === 1 ? W / 2 : 4 + i * (W - 8) / (points.length - 1)).toFixed(1);
+  const band = ref ? `<rect x="0" y="${y(ref[1])}" width="${W}" height="${(y(ref[0]) - y(ref[1])).toFixed(1)}" class="spark-band"/><rect x="0" y="${y(ref[1])}" width="${W}" height="${(y(ref[0]) - y(ref[1])).toFixed(1)}" fill="url(#spark-hatch)"/>` : '';
+  const line = points.length > 1 ? `<polyline points="${points.map((p, i) => `${x(i)},${y(p.row.value)}`).join(' ')}" class="spark-line"/>` : '';
+  const last = points[points.length - 1]; const kind = stateOf(last.row)[1] === 'good' ? 'ok' : refOf(last.row) ? 'out' : 'none';
+  return `<span class="spark" aria-hidden="true"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><pattern id="spark-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" class="spark-hatch"/></pattern></defs>${band}${line}<circle cx="${x(points.length - 1)}" cy="${y(last.row.value)}" r="3" class="spark-dot ${kind}"/></svg></span>`;
+}
+// Report title by what is inside («ТТГ, ферритин и ещё 3»), like Ornament's documents.
+function contentTitle(doc) {
+  const rows = rowsOf(doc); if (!rows.length || doc.status !== 'ready') return escape(doc.title);
+  const take = rows.length === 3 ? 3 : 2;
+  const names = rows.slice(0, take).map((row, i) => { const n = markers[row.key].short; return i && n !== n.toUpperCase() ? n.toLocaleLowerCase('ru') : n; });
+  const rest = rows.length - take;
+  return escape((rest > 0 ? names.join(', ') : names.slice(0, -1).join(', ') + (names.length > 1 ? ' и ' : '') + names[names.length - 1]) + (rest > 0 ? ` и ещё ${rest}` : ''));
+}
 
 function series(key) {
   return patientDocs().filter((doc) => doc.status === 'ready').flatMap((doc) => rowsOf(doc).filter((row) => row.key === key).map((row) => ({ doc, row })));

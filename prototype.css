@@ -875,3 +875,22 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 
 /* Avatars sit on white so the chip tint never shows through the illustration (Artem 2026-12-05). */
 .avatar { background: #fff; }
+/* DEMO (Ornament study): biomarker rows with sparkline, status shape and panel groups. */
+.marker-group { margin: 16px 0 4px; color: var(--content-base-light); font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.marker-group:first-child { margin-top: 4px; }
+.marker-row { gap: 12px; }
+.marker-row .spark { display: block; flex-shrink: 0; width: 56px; height: 32px; border-radius: 8px; background: var(--background-level-base-tint-normal); overflow: hidden; }
+.spark-band { fill: var(--background-level-positive-tint-normal); }
+.spark-hatch { stroke: color-mix(in srgb, var(--content-positive-normal) 45%, transparent); stroke-width: 1; }
+.spark-line { fill: none; stroke: var(--content-base-soft); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.spark-dot { stroke: var(--background-surface-raised); stroke-width: 1.5; }
+.spark-dot.ok { fill: var(--content-positive-normal); }
+.spark-dot.out { fill: var(--content-warning-strong); }
+.spark-dot.none { fill: var(--content-base-light); }
+.status-shape { display: grid; place-items: center; flex-shrink: 0; width: 16px; height: 16px; }
+.status-shape.ok svg { fill: var(--content-positive-normal); }
+.status-shape.high svg, .status-shape.low svg { fill: var(--content-warning-strong); }
+.status-shape.none svg { fill: none; stroke: var(--content-base-light); stroke-width: 1.5; }
+.marker-group + .file-row { border-top: 0; }
+:root[data-theme="dark"] .spark-band { fill: color-mix(in srgb, var(--content-positive-normal) 18%, transparent); }
+:root[data-theme="dark"] .spark-hatch { stroke: color-mix(in srgb, var(--content-positive-normal) 30%, transparent); }

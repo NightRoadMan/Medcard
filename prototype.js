@@ -1,7 +1,7 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=folders-3';
+import { homeScreen } from './home-screen.js?v=folders-4';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -124,7 +124,7 @@ function patientChipRow() {
 
 function mainHead(section) {
   if (recordsView() === 'folders') {
-    if (section === 'records') return `<header class="main-head folder-page-title"><h1>Мои записи</h1><label class="search-field record-search">${icon('search', 20)}<input type="search" id="record-search" placeholder="Врач, клиника, анализ" aria-label="Поиск по записям" value="${escape(state.recordQuery)}"></label></header>`;
+    if (section === 'records') return `<header class="main-head folder-page-title"><h1>Мои записи</h1></header>`;
     return `<header class="main-head family-head folder-medcard-head">
     <div class="folder-back-row">${link('records', `${headerIcon('back')} Мои записи`, 'folder-back')}</div>
     <h1>Медкарта</h1>${patientChipRow()}
@@ -1034,14 +1034,6 @@ document.addEventListener('click', (event) => {
 });
 
 document.addEventListener('input', (event) => {
-  if (event.target.id === 'record-search') {
-    const hadQuery = !!state.recordQuery.trim();
-    state.recordQuery = event.target.value;
-    // Folders hide while searching; otherwise only the list changes so the field keeps focus.
-    if (hadQuery !== !!state.recordQuery.trim()) { render(); const input = screen.querySelector('#record-search'); input?.focus(); input?.setSelectionRange(input.value.length, input.value.length); return; }
-    records.listOnly = true; document.querySelector('#record-list').innerHTML = records(); records.listOnly = false;
-    return;
-  }
   if (event.target.id === 'lab-search') { state.query = event.target.value; document.querySelector('#lab-list').innerHTML = labRows(); }
 });
 
@@ -1138,7 +1130,7 @@ function setRecordsView(view) {
 const demoScenarios = [
   { id: 'home', title: 'Главная: «Врач назначил»', text: 'Назначения из заключения врача. Тап по карточке собирает корзину; анализ, которого нет в городе, остаётся в ней с пометкой.', go: 'home', run: 'prescription', cta: 'Открыть назначения' },
   { id: 'records', title: 'Мои записи', text: 'Объединённый раздел с Медкартой. Заявка, предстоящие и прошедшие записи: у каждой статус, фото, строка контекста и одна CTA.', go: 'records', view: 'tabs', match: ['records', 'order'] },
-  { id: 'folders', title: 'Вариант B: папки семьи', text: 'Предложение дизайнера вместо вкладок Записи/Медкарта: папка Медкарты на каждого члена семьи, на папке статус и что пришло последним. Поиск по записям в шапке.', go: 'records', view: 'folders', cta: 'Показать вариант B' },
+  { id: 'folders', title: 'Вариант B: папки семьи', text: 'Предложение дизайнера вместо вкладок Записи/Медкарта: папка Медкарты на каждого члена семьи, на папке статус и что пришло последним.', go: 'records', view: 'folders', cta: 'Показать вариант B' },
   { id: 'lab', title: 'Результаты от лаборатории', text: 'Лаборатория присылает бланк, он сам уходит на расшифровку. Пуш «Пришли результаты», через 6 секунд — «Расшифровка готова».', go: 'order/checkup', run: 'demo-results', value: 'checkup', cta: 'Запустить' },
   { id: 'report', title: 'Анализ и ИИ-комментарий', text: 'Робот подсвечивает показатели вне нормы, говорит, что делать дальше, и предлагает апсейл: чат с врачом, запись, регулярная сдача.', go: 'report/nov', match: ['report'] },
   { id: 'marker', title: 'Показатель и динамика', text: 'ТТГ из всех источников: график с нормой, периоды, история, значения без даты и в других единицах отдельно.', go: 'marker/tsh', match: ['marker'] },

@@ -1,7 +1,7 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=folders-1';
+import { homeScreen } from './home-screen.js?v=folders-2';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -38,7 +38,7 @@ function syncViewProfiles() {
 }
 syncViewProfiles();
 const state = {
-  patient: Object.hasOwn(profiles, saved.patient) ? saved.patient : 'self', recordKinds: [], recordPatients: [], listMode: 'reports', period: '6', query: '',
+  patient: Object.hasOwn(profiles, saved.patient) ? saved.patient : 'self', recordKinds: [], recordPatients: [], recordQuery: '', listMode: 'reports', period: '6', query: '',
   edited: saved.edited || {}, uploaded: saved.uploaded || [], updated: saved.updated || {},
   orders: saved.orders || {}, dates: saved.dates || {}, uploadedDocuments: saved.uploadedDocuments || [],
   chats: saved.chats || {}, sheetData: null,
@@ -122,13 +122,9 @@ function patientChipRow() {
   </div>`;
 }
 
-const viewToggle = () => {
-  const folders = recordsView() === 'folders';
-  return `<button type="button" class="view-toggle" data-action="records-view" aria-label="${folders ? 'Показать вкладками Записи и Медкарта' : 'Показать папками семьи'}" title="Сменить вид">${icon(folders ? 'tabs' : 'folder', 20)}</button>`;
-};
 function mainHead(section) {
   if (recordsView() === 'folders') {
-    if (section === 'records') return `<header class="main-head folder-page-title"><h1>Мои записи</h1>${viewToggle()}</header>`;
+    if (section === 'records') return `<header class="main-head folder-page-title"><h1>Мои записи</h1><label class="search-field record-search">${icon('search', 20)}<input type="search" id="record-search" placeholder="Врач, клиника, анализ" aria-label="Поиск по записям" value="${escape(state.recordQuery)}"></label></header>`;
     return `<header class="main-head family-head folder-medcard-head">
     <div class="folder-back-row">${link('records', `${headerIcon('back')} Мои записи`, 'folder-back')}</div>
     <h1>Медкарта</h1>${patientChipRow()}
@@ -138,7 +134,7 @@ function mainHead(section) {
     key === section ? `<h1><a href="${href(key)}" aria-current="page">${title}</a></h1>` : `<a href="${href(key)}">${title}</a>`
   ).join('');
   return `<header class="main-head family-head">
-    <div class="section-switch-row"><nav class="section-switch" aria-label="Разделы">${sections}</nav>${viewToggle()}</div>
+    <nav class="section-switch" aria-label="Разделы">${sections}</nav>
     ${section === 'medcard' ? patientChipRow() : ''}
   </header>`;
 }
@@ -273,7 +269,9 @@ function patientFolder([id, profile], index) {
   const badge = pending ? `<span class="folder-badge neutral">В обработке: ${pending}</span>` : fresh ? `<span class="folder-badge">Новое: ${fresh}</span>` : '';
   const art = `<family-glass-folder aria-hidden="true" data-name="${escape(name)}" data-count="${total}" data-tone="${index % 3}" data-previews="${images.join(' ')}"></family-glass-folder>`;
   const label = `Открыть Медкарту · ${profile.full}. Документов: ${total}${pending ? `. В расшифровке: ${pending}` : fresh ? `. Новых результатов: ${fresh}` : ''}`;
-  return `<li class="folder-item">${link('medcard/' + id, art + badge, 'glass-folder', label)}</li>`;
+  const last = [...labs, ...files].filter((doc) => doc.date).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const caption = last ? `<span class="folder-last">Последнее: ${escape(last.title)}, ${dateText(last.date)}</span>` : '<span class="folder-last">Пока пусто: загрузите первый документ</span>';
+  return `<li class="folder-item">${link('medcard/' + id, art + badge, 'glass-folder', `${label}. ${last ? `Последнее: ${last.title}, ${dateText(last.date)}` : 'Пока пусто'}`)}${caption}</li>`;
 }
 function folderPreview() {
   // Improvement: the last tile adds a family member, same as «+» in the patient chips.
@@ -304,7 +302,9 @@ function scrollFolders(direction) {
 function records() {
   const { recordKinds, recordPatients } = state;
   // Realistic demo list (Artem): 1 request, 3 upcoming, 3 past. Hidden edge cases stay reachable from Медкарта.
-  const list = appointments.map((item) => findOrder(item.id)).filter((item) => !item.listHidden &&
+  const query = recordsView() === 'folders' ? state.recordQuery.trim().toLocaleLowerCase('ru') : '';
+  const matches = (item) => !query || [item.listTitle, item.title, item.doctor, item.specialty, item.place, item.status, profiles[item.patient]?.full, ...(item.tests || [])].some((text) => text?.toLocaleLowerCase('ru').includes(query));
+  const list = appointments.map((item) => findOrder(item.id)).filter((item) => !item.listHidden && matches(item) &&
     (!recordPatients.length || recordPatients.includes(item.patient)) &&
     (!recordKinds.length || recordKinds.includes(item.type)));
   // «Заявки» holds one card: the newest request still waiting for the clinic.
@@ -322,10 +322,11 @@ function records() {
       <ol class="record-days" role="list">${recordDays(items, key !== 'upcoming')}</ol>
     </section>`;
   }).join('');
-  return `${mainHead('records')}<div class="content records">${recordsView() === 'folders' ? folderPreview() : ''}${timeline
+  const list_ = timeline
     ? `<div class="record-timeline">${timeline}</div>`
-    : `<div class="record-heading">${filter}</div>${empty('Записей пока нет', 'Выберите другой фильтр или пациента.', 'calendar')}`
-  }</div>`;
+    : `<div class="record-heading">${filter}</div>${query ? empty('Ничего не нашли', `По запросу «${escape(state.recordQuery.trim())}» записей нет. Попробуйте фамилию врача или название клиники.`, 'search') : empty('Записей пока нет', 'Выберите другой фильтр или пациента.', 'calendar')}`;
+  if (records.listOnly) return list_;
+  return `${mainHead('records')}<div class="content records">${recordsView() === 'folders' && !query ? folderPreview() : ''}<div id="record-list">${list_}</div></div>`;
 }
 
 const medcardIllustration = (kind) => `<span class="medcard-illustration"><img src="./assets/medcard-${kind}.webp" width="68" height="68" alt=""></span>`;
@@ -845,7 +846,6 @@ const actions = {
   'choose-profile': chooseProfile,
   'folders-prev': () => scrollFolders(-1),
   'folders-next': () => scrollFolders(1),
-  'records-view': () => setRecordsView(recordsView() === 'folders' ? 'tabs' : 'folders'),
   'add-profile': () => {
     openSheet('Добавить пациента', `<form id="add-profile-form" class="form-stack"><label>Имя<input name="name" autocomplete="off" maxlength="60" pattern=".*\\S.*" required autofocus></label><button class="button primary full" type="submit">Добавить</button></form>`);
     sheet.querySelector('[name="name"]').focus();
@@ -1034,6 +1034,14 @@ document.addEventListener('click', (event) => {
 });
 
 document.addEventListener('input', (event) => {
+  if (event.target.id === 'record-search') {
+    const hadQuery = !!state.recordQuery.trim();
+    state.recordQuery = event.target.value;
+    // Folders hide while searching; otherwise only the list changes so the field keeps focus.
+    if (hadQuery !== !!state.recordQuery.trim()) { render(); const input = screen.querySelector('#record-search'); input?.focus(); input?.setSelectionRange(input.value.length, input.value.length); return; }
+    records.listOnly = true; document.querySelector('#record-list').innerHTML = records(); records.listOnly = false;
+    return;
+  }
   if (event.target.id === 'lab-search') { state.query = event.target.value; document.querySelector('#lab-list').innerHTML = labRows(); }
 });
 
@@ -1123,14 +1131,14 @@ function setRecordsView(view) {
   if (route()[0] === 'medcard' && route()[1] && !Object.hasOwn(profiles, route()[1])) history.replaceState(history.state, '', href('medcard'));
   render();
   renderDemoPanel();
-  screen.querySelector('[data-action="records-view"]')?.focus({ preventScroll: true });
-  showNote(view === 'folders' ? 'Вид: папки семьи' : 'Вид: вкладки Записи и Медкарта');
+  showNote(view === 'folders' ? 'Вариант B: папки семьи' : 'Вариант A: вкладки Записи и Медкарта');
 }
 
 // ---- Demo panel (desktop, right of the phone): scenarios with a short description, entry points and modes ----
 const demoScenarios = [
   { id: 'home', title: 'Главная: «Врач назначил»', text: 'Назначения из заключения врача. Тап по карточке собирает корзину; анализ, которого нет в городе, остаётся в ней с пометкой.', go: 'home', run: 'prescription', cta: 'Открыть назначения' },
-  { id: 'records', title: 'Мои записи', text: 'Объединённый раздел с Медкартой. Заявка, предстоящие и прошедшие записи: у каждой статус, фото, строка контекста и одна CTA. Вид «Папки»: сверху папка Медкарты на каждого члена семьи вместо вкладок.', go: 'records', match: ['records', 'order'] },
+  { id: 'records', title: 'Мои записи', text: 'Объединённый раздел с Медкартой. Заявка, предстоящие и прошедшие записи: у каждой статус, фото, строка контекста и одна CTA.', go: 'records', view: 'tabs', match: ['records', 'order'] },
+  { id: 'folders', title: 'Вариант B: папки семьи', text: 'Предложение дизайнера вместо вкладок Записи/Медкарта: папка Медкарты на каждого члена семьи, на папке статус и что пришло последним. Поиск по записям в шапке.', go: 'records', view: 'folders', cta: 'Показать вариант B' },
   { id: 'lab', title: 'Результаты от лаборатории', text: 'Лаборатория присылает бланк, он сам уходит на расшифровку. Пуш «Пришли результаты», через 6 секунд — «Расшифровка готова».', go: 'order/checkup', run: 'demo-results', value: 'checkup', cta: 'Запустить' },
   { id: 'report', title: 'Анализ и ИИ-комментарий', text: 'Робот подсвечивает показатели вне нормы, говорит, что делать дальше, и предлагает апсейл: чат с врачом, запись, регулярная сдача.', go: 'report/nov', match: ['report'] },
   { id: 'marker', title: 'Показатель и динамика', text: 'ТТГ из всех источников: график с нормой, периоды, история, значения без даты и в других единицах отдельно.', go: 'marker/tsh', match: ['marker'] },
@@ -1142,11 +1150,11 @@ const demoScenarios = [
 function demoPanel() {
   const noSub = localStorage.getItem('medcard-demo-nosub') === '1';
   const [page, id] = route();
-  const current = demoScenarios.find((sc) => sc.go === `${page}${id ? `/${id}` : ''}`) || demoScenarios.find((sc) => sc.match?.includes(page));
+  const current = demoScenarios.find((sc) => sc.go === `${page}${id ? `/${id}` : ''}` && (!sc.view || sc.view === recordsView())) || demoScenarios.find((sc) => sc.match?.includes(page));
   const seg = (name, options, value) => `<div class="demo-seg" role="group">${options.map(([v, label]) => `<button type="button" data-demo-mode="${name}" data-value="${v}" aria-pressed="${v === value}">${label}</button>`).join('')}</div>`;
   return `<h2>Сценарии демо</h2>
     <div class="demo-modes">
-      <div><span>Мои записи</span>${seg('view', [['tabs', 'Вкладки'], ['folders', 'Папки']], recordsView())}</div>
+      <div><span>Вариант экрана</span>${seg('view', [['tabs', 'A · Вкладки'], ['folders', 'B · Папки']], recordsView())}</div>
       <div><span>Чат с врачом</span>${seg('sub', [['0', 'Был'], ['1', 'Не было']], noSub ? '1' : '0')}</div>
       <div><span>Пациент</span>${seg('patient', Object.entries(profiles).map(([key, p]) => [key, p.full]), state.patient)}</div>
     </div>
@@ -1169,6 +1177,7 @@ demoAside.addEventListener('click', (event) => {
   if (mode?.dataset.demoMode === 'patient') { state.patient = mode.dataset.value; persist(); render(); renderDemoPanel(); return; }
   if (!scenario) return;
   if (sheet.open) sheet.close();
+  if (scenario.view && recordsView() !== scenario.view) setRecordsView(scenario.view);
   if (scenario.id === 'lab') {
     // replayable: put the order back to «upcoming» before the lab «sends» the blank again
     delete state.orders.checkup; state.uploaded = state.uploaded.filter((doc) => doc.id !== 'checkup-doc'); delete state.updated['checkup-doc']; persist();

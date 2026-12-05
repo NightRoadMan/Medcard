@@ -1,7 +1,7 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=bio-1';
+import { homeScreen } from './home-screen.js?v=labs-title-1';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -45,7 +45,7 @@ const state = {
 };
 
 const paths = {
-  up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6',
+  'arrow-up': 'M12 19V5M6 11l6-6 6 6', 'arrow-down': 'M12 5v14M6 13l6 6 6-6',
   shield: 'M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6l-7-3Zm-3 9 2 2 4-4', copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   back: 'm15 19-7-7 7-7', chevron: 'm9 6 6 6-6 6', down: 'm6 9 6 6 6-6', close: 'm6 6 12 12M18 6 6 18',
   person: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
@@ -86,7 +86,7 @@ const link = (dest, content, cls = '', label = '') => `<a href="${href(dest)}" c
 const action = (name, content, cls = '', data = '', hasDialog = false) => `<button type="button" class="${cls}" data-action="${name}"${data ? ` data-value="${escape(data)}"` : ''}${hasDialog ? ' aria-haspopup="dialog"' : ''}>${content}</button>`;
 const button = (dest, content, type = 'primary') => link(dest, content, `button ${type}`);
 // Status tag = Tags · Small · Secondary from 📱 APP UI Kit (24px pill, tint background, 13/16 SemiBold). One icon per meaning.
-const badgeIcons = { 'Готово': 'check', 'В норме': 'check', 'В обработке': 'clock', 'Выше нормы': 'up', 'Ниже нормы': 'down' };
+const badgeIcons = { 'Готово': 'check', 'В норме': 'check', 'В обработке': 'clock', 'Выше нормы': 'arrow-up', 'Ниже нормы': 'arrow-down' };
 const badge = (content, tone = 'neutral') => `<span class="badge ${tone}">${!content.includes('<') && badgeIcons[content] ? icon(badgeIcons[content], 14) : ''}${content}</span>`;
 const sectionHead = (title, right = '') => `<div class="section-head"><h2>${title}</h2>${right}</div>`;
 const empty = (title, details, glyph = 'folder') => `<div class="empty">${icon(glyph, 26)}<h2>${title}</h2><p>${details}</p></div>`;
@@ -113,6 +113,14 @@ function persist() {
 
 function titleBar(title, back = '', right = '') {
   return `<header class="topbar"><div class="topbar-leading">${back ? `<a class="circle back" href="${href(back)}" data-back aria-label="Назад">${headerIcon('back')}</a>` : ''}</div><h1>${title}</h1><div class="topbar-trailing">${right}</div></header>`;
+}
+
+// Patient picker in a title, like the city on Home («Запись в клиники Нижнего Новгорода ⌄», Artem 2026-12-05).
+const genitive = (name) => /[кгхжшчщ]а$/i.test(name) ? name.slice(0, -1) + 'и' : /а$/i.test(name) ? name.slice(0, -1) + 'ы' : /я$/i.test(name) ? name.slice(0, -1) + 'и' : name;
+function titlePatient() {
+  const profile = profiles[state.patient];
+  const name = state.patient === 'self' ? profile.full : profile.name;
+  return `<button type="button" class="title-patient" data-action="patient" aria-haspopup="dialog" aria-label="Пациент: ${escape(profile.full)}. Сменить">${escape(genitive(name))}<svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>`;
 }
 
 function patientChipRow() {
@@ -412,7 +420,7 @@ function labRows() {
 // «+ Добавить» inside each Медкарта section, pinned to the bottom like the Медкарта button.
 const sectionAdd = (name, value) => `<div class="section-add">${action(name, `${icon('plus', 20)} Добавить`, 'button primary full', value)}</div>`;
 function labs() {
-  return `<div class="pinned-head">${titleBar('Анализы', 'medcard')}${patientChipRow()}</div><div class="content medical-islands">
+  return `<div class="pinned-head">${titleBar(`Анализы ${titlePatient()}`, 'medcard')}</div><div class="content medical-islands">
     <section class="medical-island lab-controls" aria-label="Фильтры анализов"><div class="segmented" aria-label="Как показать анализы">${[['reports', 'Результаты'], ['markers', 'Биомаркеры']].map(([key, label]) => action('lab-mode', label, state.listMode === key ? 'selected' : '', key)).join('')}</div><label class="search-field">${icon('search', 20)}<input type="search" id="lab-search" placeholder="Поиск по анализам и биомаркерам" aria-label="Поиск по анализам и биомаркерам" value="${escape(state.query)}"></label></section>
     <div id="lab-list">${labRows()}</div>
   </div>${sectionAdd('upload', '', 'Добавить анализ')}`;

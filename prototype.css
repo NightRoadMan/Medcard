@@ -857,3 +857,8 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 .lab-controls .segmented { gap: 0; padding: 0; border-radius: 16px; background: var(--background-wrapper-base-tint-default); }
 .lab-controls .segmented button { min-height: 36px; padding: 8px 12px; border: 1px solid transparent; border-radius: 16px; color: var(--content-base-normal); font-size: 14px; font-weight: 600; line-height: 16px; box-shadow: none; }
 .lab-controls .segmented .selected { background: var(--background-wrapper-controls-base); border-color: var(--border-base-normal); box-shadow: none; }
+
+/* «Анализы Александры ⌄»: patient picker inside the title, brand colour like the city on Home. */
+.title-patient { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; color: var(--content-brand-strong); cursor: pointer; }
+.title-patient svg { flex-shrink: 0; margin-top: 2px; }
+.pinned-head:not(:has(.patient-chips)) { padding-bottom: 4px; }

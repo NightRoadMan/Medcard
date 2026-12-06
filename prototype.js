@@ -1,7 +1,7 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=folders-art-2';
+import { homeScreen } from './home-screen.js?v=folders-default-1';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -27,9 +27,10 @@ const storageKey = 'medcard-prototype-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { return {}; } })();
 const addedProfiles = saved.addedProfiles || {};
 const profiles = { ...demoProfiles, ...addedProfiles };
-// «Мои записи» view (Artem, 2026-12-05): 'tabs' = Записи/Медкарта segment, 'folders' = family folders from the ChatGPT study.
-const viewKey = 'medcard-records-view';
-const recordsView = () => localStorage.getItem(viewKey) === 'folders' ? 'folders' : 'tabs';
+// «Мои записи» view: 'folders' = family folders (variant A, default since Artem 2026-12-06), 'tabs' = Записи/Медкарта segment (variant B).
+// New key so browsers that saved 'tabs' while it was the default open the folders too.
+const viewKey = 'medcard-records-view-2';
+const recordsView = () => localStorage.getItem(viewKey) === 'tabs' ? 'tabs' : 'folders';
 const demoMother = { name: 'Елена', full: 'Елена', subtitle: 'Мама' };
 function syncViewProfiles() {
   // The folder view shows a third, empty family member so the carousel has something to scroll.
@@ -1179,14 +1180,14 @@ function setRecordsView(view) {
   if (route()[0] === 'medcard' && route()[1] && !Object.hasOwn(profiles, route()[1])) history.replaceState(history.state, '', href('medcard'));
   render();
   renderDemoPanel();
-  showNote(view === 'folders' ? 'Вариант B: папки семьи' : 'Вариант A: вкладки Записи и Медкарта');
+  showNote(view === 'folders' ? 'Вариант A: папки семьи' : 'Вариант B: вкладки Записи и Медкарта');
 }
 
 // ---- Demo panel (desktop, right of the phone): scenarios with a short description, entry points and modes ----
 const demoScenarios = [
   { id: 'home', title: 'Главная: «Врач назначил»', text: 'Назначения из заключения врача. Тап по карточке собирает корзину; анализ, которого нет в городе, остаётся в ней с пометкой.', go: 'home', run: 'prescription', cta: 'Открыть назначения' },
-  { id: 'records', title: 'Мои записи', text: 'Объединённый раздел с Медкартой. Заявка, предстоящие и прошедшие записи: у каждой статус, фото, строка контекста и одна CTA.', go: 'records', view: 'tabs', match: ['records', 'order'] },
-  { id: 'folders', title: 'Вариант B: папки семьи', text: 'Предложение дизайнера вместо вкладок Записи/Медкарта: папка Медкарты на каждого члена семьи, на папке статус.', go: 'records', view: 'folders', cta: 'Показать вариант B' },
+  { id: 'records', title: 'Мои записи', text: 'Объединённый раздел с Медкартой: папка Медкарты на каждого члена семьи со счётчиком новых, ниже заявка, предстоящие и прошедшие записи с одной CTA.', go: 'records', view: 'folders', match: ['records', 'order'] },
+  { id: 'tabs', title: 'Вариант B: вкладки', text: 'Альтернатива папкам: сегмент Записи/Медкарта в шапке, Медкарта открывается отдельной вкладкой.', go: 'records', view: 'tabs', cta: 'Показать вариант B' },
   { id: 'lab', title: 'Результаты от лаборатории', text: 'Лаборатория присылает бланк, он сам уходит на расшифровку. Пуш «Пришли результаты», через 6 секунд — «Расшифровка готова».', go: 'order/checkup', run: 'demo-results', value: 'checkup', cta: 'Запустить' },
   { id: 'report', title: 'Анализ и ИИ-комментарий', text: 'Робот подсвечивает биомаркеры вне нормы, говорит, что делать дальше, и предлагает апсейл: чат с врачом, запись, регулярная сдача.', go: 'report/nov', match: ['report'] },
   { id: 'marker', title: 'Биомаркер и динамика', text: 'ТТГ из всех источников: график с нормой, периоды, история, значения без даты и в других единицах отдельно.', go: 'marker/tsh', match: ['marker'] },
@@ -1202,7 +1203,7 @@ function demoPanel() {
   const seg = (name, options, value) => `<div class="demo-seg" role="group">${options.map(([v, label]) => `<button type="button" data-demo-mode="${name}" data-value="${v}" aria-pressed="${v === value}">${label}</button>`).join('')}</div>`;
   return `<div class="demo-head"><h2>Сценарии демо</h2><button type="button" class="demo-close" data-demo-close aria-label="Закрыть сценарии">${icon('close', 18)}</button></div>
     <div class="demo-modes">
-      <div><span>Вариант экрана</span>${seg('view', [['tabs', 'A · Вкладки'], ['folders', 'B · Папки']], recordsView())}</div>
+      <div><span>Вариант экрана</span>${seg('view', [['folders', 'A · Папки'], ['tabs', 'B · Вкладки']], recordsView())}</div>
       <div><span>Чат с врачом</span>${seg('sub', [['0', 'Был'], ['1', 'Не было']], noSub ? '1' : '0')}</div>
       <div><span>Пациент</span>${seg('patient', Object.entries(profiles).map(([key, p]) => [key, p.full]), state.patient)}</div>
     </div>

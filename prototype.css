@@ -894,3 +894,8 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 .marker-group + .file-row { border-top: 0; }
 :root[data-theme="dark"] .spark-band { fill: color-mix(in srgb, var(--content-positive-normal) 18%, transparent); }
 :root[data-theme="dark"] .spark-hatch { stroke: color-mix(in srgb, var(--content-positive-normal) 30%, transparent); }
+
+/* Demo panel: with 4 patients the patient switch wraps under its label instead of widening the panel (2026-12-07). */
+.demo-modes { grid-template-columns: minmax(0, 1fr); }
+.demo-modes > div { flex-wrap: wrap; min-width: 0; }
+.demo-seg { flex-wrap: wrap; max-width: 100%; min-width: 0; }

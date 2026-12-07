@@ -1,7 +1,7 @@
 import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=folders-default-1';
+import { homeScreen } from './home-screen.js?v=family-count-1';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -26,16 +26,29 @@ const demoToday = Date.parse('2026-12-04');
 const storageKey = 'medcard-prototype-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { return {}; } })();
 const addedProfiles = saved.addedProfiles || {};
-const profiles = { ...demoProfiles, ...addedProfiles };
+const profiles = { ...addedProfiles };
 // «Мои записи» view: 'folders' = family folders (variant A, default since Artem 2026-12-06), 'tabs' = Записи/Медкарта segment (variant B).
 // New key so browsers that saved 'tabs' while it was the default open the folders too.
 const viewKey = 'medcard-records-view-2';
 const recordsView = () => localStorage.getItem(viewKey) === 'tabs' ? 'tabs' : 'folders';
-const demoMother = { name: 'Елена', full: 'Елена', subtitle: 'Мама' };
+// Demo family size (Artem 2026-12-07): «Пациентов» 1–4 in the scenario panel, default 3, same in both views.
+// Members beyond the count disappear with their records and documents; profiles the user added stay.
+const familyKey = 'medcard-demo-family';
+const familyOrder = ['self', 'child', 'mother', 'husband'];
+const extraFamily = { mother: { name: 'Елена', full: 'Елена', subtitle: 'Мама' }, husband: { name: 'Андрей', full: 'Андрей', subtitle: 'Муж' } };
+const familyCount = () => Math.min(4, Math.max(1, Number.parseInt(localStorage.getItem(familyKey), 10) || 3));
+const allAppointments = [...appointments];
+const allReports = [...reports];
+const allDocuments = { ...documents };
 function syncViewProfiles() {
-  // The folder view shows a third, empty family member so the carousel has something to scroll.
-  if (recordsView() === 'folders') { if (!profiles.mother) profiles.mother = demoMother; }
-  else if (profiles.mother === demoMother) delete profiles.mother;
+  Object.keys(profiles).forEach((id) => delete profiles[id]);
+  familyOrder.slice(0, familyCount()).forEach((id) => { profiles[id] = demoProfiles[id] || extraFamily[id]; });
+  Object.assign(profiles, addedProfiles);
+  const shown = (item) => Object.hasOwn(profiles, item.patient || 'self');
+  appointments.splice(0, appointments.length, ...allAppointments.filter(shown));
+  reports.splice(0, reports.length, ...allReports.filter(shown));
+  Object.keys(documents).forEach((key) => delete documents[key]);
+  Object.entries(allDocuments).filter(([, doc]) => shown(doc)).forEach(([key, doc]) => { documents[key] = doc; });
 }
 syncViewProfiles();
 const state = {
@@ -1173,13 +1186,16 @@ document.addEventListener('submit', (event) => {
   }
 });
 
-function setRecordsView(view) {
-  localStorage.setItem(viewKey, view);
+function syncFamily() {
   syncViewProfiles();
   if (!Object.hasOwn(profiles, state.patient)) { state.patient = 'self'; persist(); }
   if (route()[0] === 'medcard' && route()[1] && !Object.hasOwn(profiles, route()[1])) history.replaceState(history.state, '', href('medcard'));
   render();
   renderDemoPanel();
+}
+function setRecordsView(view) {
+  localStorage.setItem(viewKey, view);
+  syncFamily();
   showNote(view === 'folders' ? 'Вариант A: папки семьи' : 'Вариант B: вкладки Записи и Медкарта');
 }
 
@@ -1204,6 +1220,7 @@ function demoPanel() {
   return `<div class="demo-head"><h2>Сценарии демо</h2><button type="button" class="demo-close" data-demo-close aria-label="Закрыть сценарии">${icon('close', 18)}</button></div>
     <div class="demo-modes">
       <div><span>Вариант экрана</span>${seg('view', [['folders', 'A · Папки'], ['tabs', 'B · Вкладки']], recordsView())}</div>
+      <div><span>Пациентов</span>${seg('family', ['1', '2', '3', '4'].map((n) => [n, n]), String(familyCount()))}</div>
       <div><span>Чат с врачом</span>${seg('sub', [['0', 'Был'], ['1', 'Не было']], noSub ? '1' : '0')}</div>
       <div><span>Пациент</span>${seg('patient', Object.entries(profiles).map(([key, p]) => [key, p.full]), state.patient)}</div>
     </div>
@@ -1231,8 +1248,9 @@ demoAside.addEventListener('click', (event) => {
   const scenario = demoScenarios.find((sc) => sc.id === event.target.closest('[data-demo]')?.dataset.demo);
   const mode = event.target.closest('[data-demo-mode]');
   if (event.target.closest('[data-demo-close]')) { setDemoSheet(false); return; }
-  if (event.target.closest('[data-demo-reset]')) { localStorage.removeItem(storageKey); localStorage.removeItem('medcard-demo-nosub'); localStorage.removeItem(viewKey); location.hash = href('home'); location.reload(); return; }
+  if (event.target.closest('[data-demo-reset]')) { localStorage.removeItem(storageKey); localStorage.removeItem('medcard-demo-nosub'); localStorage.removeItem(viewKey); localStorage.removeItem(familyKey); location.hash = href('home'); location.reload(); return; }
   if (mode?.dataset.demoMode === 'view') { setRecordsView(mode.dataset.value); return; }
+  if (mode?.dataset.demoMode === 'family') { localStorage.setItem(familyKey, mode.dataset.value); syncFamily(); showNote(`Пациентов: ${mode.dataset.value}`); return; }
   if (mode?.dataset.demoMode === 'sub') { localStorage.setItem('medcard-demo-nosub', mode.dataset.value); render(); renderDemoPanel(); return; }
   if (mode?.dataset.demoMode === 'patient') { state.patient = mode.dataset.value; persist(); render(); renderDemoPanel(); return; }
   if (!scenario) return;

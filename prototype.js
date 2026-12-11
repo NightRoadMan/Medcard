@@ -1,4 +1,4 @@
-import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js?v=pr1497-labs-1';
+import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js?v=pr1497-labs-2';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
 import { homeScreen } from './home-screen.js?v=family-count-1';

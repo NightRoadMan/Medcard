@@ -899,3 +899,45 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 .demo-modes { grid-template-columns: minmax(0, 1fr); }
 .demo-modes > div { flex-wrap: wrap; min-width: 0; }
 .demo-seg { flex-wrap: wrap; max-width: 100%; min-width: 0; }
+
+/* PR-1497 · разбор аналогов: сводка, отклонения первыми, шкала нормы в строке, сомнительное распознавание */
+.result-summary { justify-self: stretch; display: grid; gap: 4px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--border-base-normal); }
+.result-summary p { margin: 0; }
+.result-summary > p:first-child { color: var(--content-base-normal); font-size: 15px; line-height: 20px; }
+.summary-out { color: #a85400; }
+:root[data-theme="dark"] .summary-out { color: #ffa24d; }
+.summary-doubt { display: flex; align-items: center; gap: 6px; color: var(--content-base-soft); font-size: 13px; line-height: 18px; }
+.summary-doubt .icon, .doubt-note > .icon { flex: none; color: var(--content-warning-strong); }
+.measure-island .measure-order { margin: 8px 0 4px; }
+.measure-island .section-head + .measure-order + .measure-group { margin-top: 12px; }
+.group-count { color: var(--content-base-light); font-weight: 500; }
+.measure { display: grid; grid-template-columns: minmax(0, 1fr) auto 17px; grid-template-areas: "name value chev" "bar badge chev" "norm norm chev"; column-gap: 12px; row-gap: 6px; align-items: center; min-height: 0; padding-block: 12px; }
+.measure > .icon { grid-area: chev; }
+.measure-name { grid-area: name; min-width: 0; font-size: 14px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; }
+.measure-value { grid-area: value; justify-self: end; white-space: nowrap; font-size: 15px; line-height: 20px; }
+.measure-value small { color: var(--content-base-soft); font-size: 11px; font-weight: 500; }
+.measure > .badge { grid-area: badge; justify-self: end; }
+.measure-norm { grid-area: norm; color: var(--content-base-soft); font-size: 12px; line-height: 16px; }
+.range-bar { grid-area: bar; position: relative; display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 2px; height: 6px; }
+.range-bar.none { visibility: hidden; }
+.range-bar i { border-radius: 3px; background: var(--background-wrapper-base-accent-default); }
+.range-bar .range-norm { background: color-mix(in srgb, var(--content-positive-normal) 45%, transparent); }
+.range-dot { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%, -50%); border: 2px solid var(--background-surface-base); background: var(--content-positive-strong); }
+.range-dot.high, .range-dot.low { background: var(--content-warning-strong); }
+.measure-doubt { margin-inline: -12px; padding: 0 12px 12px; border-radius: 16px; background: var(--background-level-warning-tint-normal); }
+.measure + .measure-doubt, .measure-doubt + .measure { margin-top: 4px; }
+.measure-doubt + .measure-doubt { margin-top: 8px; }
+.measure.doubt:hover { background-color: transparent; }
+.measure.doubt .measure-value { text-decoration: underline dashed var(--content-warning-strong); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.measure.doubt .range-dot { border-color: var(--background-level-warning-tint-normal); }
+.doubt-note { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; color: var(--content-base-normal); }
+.doubt-note span { flex: 1; }
+.doubt-fix.button { flex: none; min-height: 36px; padding: 8px 14px; border-radius: 12px; background: var(--background-surface-raised); color: var(--content-base-normal); box-shadow: inset 0 0 0 1px var(--border-base-strong); }
+
+/* ИИ-комментарий: вывод → цифры → что дальше; призыв к действию отдельным островом */
+.ai-card .ai-note { margin-top: -4px; }
+.ai-card .ai-sub { margin-top: 4px; }
+.ai-card .ai-sub + .ai-text, .ai-card .ai-sub + .ai-steps { margin-top: -6px; }
+.ai-next { display: grid; gap: 12px; }
+.ai-next h2 { margin: 0; }
+.ai-next .ai-actions { margin-top: 0; }

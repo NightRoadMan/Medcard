@@ -1,4 +1,4 @@
-import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
+import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js?v=pr1497-labs-1';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
 import { homeScreen } from './home-screen.js?v=family-count-1';
@@ -52,7 +52,7 @@ function syncViewProfiles() {
 }
 syncViewProfiles();
 const state = {
-  patient: Object.hasOwn(profiles, saved.patient) ? saved.patient : 'self', recordKinds: [], recordPatients: [], recordQuery: '', listMode: 'reports', period: '6', query: '',
+  patient: Object.hasOwn(profiles, saved.patient) ? saved.patient : 'self', recordKinds: [], recordPatients: [], recordQuery: '', listMode: 'reports', reportOrder: 'status', period: '6', query: '',
   edited: saved.edited || {}, uploaded: saved.uploaded || [], updated: saved.updated || {},
   orders: saved.orders || {}, dates: saved.dates || {}, uploadedDocuments: saved.uploadedDocuments || [],
   chats: saved.chats || {}, sheetData: null,
@@ -116,7 +116,7 @@ const findOrder = (id) => {
 const rowsOf = (doc) => Object.entries({ ...Object.fromEntries(doc.rows.map((row) => [row.key, row])), ...state.edited[doc.id] }).map(([key, row]) => typeof row === 'number' ? { key, value: row } : row).filter(Boolean);
 const refOf = (row) => row.incomparable ? null : row.range || markers[row.key].range;
 const unitOf = (row) => row.unit || markers[row.key].unit;
-const stateOf = (row) => { const ref = refOf(row); return !ref ? ['Без референса', 'neutral'] : row.value < ref[0] ? ['Ниже нормы', 'warn'] : row.value > ref[1] ? ['Выше нормы', 'warn'] : ['В норме', 'good']; };
+const stateOf = (row) => { const ref = refOf(row); return !ref ? ['Нет нормы', 'neutral'] : row.value < ref[0] ? ['Ниже нормы', 'warn'] : row.value > ref[1] ? ['Выше нормы', 'warn'] : ['В норме', 'good']; };
 const patientDocs = (patient = state.patient) => docList().reverse().filter((doc) => doc.patient === patient).sort((a, b) => b.date.localeCompare(a.date));
 // ТЗ: статусы «В обработке» и «Готово»; при ошибке расшифровка перезапускается сама, статус не меняется.
 const statusMap = { ready: ['Готово', 'good'], processing: ['В обработке', 'pending'], error: ['В обработке', 'pending'] };
@@ -548,20 +548,52 @@ function orderPage(item) {
   return item.type === 'lab' ? labOrderDetails(item) : visitDetails(item);
 }
 
+// PR-1497 (разбор аналогов): мини-шкала нормы в строке, как у WHOOP и InsideTracker.
+// Норма лаборатории занимает середину шкалы, значения за её пределами прижимаются к краям.
+function rangeBar(row) {
+  const ref = refOf(row);
+  if (!ref) return '';
+  const [label, tone] = stateOf(row);
+  const span = ref[1] - ref[0] || 1;
+  const pos = Math.min(97, Math.max(3, 25 + (row.value - ref[0]) / span * 50));
+  const kind = tone === 'good' ? 'ok' : label === 'Выше нормы' ? 'high' : 'low';
+  return `<span class="range-bar" aria-hidden="true"><i class="range-out"></i><i class="range-norm"></i><i class="range-out"></i><b class="range-dot ${kind}" style="left:${pos.toFixed(1)}%"></b></span>`;
+}
+const normText = (row) => { const ref = refOf(row); return ref ? `Норма лаборатории ${fmt(ref[0])}–${fmt(ref[1])} ${unitOf(row)}` : 'Лаборатория не указала норму'; };
+function measureRow(doc, row) {
+  const [label, style] = stateOf(row);
+  const name = `${markers[row.key].name}${row.key === 'tsh' ? ' (ТТГ)' : ''}`;
+  const value = `<strong class="measure-value">${fmt(row.value)} <small>${unitOf(row)}</small></strong>`;
+  const body = link(`marker/${row.key}`, `<strong class="measure-name">${name}</strong>${value}${icon('chevron', 17)}${rangeBar(row) || '<span class="range-bar none" aria-hidden="true"></span>'}${badge(label, style)}<small class="measure-norm">${normText(row)}</small>`, `measure${row.doubt ? ' doubt' : ''}`, `${name}: ${fmt(row.value)} ${unitOf(row)}, ${label.toLocaleLowerCase('ru')}`);
+  if (!row.doubt) return body;
+  // Bevel: сомнительное значение подсвечено прямо в строке, исправить можно не уходя из списка.
+  return `<div class="measure-doubt">${body}<div class="doubt-note">${icon('alert', 18)}<span>Могли распознать неточно. Сверьте с бланком.</span>${action('edit', 'Исправить', 'button doubt-fix', `${doc.id}/${row.key}`)}</div></div>`;
+}
+function reportSummary(rows) {
+  const out = rows.filter((row) => stateOf(row)[1] === 'warn').length;
+  const doubt = rows.filter((row) => row.doubt).length;
+  return `<div class="result-summary"><p><strong>${plural(rows.length, 'биомаркер', 'биомаркера', 'биомаркеров')}, ${out ? `<span class="summary-out">${out} вне нормы</span>` : rows.length === 2 ? 'оба в норме' : rows.length === 1 ? 'в норме' : 'все в норме'}</strong></p>${doubt ? `<p class="summary-doubt">${icon('alert', 16)} ${doubt === 1 ? 'Одно значение стоит сверить с бланком' : `${plural(doubt, 'значение', 'значения', 'значений')} стоит сверить с бланком`}</p>` : ''}</div>`;
+}
+function measureList(doc) {
+  const rows = rowsOf(doc);
+  if (!rows.length) return '<p>В этом результате пока нет значений.</p>';
+  if (state.reportOrder === 'blank') {
+    // «Как в бланке»: порядок и группы лаборатории, чтобы ОАК читался целиком.
+    return [...Map.groupBy(rows, (row) => markers[row.key].group)].map(([group, list]) => `<section class="measure-group"><h3>${group}</h3>${list.map((row) => measureRow(doc, row)).join('')}</section>`).join('');
+  }
+  const groups = [['Вне нормы', rows.filter((row) => stateOf(row)[1] === 'warn')], ['Нет нормы', rows.filter((row) => stateOf(row)[1] === 'neutral')], ['В норме', rows.filter((row) => stateOf(row)[1] === 'good')]];
+  return groups.filter(([, list]) => list.length).map(([title, list]) => `<section class="measure-group"><h3>${title} <span class="group-count">${list.length}</span></h3>${list.map((row) => measureRow(doc, row)).join('')}</section>`).join('');
+}
+
 function reportPage(doc) {
   const [status, tone] = statusMap[doc.status];
   const meta = `<div class="report-meta"><span>${escape(profiles[doc.patient].full)}</span><span>${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')}</span></div>`;
-  const grouped = Map.groupBy(rowsOf(doc), (row) => markers[row.key].group);
   const stale = state.updated[doc.id]?.stale;
-  const outliers = rowsOf(doc).filter((row) => stateOf(row)[1] === 'warn').length;
   const insight = aiComment(doc, stale);
-  const result = doc.status === 'ready' ? `<section class="medical-island"><div class="section-head"><h2>Все биомаркеры</h2>${action('edit-menu', 'Изменить', 'text-button', doc.id)}</div>${[...grouped].map(([group, rows]) => `<section class="measure-group"><h3>${group}</h3>${rows.map((row) => {
-    const [label, style] = stateOf(row);
-    const reference = refOf(row);
-    return link(`marker/${row.key}`, `<div class="metric-copy"><strong>${markers[row.key].name}${row.key === 'tsh' ? ' (ТТГ)' : ''}</strong><small>${reference ? `${fmt(reference[0])}–${fmt(reference[1])} ${unitOf(row)}` : 'Референс не указан'}</small></div><div class="metric-number"><strong>${fmt(row.value)} <small>${unitOf(row)}</small></strong>${badge(label, style)}</div>${icon('chevron', 17)}`, 'measure');
-  }).join('')}</section>`).join('') || '<p>В этом результате пока нет значений.</p>'}</section>` : `<section class="medical-island medical-copy"><h2>${doc.status === 'error' ? 'Расшифровываем ещё раз' : 'Извлекаем биомаркеры'}</h2><p>${doc.status === 'error' ? 'С первого раза бланк прочитать не удалось, мы уже запустили повторную расшифровку. Если файл нечёткий, его можно заменить.' : 'Бланк уже можно открыть. Биомаркеры появятся после расшифровки.'}</p>${doc.status === 'error' ? action('upload', 'Заменить файл', 'button secondary full', doc.id) : action('finish-demo', 'Проверить расшифровку', 'button secondary full', doc.id)}</section>`;
+  const orderSwitch = `<div class="segmented measure-order" aria-label="Порядок биомаркеров">${[['status', 'Сначала отклонения'], ['blank', 'Как в бланке']].map(([key, label]) => action('report-order', label, state.reportOrder === key ? 'selected' : '', key)).join('')}</div>`;
+  const result = doc.status === 'ready' ? `<section class="medical-island measure-island"><div class="section-head"><h2>Все биомаркеры</h2>${action('edit-menu', 'Изменить', 'text-button', doc.id)}</div>${rowsOf(doc).length ? orderSwitch : ''}${measureList(doc)}</section>` : `<section class="medical-island medical-copy"><h2>${doc.status === 'error' ? 'Расшифровываем ещё раз' : 'Извлекаем биомаркеры'}</h2><p>${doc.status === 'error' ? 'С первого раза бланк прочитать не удалось, мы уже запустили повторную расшифровку. Если файл нечёткий, его можно заменить.' : 'Бланк уже можно открыть. Биомаркеры появятся после расшифровки.'}</p>${doc.status === 'error' ? action('upload', 'Заменить файл', 'button secondary full', doc.id) : action('finish-demo', 'Проверить расшифровку', 'button secondary full', doc.id)}</section>`;
   return `${titleBar('Результат анализа', 'labs')}<div class="content medical-islands">
-    <section class="medical-island medical-copy result-head">${badge(`${icon(doc.status === 'ready' ? 'check' : 'clock', 15)}${status}`, tone)}<h2>${escape(doc.title)}</h2>${meta}${!doc.date ? action('set-date', 'Указать дату сдачи', 'text-button', doc.id) : ''}<p>${doc.source}</p></section>
+    <section class="medical-island medical-copy result-head">${badge(`${icon(doc.status === 'ready' ? 'check' : 'clock', 15)}${status}`, tone)}<h2>${escape(doc.title)}</h2>${meta}${!doc.date ? action('set-date', 'Указать дату сдачи', 'text-button', doc.id) : ''}<p>${doc.source}</p>${doc.status === 'ready' && rowsOf(doc).length ? reportSummary(rowsOf(doc)) : ''}</section>
     ${duplicateInformer(doc)}${doc.status === 'ready' ? insight : ''}
     <section class="medical-island medical-list" aria-label="Бланк и запись">${fileRow(`original/${doc.id}`, 'Исходный бланк', 'Бланк получен · PDF', 'pdf')}${doc.appointment ? (findOrder(doc.appointment)?.type === 'online' ? fileRow(`order/${doc.appointment}`, 'Из чата с врачом', `${findOrder(doc.appointment).listTitle} · ${dateText(findOrder(doc.appointment).date)}`, 'online') : fileRow(`order/${doc.appointment}`, 'К записи', 'Связанный заказ в лаборатории', 'calendar')) : ''}</section>
     ${result}
@@ -582,7 +614,7 @@ const stepsFor = (key, row) => {
 const robot = (size = 56) => `<img class="ai-robot" src="./assets/robot-ai-doctor.png" width="${size}" height="${Math.round(size * 240 / 206)}" alt="">`;
 const flagRow = (row) => {
   const [label] = stateOf(row); const ref = refOf(row);
-  return link(`marker/${row.key}`, `<span class="ai-flag-arrow ${label === 'Ниже нормы' ? 'low' : 'high'}" aria-hidden="true">${label === 'Ниже нормы' ? '↓' : '↑'}</span><span class="ai-flag-copy"><strong>${markers[row.key].short}</strong><small>${ref ? `Норма ${fmt(ref[0])}–${fmt(ref[1])}` : ''}</small></span><b>${fmt(row.value)} <small>${unitOf(row)}</small></b>${icon('chevron', 16)}`, 'ai-flag');
+  return link(`marker/${row.key}`, `<span class="ai-flag-arrow ${label === 'Ниже нормы' ? 'low' : 'high'}" aria-hidden="true">${label === 'Ниже нормы' ? '↓' : '↑'}</span><span class="ai-flag-copy"><strong>${markers[row.key].short}</strong><small>${ref ? `Норма лаборатории ${fmt(ref[0])}–${fmt(ref[1])}` : ''}</small></span><b>${fmt(row.value)} <small>${unitOf(row)}</small></b>${icon('chevron', 16)}`, 'ai-flag');
 };
 const pastTelemed = () => localStorage.getItem('medcard-demo-nosub') === '1' ? null : appointments.find((item) => item.group === 'history' && item.type === 'online' && item.patient === state.patient);
 function upsell(subject, specialist, chronicKey) {
@@ -594,35 +626,44 @@ function upsell(subject, specialist, chronicKey) {
     ${action('upsell-book', `Записаться к ${specialist === 'эндокринолог' ? 'эндокринологу' : 'терапевту'}`, 'button order-cta tint', specialist)}
     </div>${chronicKey ? action('repeat-plan', `${icon('calendar', 18)} Сдавать регулярно`, 'text-button ai-link', chronicKey) : ''}`;
 }
-function aiShell(title, body, chatHref, stale, staleId) {
-  return `<section class="medical-island ai-card" aria-label="Комментарий ИИ-врача">
+// PR-1497: вывод в заголовке → цифры → что дальше. Дисклеймер сразу под выводом,
+// призыв к действию отдельным блоком под комментарием, чтобы совет не смешивался с продажей.
+function aiShell(title, body, actions, chatHref, stale, staleId) {
+  const card = `<section class="medical-island ai-card" aria-label="Комментарий ИИ-врача">
     <div class="ai-head">${robot()}<div><span class="ai-kicker">${icon('sparkle', 14)} ИИ-врач</span><h2>${title}</h2></div></div>
-    ${stale ? `<p class="ai-text">Значения изменились. Обновите комментарий с учётом правок.</p>${action('refresh-ai', `${icon('refresh', 18)} Обновить комментарий`, 'button order-cta tint', staleId)}` : `${body.replace(/(<button[^>]*data-action="repeat-plan"[\s\S]*?<\/button>)?$/, (m) => `<div class="ai-links">${m}${link(chatHref, `${icon('sparkle', 16)} Спросить ИИ-врача`, 'text-button ai-link')}</div>`)}`}
-    <p class="ai-note">Комментарий ИИ не является диагнозом. Решение о лечении принимает врач.</p>
+    <p class="ai-note">ИИ может ошибаться. Комментарий не диагноз, решение о лечении принимает врач.</p>
+    ${stale ? `<p class="ai-text">Значения изменились. Обновите комментарий с учётом правок.</p>${action('refresh-ai', `${icon('refresh', 18)} Обновить комментарий`, 'button order-cta tint', staleId)}` : body}
   </section>`;
+  const next = actions.replace(/(<button[^>]*data-action="repeat-plan"[\s\S]*?<\/button>)?$/, (m) => `<div class="ai-links">${link(chatHref, `${icon('sparkle', 16)} Спросить ИИ-врача`, 'text-button ai-link')}${m}</div>`);
+  return `${card}<section class="medical-island ai-next" aria-label="Обсудить результат"><h2>Обсудить результат</h2>${next}</section>`;
 }
+const aiSection = (title, content) => `<h3 class="ai-sub">${title}</h3>${content}`;
 function aiComment(doc, stale) {
-  const flagged = rowsOf(doc).filter((row) => stateOf(row)[1] === 'warn');
+  const rows = rowsOf(doc);
+  const flagged = rows.filter((row) => stateOf(row)[1] === 'warn');
+  const rated = rows.filter((row) => refOf(row));
   const subject = `report/${doc.id}`;
-  if (!flagged.length) return aiShell('Биомаркеры в пределах нормы', `<p class="ai-text">Все значения с референсом из бланка в лабораторном диапазоне. Достаточно сдавать их на плановом осмотре.</p>${upsell(subject, 'терапевт', rowsOf(doc).find((row) => series(row.key).length > 2)?.key)}`, `chat/${subject}`, stale, doc.id);
+  if (!flagged.length) return aiShell('Биомаркеры в пределах нормы', `${aiSection('Что видно', `<p class="ai-text">${rated.length === rows.length ? `${rows.length === 2 ? 'Оба значения' : rows.length === 1 ? 'Значение' : `Все ${plural(rows.length, 'значение', 'значения', 'значений')}`} в пределах нормы лаборатории.` : `${plural(rated.length, 'значение', 'значения', 'значений')} из ${rows.length} в пределах нормы лаборатории, у остальных лаборатория норму не указала.`}</p>`)}${aiSection('Что дальше', '<p class="ai-text">Достаточно сдавать их на плановом осмотре.</p>')}`, upsell(subject, 'терапевт', rows.find((row) => series(row.key).length > 2)?.key), `chat/${subject}`, stale, doc.id);
   const lead = flagged[0];
   const specialist = specialists[lead.key]?.[1] || 'терапевт';
   const steps = [...new Set(flagged.flatMap((row) => stepsFor(row.key, row)))].slice(0, 3);
-  const title = flagged.length === 1 ? `${markers[lead.key].short} ${stateOf(lead)[0].toLocaleLowerCase('ru')}` : `${flagged.length} биомаркера требуют внимания`;
-  return aiShell(title, `<p class="ai-text">Остальные значения в норме. Небольшое отклонение бывает из-за подготовки к сдаче, поэтому важна динамика.</p>
-    <div class="ai-flags">${flagged.map(flagRow).join('')}</div>
-    <h3 class="ai-sub">Что делать дальше</h3><ol class="ai-steps">${steps.map((step) => `<li>${step}</li>`).join('')}</ol>
-    ${upsell(subject, specialist, flagged.find((row) => series(row.key).length > 2)?.key)}`, `chat/${subject}`, stale, doc.id);
+  const title = flagged.length === 1 ? `${markers[lead.key].short} ${stateOf(lead)[0].toLocaleLowerCase('ru')}` : `${plural(flagged.length, 'биомаркер требует', 'биомаркера требуют', 'биомаркеров требуют')} внимания`;
+  const rest = rows.length - flagged.length;
+  return aiShell(title, `${aiSection('Что видно', `<p class="ai-text">Вне нормы лаборатории ${flagged.length} из ${rows.length}${rest ? `, ${rest === 1 ? 'остальной в норме' : 'остальные в норме'}` : ''}. Небольшое отклонение бывает из-за подготовки к сдаче, поэтому важна динамика.</p>
+    <div class="ai-flags">${flagged.map(flagRow).join('')}</div>`)}
+    ${aiSection('Что дальше', `<ol class="ai-steps">${steps.map((step) => `<li>${step}</li>`).join('')}</ol>`)}`, upsell(subject, specialist, flagged.find((row) => series(row.key).length > 2)?.key), `chat/${subject}`, stale, doc.id);
 }
 function markerComment(key, recent, comparable, stale) {
   const [label, tone] = stateOf(recent.row);
   const prev = comparable[1];
-  const trend = prev ? (recent.row.value > prev.row.value ? `выше, чем ${dateText(prev.doc.date)} (${fmt(prev.row.value)})` : recent.row.value < prev.row.value ? `ниже, чем ${dateText(prev.doc.date)} (${fmt(prev.row.value)})` : 'как в прошлый раз') : '';
+  const ref = refOf(recent.row);
+  const trend = prev ? (recent.row.value > prev.row.value ? `Выше, чем ${dateText(prev.doc.date)} (${fmt(prev.row.value)}).` : recent.row.value < prev.row.value ? `Ниже, чем ${dateText(prev.doc.date)} (${fmt(prev.row.value)}).` : 'Как в прошлый раз.') : '';
   const specialist = specialists[key]?.[1] || 'терапевт';
+  const numbers = `<p class="ai-text">${fmt(recent.row.value)} ${unitOf(recent.row)}${ref ? ` при норме лаборатории ${fmt(ref[0])}–${fmt(ref[1])}` : ''}. ${trend}${tone === 'warn' && comparable.length > 2 ? ' До этого биомаркер был в норме, поэтому одно значение ещё не повод для выводов.' : ''}</p>`;
   const body = tone === 'warn'
-    ? `<p class="ai-text">Последнее значение ${trend ? `${trend}` : 'вне диапазона бланка'}. ${comparable.length > 2 ? 'До этого биомаркер был в норме, поэтому одно значение ещё не повод для выводов.' : ''}</p><h3 class="ai-sub">Что делать дальше</h3><ol class="ai-steps">${stepsFor(key, recent.row).map((step) => `<li>${step}</li>`).join('')}</ol>${upsell(`marker/${key}`, specialist, comparable.length > 2 ? key : '')}`
-    : `<p class="ai-text">Биомаркер в норме${trend ? `, ${trend}` : ''}. Продолжайте сдавать его с той же периодичностью.</p>${upsell(`marker/${key}`, specialist, comparable.length > 2 ? key : '')}`;
-  return aiShell(tone === 'warn' ? `${markers[key].short} ${label.toLocaleLowerCase('ru')}` : `${markers[key].short} в норме`, body, `chat/marker/${key}`, !!stale, stale?.doc.id);
+    ? `${aiSection('Что видно', numbers)}${aiSection('Что дальше', `<ol class="ai-steps">${stepsFor(key, recent.row).map((step) => `<li>${step}</li>`).join('')}</ol>`)}`
+    : `${aiSection('Что видно', numbers)}${aiSection('Что дальше', '<p class="ai-text">Продолжайте сдавать его с той же периодичностью.</p>')}`;
+  return aiShell(tone === 'warn' ? `${markers[key].short} ${label.toLocaleLowerCase('ru')}` : `${markers[key].short} в норме`, body, upsell(`marker/${key}`, specialist, comparable.length > 2 ? key : ''), `chat/marker/${key}`, !!stale, stale?.doc.id);
 }
 function duplicateInformer(doc) {
   if (!doc.duplicateOf) return '';
@@ -709,7 +750,7 @@ function markerPage(key) {
   const others = data.filter(({ doc, row }) => !doc.date || row.incomparable);
   const stale = data.find(({ doc }) => state.updated[doc.id]?.stale);
   const historyRow = ({ doc, row }) => `<div class="history-row">${link(`report/${doc.id}`, `<span><strong>${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')}</strong><small>${doc.source}${row.incomparable ? ' · Другие единицы' : ''}</small></span><b>${fmt(row.value)} ${unitOf(row)}</b>${icon('chevron', 16)}`, 'history-link')}${action('edit', `<span class="sr-only">Изменить измерение</span>${uiIcon('edit')}`, 'icon-button', `${doc.id}/${key}`)}${!doc.date ? action('set-date', 'Указать дату', 'text-button', doc.id) : ''}</div>`;
-  return `${titleBar('Биомаркер', 'labs')}<div class="content medical-islands"><section class="medical-island medical-copy marker-head"><h2>${marker.name}${key === 'tsh' ? ' (ТТГ)' : ''}</h2><p class="marker-patient">Пациент · ${escape(profiles[state.patient].full)}</p>${recent ? `<div class="big-number">${fmt(recent.row.value)} <small>${unitOf(recent.row)}</small></div>${badge(...stateOf(recent.row))}<p>${dateText(recent.doc.date)} · ${recent.doc.source}</p>${ref ? `<div class="ref-line"><span>Референс из бланка</span><strong>${fmt(ref[0])}–${fmt(ref[1])} ${unitOf(recent.row)}</strong></div>` : ''}` : '<p>Нет измерений с датой и сопоставимыми единицами.</p>'}</section>${recent ? markerComment(key, recent, comparable, stale) : ''}<section class="medical-island medical-copy graph-card"><h2>Динамика</h2><div class="segmented" aria-label="Период динамики">${[['6', '6 месяцев'], ['12', '1 год'], ['all', 'Всё время']].map(([id, label]) => action('period', label, state.period === id ? 'selected' : '', id)).join('')}</div>${chart(filtered, ref)}${ref && filtered.length ? '<div class="chart-legend"><i></i> Референс последнего бланка</div>' : ''}</section><section class="medical-island medical-history">${sectionHead('История измерений')}${filtered.length ? filtered.map(historyRow).join('') : '<p class="panel-note">В этом периоде нет измерений.</p>'}</section>${others.length ? `<section class="medical-island medical-history">${sectionHead('Вне графика')}${others.map(historyRow).join('')}</section>` : ''}<div class="medical-island medical-copy"><h2>Что показывает</h2><p>${marker.about}</p></div></div>`;
+  return `${titleBar('Биомаркер', 'labs')}<div class="content medical-islands"><section class="medical-island medical-copy marker-head"><h2>${marker.name}${key === 'tsh' ? ' (ТТГ)' : ''}</h2><p class="marker-patient">Пациент · ${escape(profiles[state.patient].full)}</p>${recent ? `<div class="big-number">${fmt(recent.row.value)} <small>${unitOf(recent.row)}</small></div>${badge(...stateOf(recent.row))}<p>${dateText(recent.doc.date)} · ${recent.doc.source}</p>${ref ? `<div class="ref-line"><span>Норма лаборатории</span><strong>${fmt(ref[0])}–${fmt(ref[1])} ${unitOf(recent.row)}</strong></div>` : ''}` : '<p>Нет измерений с датой и сопоставимыми единицами.</p>'}</section>${recent ? markerComment(key, recent, comparable, stale) : ''}<section class="medical-island medical-copy graph-card"><h2>Динамика</h2><div class="segmented" aria-label="Период динамики">${[['6', '6 месяцев'], ['12', '1 год'], ['all', 'Всё время']].map(([id, label]) => action('period', label, state.period === id ? 'selected' : '', id)).join('')}</div>${chart(filtered, ref)}${ref && filtered.length ? '<div class="chart-legend"><i></i> Норма лаборатории из последнего бланка</div>' : ''}</section><section class="medical-island medical-history">${sectionHead('История измерений')}${filtered.length ? filtered.map(historyRow).join('') : '<p class="panel-note">В этом периоде нет измерений.</p>'}</section>${others.length ? `<section class="medical-island medical-history">${sectionHead('Вне графика')}${others.map(historyRow).join('')}</section>` : ''}<div class="medical-island medical-copy"><h2>Что показывает</h2><p>${marker.about}</p></div></div>`;
 }
 
 function findMedicalDocument(id) {
@@ -941,6 +982,7 @@ const actions = {
   'clear-record-filters': () => {
     for (const option of sheet.querySelectorAll('#record-filter-form input:checked')) option.checked = false;
   },
+  'report-order': (id) => { state.reportOrder = id; render(); document.querySelector(`[data-action="report-order"][data-value="${id}"]`).focus({preventScroll:true}); },
   'lab-mode': (id) => { state.listMode = id; render(); document.querySelector(`[data-action="lab-mode"][data-value="${id}"]`).focus({preventScroll:true}); },
   period: (id) => { state.period = id; render(); document.querySelector(`[data-action="period"][data-value="${id}"]`).focus({preventScroll:true}); },
   'add-medical-item': addMedicalItem,
@@ -1152,7 +1194,7 @@ document.addEventListener('submit', (event) => {
     const old = rowsOf(findDoc(data.id)).find((row) => row.key === marker);
     const value = Number(fields.get('value').replace(',', '.'));
     if (!Number.isFinite(value)) return;
-    changeValue(data.id, marker, { ...old, key: marker, value });
+    changeValue(data.id, marker, { ...old, key: marker, value, doubt: false });
     showNote('Значение сохранено');
   } else if (id === 'date-form') {
     state.dates[data.id] = fields.get('date');

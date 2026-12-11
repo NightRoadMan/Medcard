@@ -47,7 +47,7 @@ export const markers = {
 
 const row = (key, value, extra = {}) => ({ key, value, ...extra });
 export const reports = [
-  { id: 'nov', patient: 'self', date: '2026-11-28', source: 'Лаборатория «Город»', title: 'Анализы от 28 ноября', appointment: 'nov-lab', status: 'ready', rows: [row('tsh', 4.62), row('hb', 131), row('rbc', 4.3), row('wbc', 6.1), row('ferritin', 38)] },
+  { id: 'nov', patient: 'self', date: '2026-11-28', source: 'Лаборатория «Город»', title: 'Анализы от 28 ноября', appointment: 'nov-lab', status: 'ready', rows: [row('tsh', 4.62), row('hb', 131), row('rbc', 4.3), row('wbc', 6.1, { doubt: true }), row('ferritin', 38)] },
   { id: 'partial', patient: 'self', date: '2026-12-01', source: 'Лаборатория «Город»', title: 'Ферритин', appointment: 'partial-lab', status: 'processing', rows: [row('ferritin', 40)] },
   { id: 'manual-dec', patient: 'self', date: '2026-12-02', source: 'Ручная загрузка', title: 'Биохимия крови', status: 'processing', rows: [row('ferritin', 41)] },
   { id: 'oct', patient: 'self', date: '2026-10-16', source: 'Ручная загрузка', title: 'ТТГ и ферритин', status: 'ready', rows: [row('tsh', 3.24), row('ferritin', 31)] },

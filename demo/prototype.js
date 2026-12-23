@@ -1,7 +1,7 @@
-import { profiles as demoProfiles, appointments, markers, reports, documents, markerFaq, clinicalNotes, diaryTypes, diaries } from './prototype-data.js?v=tz-1223-2';
-import { preparationContent } from './preparation.js?v=tz-1223-2';
+import { profiles as demoProfiles, appointments, markers, reports, documents, markerFaq, clinicalNotes, diaryTypes, diaries } from './prototype-data.js?v=tz-1223-3';
+import { preparationContent } from './preparation.js?v=tz-1223-3';
 import './patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=tz-1223-2';
+import { homeScreen } from './home-screen.js?v=tz-1223-3';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -174,10 +174,9 @@ function mainHead(section) {
   const sections = [['records', 'Записи'], ['medcard', 'Медкарта']].map(([key, title]) =>
     key === section ? `<h1><a href="${href(key)}" aria-current="page">${title}</a></h1>` : `<a href="${href(key)}">${title}</a>`
   ).join('');
-  return `<header class="main-head family-head">
-    <nav class="section-switch" aria-label="Разделы">${sections}</nav>
-    ${section === 'medcard' ? patientChipRow() + medSearch() : recordTools()}
-  </header>`;
+  const nav = `<nav class="section-switch" aria-label="Разделы">${sections}</nav>`;
+  if (section === 'records') return `<header class="main-head records-head"><div class="head-island">${nav}</div>${recordTools()}</header>`;
+  return `<header class="main-head family-head">${nav}${patientChipRow()}${medSearch()}</header>`;
 }
 
 const mainTabItems = [['home', 'Главная', 'home'], ['records', 'Мои записи', 'records'], ['online', 'Онлайн-<br>консультации', 'chat'], ['tracker', 'Трекер<br>здоровья', 'tracker'], ['profile', 'Профиль', 'profile']];
@@ -345,6 +344,20 @@ function scrollFolders(direction) {
   rail.scrollBy({ left: direction * step, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
 }
 
+// Quick filter tags of «Поиск в МП» (Figma 14404:119421): exact 16px glyphs from NP Icons, coloured by CSS.
+const tagGlyphs = {
+  calendar: '<path d="M10.8136 1.06563C11.2277 1.0657 11.5636 1.40146 11.5636 1.81563V2.30586H11.8634L12.0177 2.30977C13.6027 2.3902 14.8634 3.70084 14.8634 5.30586V11.5617L14.8595 11.716C14.7817 13.2499 13.5516 14.48 12.0177 14.5578L11.8634 14.5617H4.13684L3.98254 14.5578C2.44857 14.4801 1.21858 13.25 1.14075 11.716L1.13684 11.5617V5.30586C1.13684 3.70076 2.3974 2.39008 3.98254 2.30977L4.13684 2.30586H4.43665V1.81563C4.43665 1.40141 4.77243 1.06563 5.18665 1.06563C5.60083 1.06566 5.93665 1.40143 5.93665 1.81563V2.30586H10.0636V1.81563C10.0636 1.40141 10.3994 1.06563 10.8136 1.06563ZM2.63684 11.5617C2.63696 12.39 3.30849 13.0617 4.13684 13.0617H11.8634C12.6916 13.0616 13.3633 12.39 13.3634 11.5617V8.04512H2.63684V11.5617ZM4.13684 3.80586C3.30841 3.80586 2.63684 4.47744 2.63684 5.30586V6.54512H13.3634V5.30586C13.3634 4.47752 12.6917 3.80599 11.8634 3.80586H11.5636V4.2668C11.5636 4.68095 11.2277 5.01673 10.8136 5.0168C10.3994 5.0168 10.0636 4.68099 10.0636 4.2668V3.80586H5.93665V4.2668C5.93662 4.68097 5.60082 5.01677 5.18665 5.0168C4.77245 5.0168 4.43667 4.68099 4.43665 4.2668V3.80586H4.13684Z" fill="currentColor"/>',
+  chevron: '<path d="M5.46584 7.74741L7.33564 9.40945C7.65181 9.6905 7.8099 9.83102 8 9.83102C8.1901 9.83102 8.34819 9.6905 8.66436 9.40945L10.5342 7.74741C11.3613 7.01222 11.7748 6.64462 11.6523 6.32231C11.5297 6 10.9764 6 9.8698 6H6.1302C5.02359 6 4.47028 6 4.34774 6.32231C4.2252 6.64462 4.63874 7.01222 5.46584 7.74741Z" fill="currentColor"/>',
+  search: '<path d="M7.5 3.5C9.70914 3.5 11.5 5.29086 11.5 7.5C11.5 9.70914 9.70914 11.5 7.5 11.5C5.29086 11.5 3.5 9.70914 3.5 7.5C3.5 5.29086 5.29086 3.5 7.5 3.5ZM2 7.5C2 10.5376 4.46243 13 7.5 13C8.74838 13 9.89962 12.5841 10.8227 11.8833L12.9697 14.0303C13.2626 14.3232 13.7374 14.3232 14.0303 14.0303C14.3232 13.7374 14.3232 13.2626 14.0303 12.9697L11.8833 10.8227C12.5841 9.89962 13 8.74838 13 7.5C13 4.46243 10.5376 2 7.5 2C4.46243 2 2 4.46243 2 7.5Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/>',
+  doctor: '<path d="M7.33062 13.8981L6.79357 14.2643V14.2643L7.33062 13.8981ZM8.65406 13.896L9.1923 14.2604H9.1923L8.65406 13.896ZM10.3599 1.62814L10.5272 1.00005V1.00005L10.3599 1.62814ZM7.97942 1.23005L7.97796 0.580052L7.97942 1.23005ZM5.66845 1.63306L5.84227 2.25939L5.66845 1.63306ZM4.87371 2.54082L4.23095 2.44413L4.87371 2.54082ZM11.1779 2.58334L10.5325 2.66079V2.66079L11.1779 2.58334ZM10.6779 8.80381L10.1433 8.43406V8.43406L10.6779 8.80381ZM5.36972 8.79968L5.90431 8.42993H5.90431L5.36972 8.79968ZM8.65146 2.90917C8.65146 2.55018 8.36045 2.25917 8.00146 2.25917C7.64248 2.25917 7.35146 2.55018 7.35146 2.90917H8.00146H8.65146ZM7.35146 5.08221C7.35146 5.4412 7.64248 5.73221 8.00146 5.73221C8.36045 5.73221 8.65146 5.4412 8.65146 5.08221H8.00146H7.35146ZM9.08799 4.64569C9.44697 4.64569 9.73798 4.35468 9.73798 3.99569C9.73798 3.63671 9.44697 3.34569 9.08799 3.34569V3.99569V4.64569ZM6.91494 3.34569C6.55595 3.34569 6.26494 3.63671 6.26494 3.99569C6.26494 4.35468 6.55595 4.64569 6.91494 4.64569V3.99569V3.34569ZM12.0759 14.77V14.12H3.92672V14.77V15.42H12.0759V14.77ZM2.46413 12.8729L3.00555 13.2325C3.6555 12.2542 5.18981 11.5439 8.00158 11.5439V10.8939V10.2439C5.06732 10.2439 2.94643 10.9722 1.92271 12.5132L2.46413 12.8729ZM8.00158 10.8939V11.5439C10.8017 11.5439 12.3385 12.2621 12.9925 13.2373L13.5324 12.8752L14.0722 12.5132C13.0465 10.984 10.9323 10.2439 8.00158 10.2439V10.8939ZM5.43037 11.1111L4.89332 11.4773L6.79357 14.2643L7.33062 13.8981L7.86766 13.532L5.96741 10.745L5.43037 11.1111ZM8.65406 13.896L9.1923 14.2604L11.0777 11.4755L10.5394 11.1111L10.0012 10.7467L8.11581 13.5316L8.65406 13.896ZM7.33062 13.8981L6.79357 14.2643C7.37032 15.1102 8.61834 15.1081 9.1923 14.2604L8.65406 13.896L8.11581 13.5316C8.05643 13.6193 7.92733 13.6195 7.86766 13.532L7.33062 13.8981ZM10.3599 1.62814L10.5272 1.00005C9.86503 0.823657 8.80635 0.578188 7.97796 0.580052L7.97942 1.23005L7.98088 1.88005C8.62066 1.87861 9.5316 2.08017 10.1926 2.25624L10.3599 1.62814ZM7.97942 1.23005L7.97796 0.580052C7.15771 0.581898 6.13037 0.830298 5.49462 1.00674L5.66845 1.63306L5.84227 2.25939C6.47432 2.08398 7.35241 1.88146 7.98088 1.88005L7.97942 1.23005ZM4.87371 2.54082L4.23095 2.44413C4.0801 3.44687 3.82524 5.39017 3.90924 6.70985L4.55793 6.66856L5.20661 6.62727C5.13271 5.46623 5.36342 3.65496 5.51648 2.63752L4.87371 2.54082ZM4.55793 6.66856V7.31856H11.4549V6.66856V6.01856H4.55793V6.66856ZM11.4549 6.66856L12.1045 6.69023C12.1467 5.42779 11.9456 3.5257 11.8232 2.50588L11.1779 2.58334L10.5325 2.66079C10.6562 3.69187 10.8436 5.49859 10.8053 6.64689L11.4549 6.66856ZM11.4549 6.66856L10.8053 6.64689C10.7937 6.99209 10.5804 7.80216 10.1433 8.43406L10.6779 8.80381L11.2125 9.17355C11.7854 8.34528 12.0844 7.29522 12.1045 6.69023L11.4549 6.66856ZM10.6779 8.80381L10.1433 8.43406C9.85768 8.84708 9.54353 9.06837 9.21342 9.19565C8.86873 9.32856 8.47273 9.37201 8.00641 9.37201V10.022V10.672C8.5382 10.672 9.11902 10.6253 9.6811 10.4086C10.2577 10.1863 10.7803 9.79847 11.2125 9.17355L10.6779 8.80381ZM8.00641 10.022V9.37201C7.54113 9.37201 7.15596 9.32767 6.82201 9.19562C6.50229 9.06919 6.19348 8.84803 5.90431 8.42993L5.36972 8.79968L4.83513 9.16943C5.26384 9.78927 5.77432 10.1793 6.34396 10.4045C6.89936 10.6242 7.47359 10.672 8.00641 10.672V10.022ZM5.36972 8.79968L5.90431 8.42993C5.68748 8.11644 5.50851 7.75305 5.38487 7.4152C5.25659 7.06464 5.20793 6.79665 5.20793 6.66856H4.55793H3.90793C3.90793 7.01575 4.01267 7.44828 4.16405 7.86194C4.32007 8.28831 4.54699 8.75284 4.83513 9.16943L5.36972 8.79968ZM5.66845 1.63306L5.49462 1.00674C4.81619 1.19503 4.33321 1.76433 4.23095 2.44413L4.87371 2.54082L5.51648 2.63752C5.54494 2.44836 5.67397 2.3061 5.84227 2.25939L5.66845 1.63306ZM10.3599 1.62814L10.1926 2.25624C10.3708 2.3037 10.5081 2.45745 10.5325 2.66079L11.1779 2.58334L11.8232 2.50588C11.7379 1.79484 11.239 1.18964 10.5272 1.00005L10.3599 1.62814ZM8.00146 2.90917H7.35146V3.99569H8.00146H8.65146V2.90917H8.00146ZM8.00146 3.99569H7.35146V5.08221H8.00146H8.65146V3.99569H8.00146ZM8.00146 3.99569V4.64569H9.08799V3.99569V3.34569H8.00146V3.99569ZM8.00146 3.99569V3.34569H6.91494V3.99569V4.64569H8.00146V3.99569ZM12.0759 14.77V15.42C12.8066 15.42 13.5112 15.1009 13.9459 14.5858C14.1672 14.3235 14.3304 13.9947 14.3667 13.6211C14.4036 13.2404 14.3038 12.8586 14.0722 12.5132L13.5324 12.8752L12.9925 13.2373C13.0685 13.3506 13.0786 13.435 13.0727 13.4955C13.0662 13.5632 13.0339 13.6507 12.9523 13.7474C12.7811 13.9504 12.4498 14.12 12.0759 14.12V14.77ZM3.92672 14.77V14.12C3.55281 14.12 3.22064 13.9504 3.04823 13.7466C2.966 13.6494 2.93311 13.5612 2.92623 13.4925C2.92006 13.431 2.93009 13.3461 3.00555 13.2325L2.46413 12.8729L1.92271 12.5132C1.69256 12.8596 1.59455 13.2419 1.63272 13.6223C1.67018 13.9957 1.83404 14.3242 2.05579 14.5863C2.49132 15.1011 3.19606 15.42 3.92672 15.42V14.77Z" fill="currentColor"/>',
+  chat: '<path d="M5.66667 6.99996H10.6667M5.66667 9.66663H7.66667M14 7.99996C14 10.9455 11.3137 13.3333 8 13.3333C7.09939 13.3333 6.24512 13.1569 5.47853 12.8409C4.93709 12.6177 4.66667 14 2 14C3 12.6666 3.44748 11.5473 3 10.9491C2.36815 10.1044 2 9.09039 2 7.99996C2 5.05444 4.68629 2.66663 8 2.66663C11.3137 2.66663 14 5.05444 14 7.99996Z" stroke="currentColor" stroke-width="1.336" stroke-linecap="round" stroke-linejoin="round"/>',
+  check: '<path d="M3 8L6 11L13 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  close: '<path d="M4.46424 4.46447L11.5353 11.5355M4.46424 11.5355L11.5353 4.46447" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+const tagIcon = (name) => name === 'flask' ? flaskIcon(16) : name === 'filter' ? icon('filter', 16) : `<svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">${tagGlyphs[name]}</svg>`;
+function filterTag(name, key, label, glyph, pressed) {
+  return `<button type="button" class="filter-tag" data-action="${name}" data-value="${key}" aria-pressed="${pressed}"><span class="tag-lead">${tagIcon(glyph)}</span>${label}${pressed ? `<span class="tag-trail">${tagIcon('close')}</span>` : ''}</button>`;
+}
 // Requests and upcoming visits stay visible under any scope: a default filter must never hide a visit the patient has to attend.
 const inScope = (item) => state.recordScope === 'all' || recordStage(item) !== 'history' || (state.recordScope === 'own' ? !item.external : !!item.bookable);
 // Quick filters over the feed: where the visit was booked (team chat), then its type (ТЗ). The rest lives in the sheet.
@@ -353,10 +366,10 @@ function recordTools() {
   const folders = recordsView() === 'folders';
   if (state.recordSearch && !folders) return `<div class="rec-tools searching"><label class="search-field">${icon('search', 20)}<input type="search" id="record-search" placeholder="Врач, услуга или клиника" aria-label="Поиск по записям" value="${escape(state.recordQuery)}"></label>${action('record-search-close', 'Отмена', 'text-button')}</div>`;
   return `<div class="rec-tools" role="group" aria-label="Фильтры записей">
-    ${folders ? '' : action('record-search', `<span class="sr-only">Поиск по записям</span>${icon('search', 20)}`, 'tool-round')}
-    <button type="button" class="tool-round${count ? ' on' : ''}" data-action="record-filters" aria-haspopup="dialog"><span class="sr-only">Все фильтры${count ? `, выбрано: ${count}` : ''}</span>${icon('filter', 20)}${count ? `<b aria-hidden="true">${count}</b>` : ''}</button>
-    ${['own', 'online'].map((key) => `<button type="button" class="tool-chip" data-action="record-scope" data-value="${key}" aria-pressed="${state.recordScope === key}">${recordScopes[key]}</button>`).join('')}
-    ${recordTypes.map(([key, label]) => `<button type="button" class="tool-chip" data-action="quick-kind" data-value="${key}" aria-pressed="${state.recordKinds.includes(key)}">${label}</button>`).join('')}
+    ${folders ? '' : `<button type="button" class="filter-tag" data-action="record-search"><span class="sr-only">Поиск по записям</span><span class="tag-lead">${tagIcon('search')}</span></button>`}
+    <button type="button" class="filter-tag${count ? ' on' : ''}" data-action="record-filters" aria-haspopup="dialog"><span class="tag-lead">${tagIcon('filter')}</span>Фильтры${count ? `<span class="sr-only">, выбрано</span> ${count}` : ''}<span class="tag-trail">${tagIcon('chevron')}</span></button>
+    ${['own', 'online'].map((key) => filterTag('record-scope', key, recordScopes[key], key === 'own' ? 'check' : 'calendar', state.recordScope === key)).join('')}
+    ${recordTypes.map(([key, label]) => filterTag('quick-kind', key, label, { doctor: 'doctor', online: 'chat', lab: 'flask' }[key], state.recordKinds.includes(key))).join('')}
   </div>`;
 }
 const periodMonths = { 3: '3 месяца', 12: 'Год', all: 'Всё время' };
@@ -974,6 +987,7 @@ function unavailable() {
 
 let lastPage = '';
 function render(move = false) {
+  const toolsScroll = screen.querySelector('.rec-tools')?.scrollLeft ?? 0;
   const previousPatientScroll = screen.querySelector('.patient-chips')?.scrollLeft ?? 0;
   const [page, id, sub] = route();
   const record = page === 'order' ? findOrder(id) : ['report', 'original'].includes(page) ? findDoc(id) : null;
@@ -1014,6 +1028,14 @@ function render(move = false) {
     const lastChip = nextChip?.matches('.patient-add') ? nextChip : activeChip;
     const right = lastChip.offsetLeft + lastChip.offsetWidth + gutter;
     patientChips.scrollLeft = Math.min(left, Math.max(previousPatientScroll, right - patientChips.clientWidth));
+  }
+  const tools = screen.querySelector('.rec-tools');
+  if (tools) {
+    tools.scrollLeft = toolsScroll;
+    // A tag grows by its close icon when selected; keep a cut-off one fully in view.
+    const edge = tools.getBoundingClientRect();
+    const cut = [...tools.querySelectorAll('.filter-tag[aria-pressed="true"]')].map((tag) => tag.getBoundingClientRect()).find((box) => box.left < edge.right && box.right + 16 > edge.right);
+    if (cut) tools.scrollLeft += cut.right + 16 - edge.right;
   }
   const rail = screen.querySelector('.folder-rail');
   if (rail) setupFolderScroll(rail);

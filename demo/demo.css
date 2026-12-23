@@ -7,17 +7,12 @@
 .paper-home-labs-art { position: absolute; inset: 0; background: url('../assets/home/lab-tests.png') 50% 60% / 62px no-repeat; }
 
 /* ---- Records: tools row ---- */
-.rec-tools { display: flex; align-items: center; gap: 8px; padding: 12px var(--screen-gutter) 8px; overflow-x: auto; scrollbar-width: none; }
-.content.records > .rec-tools { padding: 0; }
+.rec-tools { display: flex; align-items: center; gap: 8px; padding: 12px var(--screen-gutter); overflow-x: auto; scrollbar-width: none; }
+.content.records > .rec-tools { margin-inline: calc(-1 * var(--screen-gutter)); padding-block: 4px; }
 .rec-tools.searching { padding-block: 10px 6px; }
 .rec-tools .search-field, .med-search .search-field { flex: 1; min-width: 0; border-radius: 16px; }
-.tool-round { position: relative; display: grid; place-items: center; flex: 0 0 40px; height: 40px; padding: 0; border-radius: 50%; background: var(--background-wrapper-base-tint-default); color: var(--content-base-normal); }
-.tool-round.on { background: var(--background-wrapper-brand-tint-default); color: var(--content-brand-strong); }
-.tool-round b { position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--content-brand-strong); color: var(--background-surface-base); font-size: 11px; line-height: 18px; text-align: center; }
 .tool-chip { flex: none; min-height: 40px; padding: 0 14px; border-radius: 20px; background: var(--background-wrapper-base-tint-default); color: var(--content-base-normal); font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; }
 .tool-chip[aria-pressed="true"] { background: var(--background-wrapper-brand-tint-default); color: var(--content-brand-strong); }
-.records-folders .content.records .tool-round, .records-folders .content.records .tool-chip { background: var(--background-surface-raised); }
-.records-folders .content.records .tool-chip[aria-pressed="true"], .records-folders .content.records .tool-round.on { background: var(--background-wrapper-brand-tint-default); }
 .rec-tools :focus-visible, .order-chip:focus-visible { outline-offset: -2px; }
 
 /* ---- Records: feed ---- */
@@ -145,7 +140,6 @@
 .marker-value { background: none; }
 .hist-foot .badge { align-self: center; }
 .med-block > .file-row:last-child { padding-bottom: 12px; }
-.rec-tools { gap: 6px; }
 .tool-chip { padding: 0 12px; font-size: 13px; }
 .content.records { grid-template-columns: minmax(0, 1fr); }
 .hist-list, .hist-row { grid-template-columns: minmax(0, 1fr); }
@@ -153,3 +147,16 @@
 @media (max-width: 400px) { .hist-foot { padding-left: 0; } }
 .search-field input:focus, .search-field input:focus-visible { outline: none; }
 .search-field:focus-within { outline: 2px solid var(--content-brand-strong); outline-offset: -1px; }
+
+/* ---- Quick filters of Записи: tags of «Поиск в МП» (Figma 14404:119421) ---- */
+.records-head { padding: 0; background: var(--background-surface-canvas); }
+.head-island { padding: 4px 0 16px; border-radius: 0 0 24px 24px; background: var(--background-surface-base); }
+.records-head + .content.records { padding-top: 4px; }
+.filter-tag { position: relative; display: flex; flex: none; align-items: center; gap: 4px; min-height: 32px; padding: 8px; border-radius: 16px; background: var(--background-surface-raised); box-shadow: 0 6px 8px -4px #3f40451f; color: var(--content-base-normal); font-size: 13px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+.filter-tag[aria-pressed="true"], .filter-tag.on { box-shadow: inset 0 0 0 2px var(--border-commercial-normal), 0 6px 8px -4px #3f40451f; }
+/* 44px touch target around the 32px tag. */
+.filter-tag::after { content: ""; position: absolute; inset: -6px -4px; }
+.tag-lead, .tag-trail { display: grid; flex: none; width: 16px; height: 16px; }
+.tag-lead { color: var(--content-commercial-normal); }
+.tag-trail { color: var(--content-base-light); }
+.rec-tools.searching .search-field { background: var(--background-surface-raised); }

@@ -1,0 +1,260 @@
+/* ---- Home: Медкарта and Анализы in «Инструменты здоровья» ---- */
+.paper-rail-tools { width: 402px; margin-inline: -16px; padding-inline: 16px; padding-top: 3px; margin-top: -3px; }
+.paper-home .paper-rail-tools .paper-tool-tiles { width: max-content; }
+.paper-home .paper-tool-tiles > a { width: 80px; flex-shrink: 0; color: inherit; text-decoration: none; }
+.paper-home-labs-art { position: absolute; inset: 0; background: url('../assets/home/lab-tests.png') 50% 60% / 62px no-repeat; }
+
+/* One feed, two independent quick filters. */
+.records-head { padding: 0; background: var(--background-surface-canvas); }
+.head-island { padding: 4px var(--screen-gutter) 12px; border-radius: 0 0 24px 24px; background: var(--background-surface-base); }
+.head-island .section-switch { margin-inline: 0; }
+.rec-tools { display: flex; align-items: center; gap: 12px; padding: 12px 0 6px; }
+.rec-tools .search-field, .med-search .search-field { flex: 1; min-width: 0; border-radius: 16px; }
+.rec-tools .search-field { border: 0; background: var(--background-wrapper-base-tint-default); }
+.rec-tools input { color: var(--content-base-normal); }
+.rec-tools input::placeholder { color: var(--content-base-soft); }
+.all-filters, .filter-tag { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--content-base-normal); }
+.all-filters { padding: 0; min-height: 44px; }
+.all-filters b { padding: 1px 5px; background: var(--background-level-commercial-accent-normal); color: var(--content-inverse); border-radius: 8px; }
+.quick-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.filter-tag { position: relative; min-height: 36px; border-radius: 18px; padding: 6px 4px; background: var(--background-surface-raised); box-shadow: inset 0 0 0 1px var(--border-base-strong); white-space: nowrap; }
+.filter-tag::after { content: ''; position: absolute; inset: -4px 0; }
+.filter-tag .icon, .all-filters .icon { color: var(--content-commercial-normal); stroke-width: 2; }
+.filter-tag[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--border-commercial-normal); background: var(--background-level-commercial-tint-soft); }
+.filter-tag[aria-pressed=true] .icon { color: var(--content-base-normal); stroke-width: 2.5; }
+.tool-chip { flex: none; min-height: 40px; padding: 0 12px; border-radius: 20px; background: var(--background-wrapper-base-tint-default); color: var(--content-base-normal); font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; }
+.tool-chip[aria-pressed="true"] { background: var(--background-wrapper-brand-tint-default); color: var(--content-brand-strong); }
+.content.records { padding: 16px 8px 0; grid-template-columns: minmax(0, 1fr); }
+.record-timeline { gap: 20px; }
+.record-group { gap: 8px; }
+.record-group > h2 { display: flex; align-items: baseline; gap: 8px; padding: 0 8px; }
+.record-group > h2 > span { color: var(--content-base-soft); font-size: 14px; font-weight: 500; }
+.rec-list, .hist-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rec-list, .hist-list, .rec-card, .hist-row, .rec-link, .record-timeline, .record-group { grid-template-columns: minmax(0, 1fr); }
+.rec-card, .hist-row { display: grid; gap: 8px; padding: 14px 16px; border-radius: 22px; background: var(--background-surface-raised); }
+.rec-link { display: grid; gap: 8px; min-width: 0; }
+.rec-top, .rec-bottom, .hist-foot, .feed-hint { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
+.rec-patient { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 47%; color: var(--content-base-soft); font-size: 12px; line-height: 16px; font-weight: 500; }
+.rec-patient > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec-patient .avatar { width: 22px; height: 22px; }
+.rec-when { font-size: 17px; line-height: 22px; font-weight: 700; }
+.rec-body, .repeat-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.rec-body > span, .repeat-info > span { display: grid; flex: 1; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.rec-body > .icon, .result-link > .icon { color: var(--content-base-light); }
+.rec-body strong, .repeat-info strong { font-size: 14px; line-height: 18px; font-weight: 600; }
+.rec-body small, .repeat-info small { font-size: 13px; line-height: 18px; }
+.rec-card > .order-cta { width: 100%; margin: 4px 0 0; font-size: 15px; }
+.rec-bottom .text-button, .hist-foot .text-button { font-size: 13px; }
+.rec-bottom:has(.text-button) { margin-bottom: -8px; margin-top: -4px; }
+.unread { display: flex; gap: 4px; color: var(--content-telemed-strong); font-size: 13px; font-weight: 600; }
+.hist-list { gap: 0; border-radius: 22px; padding: 0 16px; background: var(--background-surface-raised); }
+.hist-row { padding-inline: 0; border-radius: 0; }
+.hist-row + .hist-row { border-top: 1px solid var(--border-base-normal); }
+.hist-row time { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--content-base-soft); }
+.hist-cta.button { margin-left: auto; padding: 8px 12px; border-radius: 14px; background: var(--background-wrapper-brand-tint-default); color: var(--content-brand-strong); font-size: 13px; line-height: 16px; }
+.result-link { display: inline-flex; align-items: center; min-height: 44px; gap: 2px; }
+.hist-foot:has(.result-link:only-child) { margin-block: -6px; }
+.feed-hint { padding: 0 8px; font-size: 13px; color: var(--content-base-soft); }
+.feed-hint span { flex: 1; overflow-wrap: anywhere; }
+.feed-hint:first-child { margin-block: -10px -12px; }
+#screen .badge:is(.good,.pending,.warn,.negative) { color: var(--content-base-normal); }
+#screen .badge.progress { color: var(--content-brand-strong); }
+.badge.negative > .icon { color: var(--content-negative-strong); }
+@media (max-width: 374px) {
+  .quick-filters { gap: 6px; }
+  .filter-tag { gap: 3px; font-size: 12px; }
+  .filter-tag[aria-pressed=false] .icon { display: none; }
+  .rec-tools { gap: 8px; }
+  .rec-tools .search-field { gap: 4px; padding: 0 6px; }
+  .rec-tools input { font-size: 12px; }
+  .rec-when { font-size: 15px; }
+  .rec-card, .hist-list { padding-inline: 12px; }
+  .rec-bottom .text-button, .hist-foot .text-button, .hist-cta.button, .rec-bottom .badge, .hist-foot .badge { font-size: 12px; }
+  .rec-top, .hist-foot { column-gap: 4px; }
+  .hist-cta.button { padding-inline: 8px; }
+  .rec-body { gap: 8px; }
+  .rec-patient .avatar { width: 18px; height: 18px; }
+  .rec-patient { max-width: 35%; }
+}
+@media (max-width: 340px) {
+  .filter-tag .icon { display: none; }
+  .filter-tag[aria-pressed=true] { background: var(--background-level-commercial-tint-strong); }
+  .rec-patient { font-size: 11px; }
+}
+@media (max-height: 650px) {
+  .rec-tools { padding-top: 4px; }
+  .content.records { padding-top: 10px; }
+  .record-timeline { gap: 12px; }
+  .record-group { gap: 5px; }
+  .rec-card { padding-block: 10px; }
+  .rec-bottom:has(.text-button) { margin-bottom: -6px; }
+}
+
+/* ---- Filters sheet ---- */
+.pick-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.record-filter-form legend { margin-bottom: 8px; }
+.pick { position: relative; display: block; }
+.record-filter-form .pick input { position: absolute; width: 1px; height: 1px; }
+.pick span { display: flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 20px; background: var(--background-wrapper-base-tint-default); font-size: 14px; line-height: 18px; font-weight: 600; }
+.pick input:checked + span { background: var(--background-wrapper-brand-tint-default); color: var(--content-brand-strong); }
+.pick input:focus-visible + span { outline: 2px solid var(--content-brand-strong); outline-offset: 2px; }
+
+/* ---- Медкарта ---- */
+.med-search { padding: 12px var(--screen-gutter) 0; }
+.family-head:has(> .patient-chips) .patient-chips { padding-bottom: 0; }
+.ai-card > .order-cta { margin-top: 0; }
+.ai-card h2.ok { color: var(--content-positive-strong); }
+.ai-head { align-items: center; }
+.ai-robot { width: 48px; }
+.summary-next { font-size: 14px; line-height: 20px; }
+.ai-card .ai-links { gap: 4px 20px; }
+.med-block { display: grid; padding-block: 4px; }
+.med-block h2 { font: inherit; }
+.med-block h2 + .file-row { border-top: 1px solid var(--border-base-normal); }
+.med-block > button.file-row, .medical-list > button.file-row { width: 100%; text-align: left; }
+.med-block > .file-row ~ .file-row { border-top: 1px solid var(--border-base-normal); }
+.med-block > .order-cta { margin: 4px 0 12px; }
+.med-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-inline: 8px; }
+.med-tile { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 12px 16px 16px; border-radius: 24px; background: var(--background-surface-raised); }
+.med-tile img { width: 48px; height: 48px; margin: 0 0 6px -4px; object-fit: contain; }
+.med-tile strong { font-size: 14px; line-height: 18px; }
+.med-tile span { color: var(--content-base-soft); font-size: 13px; line-height: 18px; }
+.med-tile:hover { background: var(--background-level-base-tint-soft); }
+.search-head { padding: 12px 0 4px; font-size: 16px; line-height: 20px; }
+.search-head + .file-row { border-top: 0; }
+.diary-block { display: grid; gap: 4px; }
+.diary-last { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; color: var(--content-base-soft); font-size: 14px; }
+.diary-last strong { color: var(--content-base-normal); font-size: 24px; line-height: 30px; font-weight: 700; }
+.diary-last small { margin-left: auto; font-size: 13px; }
+.diary-block ul { display: grid; margin: 4px 0 0; padding: 0; list-style: none; }
+.diary-block li { display: flex; justify-content: space-between; padding-block: 8px; border-top: 1px solid var(--border-base-normal); font-size: 14px; }
+.diary-block li span { color: var(--content-base-soft); }
+
+/* ---- Анализы ---- */
+.order-chip { justify-self: start; min-height: 36px; margin-top: 8px; font-size: 13px; }
+.marker-row { gap: 10px; }
+.marker-value { display: grid; justify-items: end; flex: 0 0 auto; min-width: 64px; }
+.marker-value b { font-size: 18px; line-height: 22px; font-weight: 700; }
+.marker-value.warn b { color: var(--content-warning-strong); }
+.marker-value small { font-size: 11px; line-height: 14px; white-space: nowrap; }
+.marker-group { color: var(--content-base-soft); font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; }
+
+/* ---- Biomarker ---- */
+.marker-now { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.clinical-note { display: flex; gap: 8px; width: 100%; padding: 12px; border-radius: 16px; background: var(--background-level-base-tint-normal); }
+.clinical-note > .icon { margin-top: 1px; color: var(--content-base-soft); }
+.clinical-note p { font-size: 13px; line-height: 18px; }
+.clinical-note b { color: var(--content-base-normal); }
+.ai-line { display: flex; gap: 10px; }
+.ai-line > .icon { color: var(--content-telemed-normal); }
+.ai-line p { font-size: 14px; line-height: 20px; }
+.marker-faq { display: grid; gap: 4px; }
+.marker-faq details { border-top: 1px solid var(--border-base-normal); }
+.marker-faq details:first-of-type { margin-top: 8px; }
+.marker-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; font-size: 14px; line-height: 18px; font-weight: 600; cursor: pointer; list-style: none; }
+.marker-faq summary::-webkit-details-marker { display: none; }
+.marker-faq summary .icon { color: var(--content-base-soft); transition: rotate .2s ease; }
+.marker-faq details[open] summary .icon { rotate: 180deg; }
+.marker-faq details p { padding-bottom: 14px; color: var(--content-base-soft); font-size: 14px; line-height: 20px; }
+@media (prefers-reduced-motion: reduce) { .marker-faq summary .icon { transition: none; } }
+
+/* ---- Sticky action ---- */
+.section-add .telemed-fill { background: var(--background-level-telemed-accent-normal); color: var(--content-on-inverted); }
+
+/* ---- Order details and conclusion ---- */
+.lab-answer { display: grid; gap: 12px; padding: 16px; border-radius: 20px; background: var(--background-level-base-tint-soft); }
+.lab-answer-head { display: grid; gap: 4px; }
+.lab-answer-head h3 { margin-top: 4px; font-size: 18px; line-height: 24px; font-weight: 700; }
+.lab-answer-head p { color: var(--content-base-soft); }
+.lab-answer .order-cta { width: 100%; margin: 0; }
+.lab-tests { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lab-tests li { display: flex; gap: 8px; font-size: 14px; line-height: 18px; }
+.lab-tests .icon { margin-top: 1px; color: var(--content-positive-strong); }
+.lab-answer .file-row { padding-inline: 0; border-top: 1px solid var(--border-base-normal); padding-bottom: 0; }
+.conclusion-tests { padding-bottom: 4px; }
+.source-link { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 16px; background: var(--background-level-base-tint-normal); font-weight: 600; }
+.source-link span { flex: 1; }
+.source-link > .icon:first-child { color: var(--content-brand-normal); }
+
+/* ---- Panel ---- */
+.demo-panel .demo-note { justify-self: start; padding: 2px 8px; border-radius: 8px; background: var(--background-level-base-tint-normal); font-size: 11px; line-height: 14px; font-weight: 600; }
+.demo-original { display: block; margin-top: 12px; color: var(--content-brand-strong); font-size: 13px; font-weight: 600; }
+
+.marker-value { background: none; }
+.med-block > .file-row:last-child { padding-bottom: 12px; }
+.search-field input:focus, .search-field input:focus-visible { outline: none; }
+.search-field:focus-within { outline: 2px solid var(--content-brand-strong); outline-offset: -1px; }
+
+.record-filter-actions { position: sticky; bottom: -1px; padding: 8px 0; background: var(--background-surface-overlay-popover); grid-template-columns: auto 1fr; gap: 16px; border-top: 1px solid var(--border-base-normal); }
+.record-filter-actions .button.primary { min-height: 48px; color: var(--content-inverse); }
+.record-filter-reset { color: var(--content-brand-strong); font-size: 14px; }
+.record-filter-form .sheet-option > span { display: grid; gap: 4px; font-size: 14px; }
+.record-filter-form .pick span { min-height: 44px; }
+.record-filter-form .pick input:checked + span { box-shadow: inset 0 0 0 1.5px var(--border-brand-normal); }
+.sheet:has(.record-filter-form) { scroll-padding-bottom: 80px; }
+.day-slots > span { display: block; font-size: 14px; margin-bottom: 8px; font-weight: 600; color: var(--content-base-soft); }
+#repeat-booking .pick { flex: 1; }
+#repeat-booking .pick span { justify-content: center; padding-inline: 6px; }
+#repeat-booking .button { color: var(--content-inverse); }
+#repeat-booking .button:disabled { background: var(--background-wrapper-base-accent-default); color: var(--content-base-soft); cursor: default; }
+.demo-variants .demo-seg button { flex: 1; min-height: 36px; font-size: 14px; }
+.demo-entries { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.demo-entries .button { padding: 4px; font-size: 13px; }
+.demo-modes { margin: 16px 0; }
+.demo-list strong { display: flex; align-items: center; justify-content: space-between; }
+.demo-list .icon { color: var(--content-brand-strong); }
+@media print { .demo-panel { display: none; } }
+.rec-bottom > .badge, .result-link > .badge, .hist-foot > .badge { align-self: center; }
+.rec-body .event-origin { color: var(--content-brand-strong); }
+.lab-tests small { display: block; }
+.lab-tests .icon { color: var(--content-brand-strong); }
+.overview { gap: 8px; }
+.overview .ai-robot { width: 40px; }
+.overview-actions { display: flex; gap: 8px; margin-top: 4px; }
+.overview-actions .button { font-size: 13px; flex: 1 1 auto; padding: 8px; }
+.overview .telemed-fill { color: var(--content-telemed-strong); background: var(--background-level-telemed-tint-normal); }
+.report-origin { display: flex; gap: 8px; margin-block: -6px; justify-content: space-between; align-items: center; color: var(--content-base-soft); }
+.report-origin .text-button { flex-shrink: 0; }
+#screen .file-row > .row-text .nowrap { white-space: normal; }
+#screen .file-row > .badge { font-size: 12px; }
+@media (max-width: 360px) {
+  .overview-actions .button { font-size: 12px; }
+  .file-row { gap: 6px; }
+  .rec-body .event-origin { font-size: 12px; }
+  .med-tile { padding: 12px; }
+  .med-tile strong { font-size: 13px; }
+}
+/* Leave room for the first visit even on compact phones. */
+@media screen and (max-height: 650px) and (max-width: 559px) {
+  :root { --status-bar-height: 0px; }
+  .app:not(.paper-home-active) .status-bar { display: none; }
+  .app { --tabbar-height: max(86px, calc(78px + env(safe-area-inset-bottom))); }
+  .tabbar { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .medcard-add .button { min-height: 44px; font-size: 14px; }
+  .family-head:has(> .patient-chips) { padding-bottom: 10px; }
+  .family-head .patient-chips { padding-top: 8px; }
+  .med-search { padding-top: 8px; }
+}
+.rec-link:focus-visible { border-radius: 12px; }
+@media (max-width: 364px) {
+  .marker-row .spark { display: none; }
+  .marker-row .marker-value { min-width: 0; }
+}
+@media (max-width: 390px) {
+  .rec-body .order-photo { align-self: flex-start; }
+}
+.medical-island .report-origin { justify-self: stretch; }
+.record-filter-form .pick span { max-width: 100%; overflow-wrap: anywhere; }
+#screen .file-row .row-text, #screen .rec-body, .title-patient, .topbar h1 { overflow-wrap: anywhere; min-width: 0; }
+.title-patient { max-width: 100%; }
+#screen .record-group .hist-foot .text-button { min-height: 44px; }
+#screen .rec-when, .hist-row time { font-variant-numeric: tabular-nums; }
+.hist-row { background: transparent; }
+#repeat-booking button[type=submit] { position: sticky; bottom: 8px; z-index: 1; box-shadow: 0 0 0 8px var(--background-surface-overlay-popover); }
+@media (max-height: 650px) {
+  #repeat-booking { gap: 8px; }
+  #repeat-booking .day-slots { display: grid; grid-template-columns: 76px 1fr; gap: 6px; align-items: center; }
+  #repeat-booking .day-slots > span { margin: 0; font-size: 12px; }
+  #repeat-booking .pick-row { flex: 1; gap: 4px; }
+  #repeat-booking .pick span { font-size: 12px; padding-inline: 4px; }
+}

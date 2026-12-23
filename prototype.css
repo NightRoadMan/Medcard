@@ -928,3 +928,24 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 .folder-page-title .rec-tools { min-width: 0; margin: -6px calc(-1 * var(--screen-gutter)) -6px; padding-block: 6px; }
 .folder-page-title .filter-tag { box-shadow: inset 0 0 0 1px var(--border-base-normal); }
 .folder-page-title .filter-tag[aria-pressed="true"], .folder-page-title .filter-tag.on { box-shadow: inset 0 0 0 2px var(--border-commercial-normal); }
+
+/* ---- Медкарта: «Дневники» and «История» ---- */
+.diary-block { display: grid; gap: 4px; }
+.diary-last { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; color: var(--content-base-soft); font-size: 14px; }
+.diary-last strong { color: var(--content-base-normal); font-size: 24px; line-height: 30px; font-weight: 700; }
+.diary-last small { margin-left: auto; font-size: 13px; }
+.diary-none { color: var(--content-base-soft); font-size: 14px; }
+.diary-block ul { display: grid; margin: 4px 0 0; padding: 0; list-style: none; }
+.diary-block li { display: flex; justify-content: space-between; padding-block: 8px; border-top: 1px solid var(--border-base-normal); font-size: 14px; }
+.diary-block li:last-child { padding-bottom: 0; }
+.diary-block li span { color: var(--content-base-soft); }
+.visit-list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding-block: 4px; list-style: none; }
+.visit-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-block: 12px; }
+.visit-row + .visit-row { border-top: 1px solid var(--border-base-normal); }
+.visit-link { display: flex; align-items: center; gap: 12px; }
+.visit-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-left: 52px; }
+.visit-foot .badge { align-self: center; }
+.visit-cta.button { position: relative; min-height: 36px; margin-left: auto; padding: 8px 12px; border-radius: 12px; background: var(--background-wrapper-brand-tint-default); color: var(--content-brand-strong); font-size: 13px; line-height: 16px; white-space: nowrap; }
+.visit-cta::after { content: ""; position: absolute; inset: -4px 0; }
+@media (max-width: 400px) { .visit-foot { padding-left: 0; } }
+.visit-cta.button.telemed { background: var(--background-level-telemed-tint-normal); color: var(--content-telemed-strong); }

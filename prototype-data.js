@@ -69,3 +69,13 @@ export const documents = {
   document: { title: 'Выписка из медицинской карты', date: '2026-10-10', source: 'Добавлено вручную', type: 'Документ', patient: 'self' },
   exam: { title: 'ЭКГ в покое', date: '2026-09-17', source: 'Клиника «Север»', type: 'Результат обследования', patient: 'self' },
 };
+
+// «Дневники» (Artem 2026-12-23): the patient's own measurements, newest first.
+export const diaryTypes = {
+  pressure: { title: 'Давление', unit: 'мм рт. ст.', placeholder: '120/80', pattern: '[0-9]{2,3}/[0-9]{2,3}', hint: 'Верхнее и нижнее через дробь' },
+  weight: { title: 'Вес', unit: 'кг', placeholder: '62,5', pattern: '[0-9]{1,3}([.,][0-9])?', hint: 'Лучше утром, до еды' },
+  sugar: { title: 'Сахар', unit: 'ммоль/л', placeholder: '5,1', pattern: '[0-9]{1,2}([.,][0-9])?', hint: 'По глюкометру' },
+};
+export const diaries = {
+  self: { pressure: [['2026-12-03', '118/76'], ['2026-12-01', '122/80'], ['2026-11-28', '119/78']], weight: [['2026-12-01', '62,4'], ['2026-11-15', '62,9']] },
+};

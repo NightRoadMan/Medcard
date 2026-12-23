@@ -1,4 +1,4 @@
-import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js?v=filters-3';
+import { profiles as demoProfiles, appointments, markers, reports, documents, diaryTypes, diaries } from './prototype-data.js?v=diary-1';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
 import { homeScreen } from './home-screen.js?v=family-count-1';
@@ -55,7 +55,7 @@ const state = {
   patient: Object.hasOwn(profiles, saved.patient) ? saved.patient : 'self', recordKinds: [], recordPatients: [], recordScope: '', recordQuery: '', listMode: 'reports', reportOrder: 'status', period: '6', query: '',
   edited: saved.edited || {}, uploaded: saved.uploaded || [], updated: saved.updated || {},
   orders: saved.orders || {}, dates: saved.dates || {}, uploadedDocuments: saved.uploadedDocuments || [],
-  chats: saved.chats || {}, sheetData: null,
+  chats: saved.chats || {}, diaries: saved.diaries || {}, sheetData: null,
 };
 
 const paths = {
@@ -122,7 +122,7 @@ const patientDocs = (patient = state.patient) => docList().reverse().filter((doc
 const statusMap = { ready: ['Готово', 'good'], processing: ['В обработке', 'pending'], error: ['В обработке', 'pending'] };
 
 function persist() {
-  try { localStorage.setItem(storageKey, JSON.stringify({ patient: state.patient, addedProfiles, edited: state.edited, uploaded: state.uploaded, updated: state.updated, orders: state.orders, dates: state.dates, uploadedDocuments: state.uploadedDocuments, chats: state.chats })); } catch { /* The current session still works. */ }
+  try { localStorage.setItem(storageKey, JSON.stringify({ patient: state.patient, addedProfiles, edited: state.edited, uploaded: state.uploaded, updated: state.updated, orders: state.orders, dates: state.dates, uploadedDocuments: state.uploadedDocuments, chats: state.chats, diaries: state.diaries })); } catch { /* The current session still works. */ }
 }
 
 function titleBar(title, back = '', right = '') {
@@ -385,6 +385,39 @@ const medicalCollections = {
   exam: { title: 'Результаты обследований', label: 'Результат обследования', detail: 'ЭКГ, УЗИ и другие обследования', glyph: 'file' },
 };
 
+// Two more blocks of the same kind (Artem 2026-12-23): measurements and past visits of the chosen patient.
+const medcardExtras = [
+  ['diaries', 'Дневники', 'Давление, вес и сахар', 'diary'],
+  ['visits', 'История', 'Прошедшие приёмы и анализы', 'visits'],
+];
+const diaryEntries = (key) => [...(state.diaries[state.patient]?.[key] || []), ...(diaries[state.patient]?.[key] || [])];
+function diariesPage() {
+  const blocks = Object.entries(diaryTypes).map(([key, type]) => {
+    const [last, ...rest] = diaryEntries(key);
+    const older = rest.slice(0, 3).map(([date, value]) => `<li><span>${dateText(date)}</span><b>${escape(value)}</b></li>`).join('');
+    return `<section class="medical-island diary-block"><div class="section-head"><h2>${type.title}</h2>${action('add-diary', `Добавить<span class="sr-only"> замер: ${type.title}</span>`, 'text-button', key, true)}</div>
+      ${last ? `<p class="diary-last"><strong>${escape(last[1])}</strong> ${type.unit}<small>${dateText(last[0])}</small></p>` : '<p class="diary-none">Замеров пока нет</p>'}${older ? `<ul>${older}</ul>` : ''}</section>`;
+  }).join('');
+  return `${titleBar(`Дневники ${titlePatient()}`, 'medcard')}<div class="content medical-islands">${blocks}</div>`;
+}
+// Compact history: every past visit of the patient, also the ones the short demo feed leaves out. Cancelled visits stay hidden.
+const shortName = (full) => { const [first, middle, last] = String(full).split(' '); return last ? `${first[0]}. ${middle[0]}. ${last}` : full; };
+function visitRow(item) {
+  const doc = findDoc(item.doc);
+  const photo = item.photo ? `records/${item.photo}` : item.portrait ? 'records/doctor-sokolova.jpg' : 'records/clinic.png';
+  const title = item.listTitle || (item.type === 'lab' && doc ? contentTitle(doc) : item.title);
+  const [name, label, tone] = recordCta(item);
+  // The full label does not fit beside the button.
+  const status = recordStatus(item).replace('Часть бланков получена', 'Часть бланков');
+  return `<li class="visit-row">${link(`order/${item.id}`, `<img class="order-photo" src="./assets/${photo}" width="40" height="40" alt=""><span class="row-text"><strong>${title}</strong><span>${dateText(item.date)} · ${escape(item.doctor ? shortName(item.doctor) : item.place)}</span></span>${uiIcon('chevron')}`, 'visit-link')}
+    <div class="visit-foot">${status}${action(name, label, `button visit-cta${tone === 'telemed' ? ' telemed' : ''}`, item.id)}</div></li>`;
+}
+function visitsPage() {
+  const past = appointments.map((item) => findOrder(item.id)).filter((item) => item.group === 'history' && item.status !== 'Отменена' && item.patient === state.patient)
+    .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
+  return `${titleBar(`История ${titlePatient()}`, 'medcard')}<div class="content medical-islands">${past.length ? `<ol class="medical-island visit-list" role="list">${past.map(visitRow).join('')}</ol>` : empty('Визитов пока нет', 'Здесь появятся прошедшие приёмы и анализы.', 'calendar')}</div>`;
+}
+
 function medcard() {
   const results = patientDocs();
   const latest = results.slice(0, 3);
@@ -394,6 +427,7 @@ function medcard() {
       ${latest.length ? `<section class="analyzes-recent" aria-labelledby="analyzes-recent-title"><h3 id="analyzes-recent-title">Последние результаты</h3>${latest.map(reportRow).join('')}</section>` : '<p class="analyzes-empty">Здесь появятся результаты анализов.</p>'}
     </section>
     ${Object.entries(medicalCollections).map(([key, { title, detail, glyph }]) => `<div class="medical-island medical-list">${fileRow(`collection/${key}`, title, detail, glyph, { illustration: key })}</div>`).join('')}
+    ${medcardExtras.map(([dest, title, detail, art]) => `<div class="medical-island medical-list">${fileRow(dest, title, detail, 'file', { illustration: art })}</div>`).join('')}
     ${aboutCard()}
   </div><div class="medcard-add">${action('add-medical-item', `${icon('plus', 20)} Добавить`, 'button primary full')}</div>`;
 }
@@ -830,7 +864,7 @@ function render(move = false) {
     marker: () => markers[id] ? markerPage(id) : unavailable(),
     collection: () => Object.hasOwn(medicalCollections, id) ? collection(id) : unavailable(),
     document: () => medicalDocument ? documentPage(medicalDocument, id, sub === 'original') : unavailable(),
-    chat: () => chat(id, sub),
+    chat: () => chat(id, sub), diaries: diariesPage, visits: visitsPage,
   };
   const root = ['home', 'records', 'medcard', ...Object.keys(outerPages)].includes(page);
   tabbar.hidden = !root;
@@ -1014,6 +1048,11 @@ const actions = {
   'report-order': (id) => { state.reportOrder = id; render(); document.querySelector(`[data-action="report-order"][data-value="${id}"]`).focus({preventScroll:true}); },
   'lab-mode': (id) => { state.listMode = id; render(); document.querySelector(`[data-action="lab-mode"][data-value="${id}"]`).focus({preventScroll:true}); },
   period: (id) => { state.period = id; render(); document.querySelector(`[data-action="period"][data-value="${id}"]`).focus({preventScroll:true}); },
+  'add-diary': (key) => {
+    const type = diaryTypes[key];
+    openSheet(type.title, `<form id="diary-form" class="form-stack"><label>Замер, ${type.unit}<input name="value" autocomplete="off" required placeholder="${type.placeholder}" pattern="${type.pattern}" title="Например, ${type.placeholder}"></label><p>${type.hint}</p><button class="button primary full" type="submit">Сохранить</button></form>`, { key });
+    sheet.querySelector('[name="value"]').focus();
+  },
   'add-medical-item': addMedicalItem,
   'add-medical-document': addMedicalDocument,
   upload: (id) => openSheet(id ? 'Заменить файл' : 'Добавить анализ', `<p>${id ? 'Выберите новый бланк.' : 'Выберите, откуда добавить результат.'}</p><div class="sheet-options">${action('upload-source', `${icon('file', 24)} <span>Выбрать файл</span>${uiIcon('chevron')}`, 'sheet-option', `file/${id}`)}${action('upload-source', `${icon('image', 24)} <span>Добавить фото</span>${uiIcon('chevron')}`, 'sheet-option', `photo/${id}`)}</div>${uploadFormats}`),
@@ -1141,7 +1180,7 @@ function showRoute() {
 
 function navigate(hash, anchor) {
   const entry = { ...history.state };
-  if (['home', 'records', 'medcard', 'labs', 'marker'].includes(route()[0])) {
+  if (['home', 'records', 'medcard', 'labs', 'marker', 'visits'].includes(route()[0])) {
     const { patient, recordKinds, recordPatients, recordScope, query, listMode } = state;
     const focusHref = anchor?.getAttribute('href');
     entry.view = { patient, recordKinds, recordPatients, recordScope, query, listMode, scrollY: deviceScroll.scrollTop, focusHref, focusIndex: linksTo(focusHref).indexOf(anchor) };
@@ -1180,7 +1219,7 @@ document.addEventListener('input', (event) => {
 
 document.addEventListener('submit', (event) => {
   const { id } = event.target;
-  if (!['record-filter-form', 'add-profile-form', 'chat-form', 'edit-form', 'upload-form', 'medical-document-form', 'date-form', 'reschedule-form'].includes(id)) return;
+  if (!['record-filter-form', 'diary-form', 'add-profile-form', 'chat-form', 'edit-form', 'upload-form', 'medical-document-form', 'date-form', 'reschedule-form'].includes(id)) return;
   event.preventDefault();
   const fields = new FormData(event.target);
   if (id === 'record-filter-form') {
@@ -1192,6 +1231,12 @@ document.addEventListener('submit', (event) => {
     return;
   }
   const data = state.sheetData;
+  if (id === 'diary-form') {
+    const own = state.diaries[state.patient] ??= {};
+    own[data.key] = [[new Date(demoToday).toISOString().slice(0, 10), fields.get('value').trim()], ...(own[data.key] || [])];
+    persist(); sheet.close(); render(); showNote('Замер сохранён');
+    return;
+  }
   if (id === 'add-profile-form') {
     const name = fields.get('name').trim();
     const patientId = `patient-${crypto.getRandomValues(new Uint32Array(2)).join('-')}`;
@@ -1281,7 +1326,7 @@ const demoScenarios = [
   { id: 'upload', title: 'Загрузка анализа', text: 'Выбор пациента, форматы, информер о приватности. В форме можно выбрать сценарий: читаемый, нечитаемый (остаётся «В обработке») или дубль.', go: 'labs', run: 'upload', cta: 'Добавить анализ', match: ['labs'] },
   { id: 'chat-source', title: 'Анализ из чата с врачом', text: 'Файл, присланный в онлайн-консультации, сам попадает в Медкарту и ссылается на чат.', go: 'report/chat-cbc' },
   { id: 'ai', title: 'ИИ-врач', text: 'Чат в стиле Copilot с контекстом анализа.', go: 'chat/report/nov', match: ['chat'] },
-  { id: 'medcard', title: 'Медкарта и семья', text: 'Вкладка Медкарты: анализы, документы, заключения, обследования. Чипсы пациентов и «+ Добавить» в каждом разделе.', go: 'medcard', match: ['medcard', 'collection', 'document'] },
+  { id: 'medcard', title: 'Медкарта и семья', text: 'Вкладка Медкарты: анализы, документы, заключения, обследования. Чипсы пациентов и «+ Добавить» в каждом разделе.', go: 'medcard', match: ['medcard', 'diaries', 'visits', 'collection', 'document'] },
 ];
 function demoPanel() {
   const noSub = localStorage.getItem('medcard-demo-nosub') === '1';

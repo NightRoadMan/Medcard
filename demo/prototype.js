@@ -1,7 +1,7 @@
-import { profiles as demoProfiles, appointments, markers, reports, documents, markerFaq, clinicalNotes, diaryTypes, diaries } from './prototype-data.js?v=tz-1223-1';
-import { preparationContent } from './preparation.js?v=tz-1223-1';
+import { profiles as demoProfiles, appointments, markers, reports, documents, markerFaq, clinicalNotes, diaryTypes, diaries } from './prototype-data.js?v=tz-1223-2';
+import { preparationContent } from './preparation.js?v=tz-1223-2';
 import './patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=tz-1223-1';
+import { homeScreen } from './home-screen.js?v=tz-1223-2';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -36,6 +36,21 @@ const recordsView = () => localStorage.getItem(viewKey) === 'folders' ? 'folders
 // Members beyond the count disappear with their records and documents; profiles the user added stay.
 const familyKey = 'medcard-demo-tz-family';
 const noSubKey = 'medcard-demo-tz-nosub';
+// Team chat, 9 December: one timeline of all visits, whichever way they were booked, and four defaults for an A/B test.
+const feedKey = 'medcard-demo-tz-feed';
+const feedVariants = {
+  A: ['all', 'Всегда открываем все события.'],
+  B: ['own', 'Всегда открываем с фильтром «Через НаПоправку».'],
+  C: ['entry', 'Из «Моих записей» открываем с фильтром «Через НаПоправку», из Медкарты без фильтра.'],
+  D: ['online', 'Всегда открываем с фильтром «С онлайн-записью».'],
+};
+const feedVariant = () => Object.hasOwn(feedVariants, localStorage.getItem(feedKey) || '') ? localStorage.getItem(feedKey) : 'A';
+const recordScopes = { all: 'Все события', own: 'Через НаПоправку', online: 'С онлайн-записью' };
+let sectionEntry = 'records';
+function defaultScope() {
+  const [scope] = feedVariants[feedVariant()];
+  return scope === 'entry' ? (sectionEntry === 'records' ? 'own' : 'all') : scope;
+}
 const familyOrder = ['self', 'child', 'mother', 'husband'];
 const extraFamily = { mother: { name: 'Елена', full: 'Елена', subtitle: 'Мама' }, husband: { name: 'Андрей', full: 'Андрей', subtitle: 'Муж' } };
 const familyCount = () => Math.min(4, Math.max(1, Number.parseInt(localStorage.getItem(familyKey), 10) || 3));
@@ -54,7 +69,7 @@ function syncViewProfiles() {
 }
 syncViewProfiles();
 const state = {
-  patient: Object.hasOwn(profiles, saved.patient) ? saved.patient : 'self', recordKinds: [], recordPatients: [], recordQuery: '', recordSearch: false, recordPeriod: 'all', recordSpecialties: [], recordOwnOnly: false, showCancelled: false,
+  patient: Object.hasOwn(profiles, saved.patient) ? saved.patient : 'self', recordKinds: [], recordPatients: [], recordQuery: '', recordSearch: false, recordPeriod: 'all', recordSpecialties: [], recordScope: 'all', showCancelled: false,
   medQuery: '', markerOrder: 'out', viewed: saved.viewed || {}, diaries: saved.diaries || {}, listMode: 'markers', reportOrder: 'status', period: '6', query: '',
   edited: saved.edited || {}, uploaded: saved.uploaded || [], updated: saved.updated || {},
   orders: saved.orders || {}, dates: saved.dates || {}, uploadedDocuments: saved.uploadedDocuments || [],
@@ -273,11 +288,11 @@ function historyRow(item) {
     : item.external ? badge('Вне НаПоправку', 'neutral')
     : item.conclusion ? badge(`${icon('file', 14)}Заключение`, 'progress') : '';
   const [name, label, value] = item.labState === 'withheld' ? ['upload', 'Добавить бланк', '']
-    : item.external ? ['demo-search', 'Найти врача', '']
+    : item.external && !item.bookable ? ['demo-search', 'Найти врача', '']
     : ['repeat', item.type === 'online' ? 'Обратиться повторно' : item.type === 'lab' ? 'Сдать ещё раз' : 'Записаться ещё раз', item.id];
   const title = item.listTitle || labTitle(item);
-  const place = item.patient !== 'self' && Object.keys(profiles).length > 1 ? profiles[item.patient].full : item.doctor ? shortName(item.doctor) : item.place;
-  return `<li class="hist-row">${link(`order/${item.id}`, `<img class="order-photo" src="../assets/${recordPhoto(item)}" width="40" height="40" alt=""><span class="row-text"><strong>${escape(title)}</strong><span>${dateText(item.date)} · ${escape(place)}</span></span>${uiIcon('chevron')}`, 'hist-link')}
+  const place = item.source ? item.source : item.patient !== 'self' && Object.keys(profiles).length > 1 ? profiles[item.patient].full : item.doctor ? shortName(item.doctor) : item.place;
+  return `<li class="hist-row">${link(item.opens || `order/${item.id}`, `<img class="order-photo" src="../assets/${recordPhoto(item)}" width="40" height="40" alt=""><span class="row-text"><strong>${escape(title)}</strong><span>${dateText(item.date)} · ${escape(place)}</span></span>${uiIcon('chevron')}`, 'hist-link')}
     <div class="hist-foot">${outcome}${action(name, label, 'button hist-cta', value)}</div></li>`;
 }
 
@@ -330,14 +345,17 @@ function scrollFolders(direction) {
   rail.scrollBy({ left: direction * step, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
 }
 
-// Quick filters over the feed (ТЗ: Приёмы, Онлайн-консультации, Анализы), the rest lives in the sheet.
+// Requests and upcoming visits stay visible under any scope: a default filter must never hide a visit the patient has to attend.
+const inScope = (item) => state.recordScope === 'all' || recordStage(item) !== 'history' || (state.recordScope === 'own' ? !item.external : !!item.bookable);
+// Quick filters over the feed: where the visit was booked (team chat), then its type (ТЗ). The rest lives in the sheet.
 function recordTools() {
-  const count = state.recordPatients.length + state.recordSpecialties.length + (state.recordPeriod !== 'all') + state.recordOwnOnly + state.showCancelled;
+  const count = state.recordPatients.length + state.recordSpecialties.length + (state.recordPeriod !== 'all') + state.showCancelled;
   const folders = recordsView() === 'folders';
   if (state.recordSearch && !folders) return `<div class="rec-tools searching"><label class="search-field">${icon('search', 20)}<input type="search" id="record-search" placeholder="Врач, услуга или клиника" aria-label="Поиск по записям" value="${escape(state.recordQuery)}"></label>${action('record-search-close', 'Отмена', 'text-button')}</div>`;
   return `<div class="rec-tools" role="group" aria-label="Фильтры записей">
     ${folders ? '' : action('record-search', `<span class="sr-only">Поиск по записям</span>${icon('search', 20)}`, 'tool-round')}
     <button type="button" class="tool-round${count ? ' on' : ''}" data-action="record-filters" aria-haspopup="dialog"><span class="sr-only">Все фильтры${count ? `, выбрано: ${count}` : ''}</span>${icon('filter', 20)}${count ? `<b aria-hidden="true">${count}</b>` : ''}</button>
+    ${['own', 'online'].map((key) => `<button type="button" class="tool-chip" data-action="record-scope" data-value="${key}" aria-pressed="${state.recordScope === key}">${recordScopes[key]}</button>`).join('')}
     ${recordTypes.map(([key, label]) => `<button type="button" class="tool-chip" data-action="quick-kind" data-value="${key}" aria-pressed="${state.recordKinds.includes(key)}">${label}</button>`).join('')}
   </div>`;
 }
@@ -349,10 +367,11 @@ function recordList() {
   const fits = appointments.map((item) => findOrder(item.id)).filter((item) => !item.listHidden && matches(item) && inPeriod(item) &&
     (!state.recordPatients.length || state.recordPatients.includes(item.patient)) &&
     (!state.recordSpecialties.length || state.recordSpecialties.includes(item.specialty)) &&
-    (!state.recordOwnOnly || !item.external) &&
     (!state.recordKinds.length || state.recordKinds.includes(item.type)));
-  const cancelled = fits.filter((item) => item.status === 'Отменена').length;
-  const list = fits.filter((item) => state.showCancelled || item.status !== 'Отменена');
+  const shown = fits.filter(inScope);
+  const outside = fits.filter((item) => !inScope(item) && item.status !== 'Отменена').length;
+  const cancelled = shown.filter((item) => item.status === 'Отменена').length;
+  const list = shown.filter((item) => state.showCancelled || item.status !== 'Отменена');
   const stage = (key) => list.filter((item) => recordStage(item) === key);
   const byDate = (a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time);
   const requests = stage('requests').sort(byDate);
@@ -360,11 +379,12 @@ function recordList() {
   const actual = stage('actual').sort((a, b) => (relativeDay(a) === 'Сегодня' ? 0 : a.group === 'history' ? 1 : 2) - (relativeDay(b) === 'Сегодня' ? 0 : b.group === 'history' ? 1 : 2) || (a.group === 'history' ? byDate(b, a) : byDate(a, b)));
   const history = stage('history').sort((a, b) => byDate(b, a));
   const hidden = cancelled ? `<p class="hist-hidden">${state.showCancelled ? `Показаны отменённые: ${cancelled}` : `Отменённые скрыты: ${cancelled}`} ${action('toggle-cancelled', state.showCancelled ? 'Скрыть' : 'Показать', 'text-button')}</p>` : '';
+  const scoped = outside ? `<p class="hist-hidden">${state.recordScope === 'own' ? 'Скрыты записи вне НаПоправку' : 'Скрыты записи без онлайн-записи'}: ${outside} ${action('record-scope', 'Показать все', 'text-button', 'all')}</p>` : '';
   const group = (key, title, body) => `<section class="record-group" aria-labelledby="records-${key}"><h2 id="records-${key}">${title}</h2>${body}</section>`;
   const parts = [
     requests.length ? group('requests', 'Заявки', `<ol class="rec-list" role="list">${requests.map(orderCard).join('')}</ol>`) : '',
     actual.length ? group('actual', 'Актуальные', `<ol class="rec-list" role="list">${actual.map(orderCard).join('')}</ol>`) : '',
-    history.length || cancelled ? group('history', 'История', `${history.length ? `<ol class="hist-list" role="list">${history.map(historyRow).join('')}</ol>` : ''}${hidden}`) : '',
+    history.length || cancelled || outside ? group('history', 'История', `${history.length ? `<ol class="hist-list" role="list">${history.map(historyRow).join('')}</ol>` : ''}${scoped}${hidden}`) : '',
   ].join('');
   if (parts) return `<div class="record-timeline">${parts}</div>`;
   return query ? empty('Ничего не нашли', `По запросу «${escape(state.recordQuery.trim())}» записей нет. Попробуйте фамилию врача или название клиники.`, 'search') : empty('Записей нет', 'Измените фильтры или запишитесь к врачу.', 'calendar');
@@ -561,7 +581,7 @@ function orderHeader() {
 function orderStatus(item, showDate = false) {
   const tone = orderTone(item);
   const glyph = item.group === 'requests' ? icon('send', 16) : tone === 'good' ? orderAsset('order-check') : tone === 'negative' ? icon('close', 16) : ['warn', 'progress'].includes(tone) ? orderAsset('order-clock') : icon('info', 16);
-  return `<div class="order-status ${tone}">${glyph}<div>${showDate ? `<strong>${dateText(item.date)}, ${item.time}</strong><span>${item.status === 'Подтверждена' ? 'Запись подтверждена' : orderStatusLabel(item)}</span>` : `<strong>${orderStatusLabel(item)}</strong>`}</div></div>`;
+  return `<div class="order-status ${tone}">${glyph}<div>${showDate ? `<strong>${dateText(item.date)}${item.time ? `, ${item.time}` : ''}</strong><span>${item.status === 'Подтверждена' ? 'Запись подтверждена' : orderStatusLabel(item)}</span>` : `<strong>${orderStatusLabel(item)}</strong>`}</div></div>`;
 }
 
 function orderPlace(item) {
@@ -607,7 +627,7 @@ function visitDetails(item) {
       ${item.group === 'requests' ? orderButton('confirm', 'Уточнить статус заявки', 'secondary', item) : ''}
       ${online && item.group === 'upcoming' ? orderButton('join-online', 'Войти в консультацию', 'primary', item) : ''}
       ${manageOrder(item)}
-      ${item.group === 'history' ? (item.external ? orderButton('demo-search', 'Найти врача', 'primary', item) : orderButton('repeat', online ? 'Обратиться повторно' : 'Записаться ещё раз', 'primary', item)) : ''}
+      ${item.group === 'history' ? (item.external && !item.bookable ? orderButton('demo-search', 'Найти врача', 'primary', item) : orderButton('repeat', online ? 'Обратиться повторно' : 'Записаться ещё раз', 'primary', item)) : ''}
     </div>
     <section class="visit-documents"><div class="section-head"><h2>Документы</h2>${action('attach-visit', 'Добавить', 'text-button', item.id)}</div>${documentsList}${attachment}${!documentsList && !attachment ? '<small>JPEG или PNG</small>' : ''}</section>
     ${orderRewards(item.reward)}${orderMeta(item)}
@@ -952,6 +972,7 @@ function unavailable() {
   return `${titleBar('Мои записи', 'records')}<div class="content detail-content">${empty('Экран недоступен', 'Вернитесь к списку записей.')}${button('records', 'К записям', 'secondary full')}</div>`;
 }
 
+let lastPage = '';
 function render(move = false) {
   const previousPatientScroll = screen.querySelector('.patient-chips')?.scrollLeft ?? 0;
   const [page, id, sub] = route();
@@ -961,6 +982,10 @@ function render(move = false) {
   if (page === 'document' && medicalDocument?.advice && !state.viewed[id]) { state.viewed[id] = true; persist(); }
   const patient = folderPatient || (page === 'order' ? null : record?.patient) || medicalDocument?.patient;
   if (patient && patient !== state.patient) { state.patient = patient; state.query = ''; state.medQuery = ''; persist(); }
+  // The section starts with its default filter when it is entered from outside, not when the patient comes back from a visit.
+  const inSection = ['records', 'medcard'].includes(page);
+  if (inSection && (!lastPage || lastPage === 'home' || Object.hasOwn(outerPages, lastPage))) { sectionEntry = page; state.recordScope = defaultScope(); }
+  lastPage = page;
   const views = {
     home: homeScreen, records, medcard, labs, about: aboutPage,
     order: () => record ? orderPage(record) : unavailable(),
@@ -1120,9 +1145,10 @@ const actions = {
     const toggle = (name, label, on) => `<label class="sheet-option"><span>${label}</span><input type="checkbox" name="${name}"${on ? ' checked' : ''}></label>`;
     openSheet('Фильтры', `<form id="record-filter-form" class="record-filter-form">
       ${patients.length > 1 ? `<fieldset><legend>Пациент</legend>${pick('checkbox', 'record-patient', patients, state.recordPatients)}</fieldset>` : ''}
+      <fieldset><legend>Какие записи</legend>${pick('radio', 'record-scope', Object.entries(recordScopes), [state.recordScope])}</fieldset>
       <fieldset><legend>Период</legend>${pick('radio', 'record-period', Object.entries(periodMonths), [state.recordPeriod])}</fieldset>
       <fieldset><legend>Специализация</legend>${pick('checkbox', 'record-specialty', specialties, state.recordSpecialties)}</fieldset>
-      <fieldset class="sheet-options">${toggle('record-cancelled', 'Показывать отменённые', state.showCancelled)}${toggle('record-own', 'Только записи через НаПоправку', state.recordOwnOnly)}</fieldset>
+      <fieldset class="sheet-options">${toggle('record-cancelled', 'Показывать отменённые', state.showCancelled)}</fieldset>
       <div class="record-filter-actions">
         <button type="submit" class="button primary full">Применить</button>
         ${action('clear-record-filters', 'Сбросить', 'text-button record-filter-reset')}
@@ -1135,6 +1161,10 @@ const actions = {
   'quick-kind': (kind) => {
     state.recordKinds = state.recordKinds.includes(kind) ? state.recordKinds.filter((item) => item !== kind) : [...state.recordKinds, kind];
     render(); screen.querySelector(`[data-action="quick-kind"][data-value="${kind}"]`).focus({ preventScroll: true });
+  },
+  'record-scope': (scope) => {
+    state.recordScope = state.recordScope === scope ? 'all' : scope;
+    render(); (screen.querySelector(`[data-action="record-scope"][aria-pressed][data-value="${scope}"]`) || screen.querySelector('[data-action="record-filters"]')).focus({ preventScroll: true });
   },
   'toggle-cancelled': () => { state.showCancelled = !state.showCancelled; render(); },
   'record-search': () => { state.recordSearch = true; render(); screen.querySelector('#record-search').focus({ preventScroll: true }); },
@@ -1256,8 +1286,8 @@ function showRoute() {
   const { view, editDraft } = history.state || {};
   if (view) {
     if (route()[0] === 'records') {
-      const { recordKinds, recordPatients = [], kind } = view;
-      Object.assign(state, { recordKinds: recordKinds ?? (kind && kind !== 'all' ? [kind] : []), recordPatients });
+      const { recordKinds, recordPatients = [], recordScope = state.recordScope, kind } = view;
+      Object.assign(state, { recordKinds: recordKinds ?? (kind && kind !== 'all' ? [kind] : []), recordPatients, recordScope });
     } else {
       const { patient, query, listMode } = view;
       Object.assign(state, { patient, query, listMode });
@@ -1280,9 +1310,9 @@ function showRoute() {
 function navigate(hash, anchor) {
   const entry = { ...history.state };
   if (['home', 'records', 'medcard', 'labs', 'marker'].includes(route()[0])) {
-    const { patient, recordKinds, recordPatients, query, listMode } = state;
+    const { patient, recordKinds, recordPatients, recordScope, query, listMode } = state;
     const focusHref = anchor?.getAttribute('href');
-    entry.view = { patient, recordKinds, recordPatients, query, listMode, scrollY: deviceScroll.scrollTop, focusHref, focusIndex: linksTo(focusHref).indexOf(anchor) };
+    entry.view = { patient, recordKinds, recordPatients, recordScope, query, listMode, scrollY: deviceScroll.scrollTop, focusHref, focusIndex: linksTo(focusHref).indexOf(anchor) };
   }
   if (anchor?.hasAttribute('data-verify-edit')) {
     const { id, marker } = state.sheetData;
@@ -1328,7 +1358,7 @@ document.addEventListener('submit', (event) => {
     state.recordSpecialties = fields.getAll('record-specialty');
     state.recordPeriod = fields.get('record-period') || 'all';
     state.showCancelled = fields.has('record-cancelled');
-    state.recordOwnOnly = fields.has('record-own');
+    state.recordScope = fields.get('record-scope') || 'all';
     sheet.close();
     render();
     screen.querySelector('[data-action="record-filters"]').focus({ preventScroll: true });
@@ -1416,7 +1446,7 @@ function syncFamily() {
 function setRecordsView(view) {
   localStorage.setItem(viewKey, view);
   syncFamily();
-  showNote(view === 'folders' ? 'Вариант A: папки семьи' : 'Вариант B: вкладки Записи и Медкарта');
+  showNote(view === 'folders' ? 'Экран: папки семьи' : 'Экран: вкладки Записи и Медкарта');
 }
 
 // ---- Demo panel (desktop, right of the phone): scenarios with a short description, entry points and modes ----
@@ -1424,7 +1454,8 @@ function setRecordsView(view) {
 const demoScenarios = [
   { id: 'home', title: 'Главная', note: 'ОС 1', text: 'Медкарта и Анализы стоят в «Инструментах здоровья». Из «Врач назначил» можно открыть исходное заключение.', go: 'home' },
   { id: 'records', title: 'Записи: короткие карточки', note: 'ОС 2, М', text: 'Заявки, Актуальные, История. Готовые результаты и заключение ждут наверху, повторная запись видна в каждой строке истории.', go: 'records', view: 'tabs', match: ['records', 'order'] },
-  { id: 'filters', title: 'Быстрые фильтры', note: 'ОС 2.3, 2.5, 2.6', text: 'Чипы по типам, поиск, в шторке период и специализация. Отменённые скрыты, пока их не попросят показать.', go: 'records', view: 'tabs', run: 'record-filters', cta: 'Открыть фильтры' },
+  { id: 'feed', title: 'Единая лента', note: 'Чат, 9 декабря', text: 'В истории видны и визиты вне НаПоправку, на них тоже можно записаться ещё раз. Варианты A–D переключаются выше.', go: 'records' },
+  { id: 'filters', title: 'Быстрые фильтры', note: 'ОС 2.3, 2.5, 2.6', text: 'Чипы «Через НаПоправку», «С онлайн-записью» и по типам, поиск, в шторке период и специализация. Отменённые скрыты, пока их не попросят показать.', go: 'records', view: 'tabs', run: 'record-filters', cta: 'Открыть фильтры' },
   { id: 'medcard', title: 'Медкарта: сводка', note: 'ОС 3.1, 3.2, М', text: 'Сначала ответ: что не так и что делать дальше. Ниже анализы, заключения, дневники и остальное плитками.', go: 'medcard', match: ['medcard', 'collection', 'diaries', 'ai-chats'] },
   { id: 'labs', title: 'Анализы', note: 'ОС 3.3, М', text: 'По умолчанию биомаркеры, крупные значения, отклонения наверху. Вместо «Готово» пишем «1 вне нормы» или «Всё в норме».', go: 'labs', match: ['labs'] },
   { id: 'marker', title: 'Биомаркер вне нормы', note: 'ОС 3.4, 3.6', text: 'Динамика сразу под значением, комментарий ИИ ниже. Главная кнопка закреплена внизу.', go: 'marker/tsh', match: ['marker'] },
@@ -1433,7 +1464,7 @@ const demoScenarios = [
   { id: 'conclusion', title: 'Заключение и корзина', note: 'ТЗ, связка с B2C', text: 'Кнопка внизу по приоритету: корзина, очный врач, повторная запись. Анализ, которого нет в городе, отмечен.', go: 'document/conclusion-telemed', match: ['document'] },
   { id: 'lab', title: 'Результаты от лаборатории', note: 'ТЗ, связка с B2C', text: 'Приходит бланк, через 6 секунд готова расшифровка. Второй пуш сразу говорит, что вне нормы.', go: 'order/checkup', run: 'demo-results', value: 'checkup', cta: 'Запустить' },
   { id: 'upload', title: 'Загрузка анализа', note: 'ТЗ', text: 'Выбор пациента, форматы, скрытие личных данных. Можно выбрать нечитаемый бланк или дубль.', go: 'labs', run: 'upload', cta: 'Добавить анализ' },
-  { id: 'folders', title: 'Вариант A: папки семьи', note: 'для сравнения', text: 'Папки с новыми короткими карточками и чипами под ними.', go: 'records', view: 'folders', cta: 'Показать папки' },
+  { id: 'folders', title: 'Папки семьи', note: 'для сравнения', text: 'Папки с новыми короткими карточками и чипами под ними.', go: 'records', view: 'folders', cta: 'Показать папки' },
 ];
 function demoPanel() {
   const noSub = localStorage.getItem(noSubKey) === '1';
@@ -1442,11 +1473,13 @@ function demoPanel() {
   const seg = (name, options, value) => `<div class="demo-seg" role="group">${options.map(([v, label]) => `<button type="button" data-demo-mode="${name}" data-value="${v}" aria-pressed="${v === value}">${label}</button>`).join('')}</div>`;
   return `<div class="demo-head"><h2>Что изменилось</h2><button type="button" class="demo-close" data-demo-close aria-label="Закрыть сценарии">${icon('close', 18)}</button></div>
     <div class="demo-modes">
-      <div><span>Вариант экрана</span>${seg('view', [['tabs', 'B · Вкладки'], ['folders', 'A · Папки']], recordsView())}</div>
+      <div><span>Экран</span>${seg('view', [['tabs', 'Вкладки'], ['folders', 'Папки']], recordsView())}</div>
+      <div><span>Лента, А/Б-тест</span>${seg('feed', Object.keys(feedVariants).map((key) => [key, key]), feedVariant())}</div>
       <div><span>Пациентов</span>${seg('family', ['1', '2', '3', '4'].map((n) => [n, n]), String(familyCount()))}</div>
       <div><span>Чат с врачом</span>${seg('sub', [['0', 'Был'], ['1', 'Не было']], noSub ? '1' : '0')}</div>
       <div><span>Пациент</span>${seg('patient', Object.entries(profiles).map(([key, p]) => [key, p.full]), state.patient)}</div>
     </div>
+    <p class="demo-hint">Лента ${feedVariant()}. ${feedVariants[feedVariant()][1]}</p>
     <p class="demo-hint">«Не было» показывает апсейл без подписки: разовая консультация или подписка.</p>
     <ol class="demo-list">${demoScenarios.map((sc) => `<li class="${sc === current ? 'active' : ''}"><button type="button" data-demo="${sc.id}"><strong>${sc.title}</strong><small class="demo-note">${sc.note}</small><span>${sc.text}</span><em>${sc.cta || 'Открыть'} →</em></button></li>`).join('')}</ol>
     <a class="demo-original" href="../">Открыть исходный прототип</a>
@@ -1472,8 +1505,9 @@ demoAside.addEventListener('click', (event) => {
   const scenario = demoScenarios.find((sc) => sc.id === event.target.closest('[data-demo]')?.dataset.demo);
   const mode = event.target.closest('[data-demo-mode]');
   if (event.target.closest('[data-demo-close]')) { setDemoSheet(false); return; }
-  if (event.target.closest('[data-demo-reset]')) { localStorage.removeItem(storageKey); localStorage.removeItem(noSubKey); localStorage.removeItem(viewKey); localStorage.removeItem(familyKey); location.hash = href('home'); location.reload(); return; }
+  if (event.target.closest('[data-demo-reset]')) { localStorage.removeItem(storageKey); localStorage.removeItem(noSubKey); localStorage.removeItem(viewKey); localStorage.removeItem(familyKey); localStorage.removeItem(feedKey); location.hash = href('home'); location.reload(); return; }
   if (mode?.dataset.demoMode === 'view') { setRecordsView(mode.dataset.value); return; }
+  if (mode?.dataset.demoMode === 'feed') { localStorage.setItem(feedKey, mode.dataset.value); state.recordScope = defaultScope(); render(); renderDemoPanel(); return; }
   if (mode?.dataset.demoMode === 'family') { localStorage.setItem(familyKey, mode.dataset.value); syncFamily(); showNote(`Пациентов: ${mode.dataset.value}`); return; }
   if (mode?.dataset.demoMode === 'sub') { localStorage.setItem(noSubKey, mode.dataset.value); render(); renderDemoPanel(); return; }
   if (mode?.dataset.demoMode === 'patient') { state.patient = mode.dataset.value; persist(); render(); renderDemoPanel(); return; }

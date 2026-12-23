@@ -9,34 +9,39 @@ export const appointments = [
     doctor: 'Марина Владимировна Соколова', specialty: 'Терапевт', portrait: true, price: 2500, address: 'Примерный проспект, 8', landmark: 'Северная · 250 м', phone: '+7 (000) 000-00-00',
   },
   {
-    id: 'checkup', patient: 'self', group: 'upcoming', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-12-06', time: '09:10', status: 'Подтверждена', method: 'РТЗ', pending: true,
+    id: 'checkup', bookable: true, patient: 'self', group: 'upcoming', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-12-06', time: '09:10', status: 'Подтверждена', method: 'РТЗ', pending: true,
     address: 'Примерный проспект, 12', landmark: 'Северная · 1,3 км', collectionUntil: '19:30', tests: ['Глюкоза', 'Витамин D (25-OH)'],
   },
   {
-    id: 'telemed', patient: 'self', group: 'upcoming', type: 'online', title: 'Онлайн-консультация', specialty: 'Дерматолог', place: 'НаПоправку', date: '2026-12-04', time: '23:30', status: 'Подтверждена', method: 'Онлайн',
+    id: 'telemed', bookable: true, patient: 'self', group: 'upcoming', type: 'online', title: 'Онлайн-консультация', specialty: 'Дерматолог', place: 'НаПоправку', date: '2026-12-04', time: '23:30', status: 'Подтверждена', method: 'Онлайн',
     listTitle: 'Консультация дерматолога', unread: 2, photo: 'doctor-tartina.png',
     doctor: 'Анна Анатольевна Тартина', portrait: true, price: 1290, created: '3 декабря 2026, 15:30',
   },
   {
-    id: 'nov-lab', patient: 'self', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-11-28', time: '08:40', status: 'Результаты готовы', doc: 'nov', readyAt: '2026-11-29',
+    id: 'nov-lab', bookable: true, patient: 'self', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-11-28', time: '08:40', status: 'Результаты готовы', doc: 'nov', readyAt: '2026-11-29',
     address: 'Примерный проспект, 12', landmark: 'Северная · 1,3 км', collectionUntil: '19:30', price: 4585, originalPrice: 5085, pointsUsed: 500, reward: 200,
     tests: ['Клинический анализ крови с лейкоформулой', 'Ферритин', 'Тиреотропный гормон (ТТГ)'], created: '26 ноября 2026, 09:12', reference: 'ДЕМО-62044',
   },
   { id: 'partial-lab', listHidden: true, patient: 'self', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-12-01', time: '08:30', status: 'Часть результатов готова', doc: 'partial', labState: 'partial' },
-  { id: 'no-doc-lab', tests: ['Липидный профиль'], patient: 'self', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-11-08', time: '10:15', status: 'Бланк не передан', labState: 'withheld' },
+  { id: 'no-doc-lab', bookable: true, tests: ['Липидный профиль'], patient: 'self', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-11-08', time: '10:15', status: 'Бланк не передан', labState: 'withheld' },
   {
-    id: 'oct-doctor', patient: 'self', group: 'history', type: 'doctor', title: 'Приём у терапевта', place: 'Клиника «Север»', date: '2026-10-16', time: '17:45', status: 'Завершена', conclusion: 'conclusion',
+    id: 'oct-doctor', bookable: true, patient: 'self', group: 'history', type: 'doctor', title: 'Приём у терапевта', place: 'Клиника «Север»', date: '2026-10-16', time: '17:45', status: 'Завершена', conclusion: 'conclusion',
     doctor: 'Марина Владимировна Соколова', specialty: 'Терапевт', portrait: true, price: 2500, address: 'Примерный проспект, 8', landmark: 'Северная · 250 м', phone: '+7 (000) 000-00-00', reward: 100, created: '14 октября 2026, 09:12',
   },
   {
-    id: 'telemed-past', patient: 'self', group: 'history', type: 'online', title: 'Онлайн-консультация', specialty: 'Терапевт', place: 'НаПоправку', date: '2026-12-02', time: '20:00', status: 'Завершена', method: 'Онлайн',
+    id: 'telemed-past', bookable: true, patient: 'self', group: 'history', type: 'online', title: 'Онлайн-консультация', specialty: 'Терапевт', place: 'НаПоправку', date: '2026-12-02', time: '20:00', status: 'Завершена', method: 'Онлайн',
     listTitle: 'Консультация терапевта', doctor: 'Марина Владимировна Соколова', portrait: true, conclusion: 'conclusion-telemed', price: 1290, created: '2 декабря 2026, 19:20',
   },
   { id: 'cancelled', specialty: 'Эндокринолог', patient: 'self', group: 'history', type: 'doctor', title: 'Приём у эндокринолога', place: 'Клиника «Север»', date: '2026-09-08', time: '16:00', status: 'Отменена' },
-  { id: 'child-lab', readyAt: '2026-11-25', tests: ['Общий анализ крови'], patient: 'child', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-11-24', time: '09:00', status: 'Результаты готовы', doc: 'child-test' },
+  { id: 'child-lab', bookable: true, readyAt: '2026-11-25', tests: ['Общий анализ крови'], patient: 'child', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-11-24', time: '09:00', status: 'Результаты готовы', doc: 'child-test' },
   { id: 'child-doctor', patient: 'child', group: 'upcoming', type: 'doctor', title: 'Приём у педиатра', place: 'Клиника «Север»', date: '2026-12-07', time: '15:30', status: 'Подтверждена', method: 'По телефону', specialty: 'Педиатр', landmark: 'Северная · 250 м', address: 'Примерный проспект, 8' },
   // ТЗ «Мои записи + Медкарта»: в ленте есть и обращения вне НаПоправку, добавленные вручную.
   { id: 'external-eye', external: true, patient: 'self', group: 'history', type: 'doctor', title: 'Приём у офтальмолога', place: 'Городская поликлиника', date: '2026-09-21', time: '11:00', status: 'Добавлена вручную', specialty: 'Офтальмолог' },
+  // Чат команды, 9 декабря: заключение из чата само создаёт визит. Клиника есть на НаПоправку, поэтому к врачу можно записаться.
+  { id: 'external-cardio', external: true, bookable: true, patient: 'self', group: 'history', type: 'doctor', title: 'Приём у кардиолога', doctor: 'Игорь Петрович Лавров', specialty: 'Кардиолог', place: 'Клиника «Юг»', date: '2026-11-12', time: '', status: 'Добавлена из заключения в чате', conclusion: 'conclusion-cardio' },
+  // Анализы и обследования, загруженные пациентом, тоже события ленты.
+  { id: 'external-oct', external: true, bookable: true, patient: 'self', group: 'history', type: 'lab', title: 'ТТГ и ферритин', tests: ['ТТГ', 'ферритин'], source: 'загружены вручную', place: 'Лаборатория «Город»', date: '2026-10-16', time: '', status: 'Добавлена вручную', doc: 'oct', opens: 'report/oct' },
+  { id: 'external-ecg', external: true, bookable: true, patient: 'self', group: 'history', type: 'doctor', title: 'ЭКГ в покое', source: 'загружено вручную', place: 'Клиника «Север»', date: '2026-09-17', time: '', status: 'Добавлена вручную', opens: 'document/exam' },
 ];
 
 export const markers = {
@@ -94,6 +99,11 @@ export const documents = {
     category: 'conclusion', title: 'Заключение терапевта', date: '2026-10-16', source: 'Клиника «Север»', type: 'Заключение', appointment: 'oct-doctor', patient: 'self', doctor: 'Марина Владимировна Соколова',
     complaints: 'Плановый осмотр, жалоб нет.',
     advice: ['Сдать общий анализ крови, ферритин и ТТГ в течение двух месяцев.', 'Повторный осмотр через год.'],
+  },
+  'conclusion-cardio': {
+    category: 'conclusion', title: 'Заключение кардиолога', date: '2026-11-12', source: 'Клиника «Юг», прислали в чат с терапевтом', type: 'Заключение', appointment: 'external-cardio', patient: 'self', doctor: 'Игорь Петрович Лавров',
+    complaints: 'Иногда сердцебиение при нагрузке.',
+    advice: ['Измерять давление утром и вечером две недели и записывать в дневник.', 'Повторный приём с дневником давления через месяц.'],
   },
   document: { category: 'document', title: 'Выписка из медицинской карты', date: '2026-10-10', source: 'Добавлено вручную', type: 'Документ', patient: 'self' },
   exam: { category: 'exam', title: 'ЭКГ в покое', date: '2026-09-17', source: 'Клиника «Север»', type: 'Результат обследования', patient: 'self' },

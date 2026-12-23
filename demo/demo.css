@@ -150,6 +150,6 @@
 .content.records { grid-template-columns: minmax(0, 1fr); }
 .hist-list, .hist-row { grid-template-columns: minmax(0, 1fr); }
 .hist-foot { flex-wrap: wrap; }
-@media (max-width: 375px) { .hist-foot { padding-left: 0; } }
+@media (max-width: 400px) { .hist-foot { padding-left: 0; } }
 .search-field input:focus, .search-field input:focus-visible { outline: none; }
 .search-field:focus-within { outline: 2px solid var(--content-brand-strong); outline-offset: -1px; }

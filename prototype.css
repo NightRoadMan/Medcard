@@ -120,32 +120,6 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .medical-history .history-row { padding-inline: 0; }
 .medical-history > .section-head { padding-bottom: 8px; }
 .content.records { gap: 8px; padding-top: 12px; }
-.record-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.record-heading .record-filter {
-  flex: 0 0 auto;
-  min-height: 32px;
-  margin-inline-start: auto;
-  padding: 8px;
-  gap: 4px;
-  border-radius: 16px;
-  background: var(--background-surface-raised);
-  color: var(--content-base-normal);
-  box-shadow: inset 0 0 0 1px var(--border-base-normal);
-  font-feature-settings: "liga" 0;
-}
-.record-heading .record-filter[data-filtered="true"] { box-shadow: inset 0 0 0 2px var(--border-commercial-normal); }
-.record-filter > .icon { color: var(--content-commercial-normal); }
-.record-filter-count, .record-filter-chevron { width: 16px; height: 16px; flex: 0 0 16px; }
-.record-filter-count {
-  display: grid;
-  place-items: center;
-  background: var(--content-commercial-normal);
-  color: var(--content-on-inverted);
-  mask: url('./assets/record-filter-indicator.svg') center no-repeat;
-  font-size: 11px;
-  font-weight: 500;
-}
-.record-filter-chevron { background: var(--content-base-light); mask: url('./assets/record-filter-chevron.svg') center no-repeat; }
 .record-timeline, .record-group, .record-days, .record-day { display: grid; min-width: 0; }
 .record-timeline { gap: 36px; }
 .record-group { gap: 16px; }
@@ -762,11 +736,6 @@ family-glass-folder { display: block; position: relative; isolation: isolate; wi
 .folder-add { border: 0; background: none; gap: 8px; }
 .folder-add-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--background-level-brand-tint-normal); }
 
-/* «Фильтры»: round avatars of the patients whose records are listed. */
-.record-filter-faces { display: inline-flex; align-items: center; margin-inline-start: 2px; }
-.record-filter-faces .avatar, .record-filter-more { width: 20px; height: 20px; border-radius: 50%; box-shadow: 0 0 0 2px var(--background-surface-raised); background: var(--background-wrapper-base-tint-default); }
-.record-filter-faces > * + * { margin-inline-start: -6px; }
-.record-filter-more { display: grid; place-items: center; font-size: 9px; font-weight: 700; color: var(--content-base-normal); }
 /* Carousel arrows in the app's circle style (white + stroke); disabled stays muted. */
 .folder-step:not(:disabled) { background: var(--background-surface-base); box-shadow: inset 0 0 0 1px var(--border-base-normal); color: var(--content-base-normal); }
 /* Folder reads as one object: the widget's shadow box sat 4px below the front panel and showed a white strip; one drop shadow on the whole folder instead. */
@@ -941,3 +910,23 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 .ai-next { display: grid; gap: 12px; }
 .ai-next h2 { margin: 0; }
 .ai-next .ai-actions { margin-top: 0; }
+
+/* ---- Quick filters of «Записи»: tags of «Поиск в МП» (Figma 14404:119421) ---- */
+.rec-tools { display: flex; align-items: center; gap: 8px; padding: 12px var(--screen-gutter); overflow-x: auto; scrollbar-width: none; }
+.rec-tools::-webkit-scrollbar { display: none; }
+.rec-tools :focus-visible { outline-offset: -2px; }
+.filter-tag { position: relative; display: flex; flex: none; align-items: center; gap: 4px; min-height: 32px; padding: 8px; border-radius: 16px; background: var(--background-surface-raised); box-shadow: 0 6px 8px -4px #3f40451f; color: var(--content-base-normal); font-size: 13px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+.filter-tag[aria-pressed="true"], .filter-tag.on { box-shadow: inset 0 0 0 2px var(--border-commercial-normal), 0 6px 8px -4px #3f40451f; }
+/* 44px touch target around the 32px tag. */
+.filter-tag::after { content: ""; position: absolute; inset: -6px -4px; }
+.tag-lead, .tag-trail { display: grid; flex: none; width: 16px; height: 16px; }
+.tag-lead { color: var(--content-commercial-normal); }
+.tag-trail { color: var(--content-base-light); }
+/* «Вкладки»: the switch keeps its white island, tags lie on the canvas below it. */
+.records-head { padding: 0; background: var(--background-surface-canvas); }
+.head-island { padding: 4px 0 16px; border-radius: 0 0 24px 24px; background: var(--background-surface-base); }
+.records-head + .content.records { padding-top: 4px; }
+/* «Папки»: tags are part of the white «Мои записи» header, so they take the grey fill of the other header controls. */
+.folder-page-title .rec-tools { min-width: 0; margin: -6px calc(-1 * var(--screen-gutter)) -6px; padding-block: 6px; }
+.folder-page-title .filter-tag { background: var(--background-wrapper-base-tint-default); box-shadow: none; }
+.folder-page-title .filter-tag[aria-pressed="true"], .folder-page-title .filter-tag.on { box-shadow: inset 0 0 0 2px var(--border-commercial-normal); }

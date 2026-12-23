@@ -1,7 +1,7 @@
-import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js';
-import { preparationContent } from './preparation.js';
-import '../assets/patient-folders.js?v=folders-1';
-import { homeScreen } from './home-screen.js?v=ornament-1';
+import { profiles as demoProfiles, appointments, markers, reports, documents, markerFaq, clinicalNotes, diaryTypes, diaries } from './prototype-data.js?v=tz-1223-1';
+import { preparationContent } from './preparation.js?v=tz-1223-1';
+import './patient-folders.js?v=folders-1';
+import { homeScreen } from './home-screen.js?v=tz-1223-1';
 
 const screen = document.querySelector('#screen');
 const deviceScroll = document.querySelector('.device-scroll');
@@ -23,22 +23,39 @@ const shell = document.querySelector('#app');
 const dateFormatter = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const numberFormatter = new Intl.NumberFormat('ru', { maximumFractionDigits: 3 });
 const demoToday = Date.parse('2026-12-04');
-const storageKey = 'medcard-demo-v1';
+// Own storage: the demo never touches what the original prototype saved in the same browser.
+const storageKey = 'medcard-demo-tz-1223';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { return {}; } })();
 const addedProfiles = saved.addedProfiles || {};
-const profiles = { ...demoProfiles, ...addedProfiles };
-// «Мои записи» view (Artem, 2026-12-05): 'tabs' = Записи/Медкарта segment, 'folders' = family folders from the ChatGPT study.
-const viewKey = 'medcard-records-view';
+const profiles = { ...addedProfiles };
+// «Мои записи» view: 'folders' = family folders (variant A, default since Artem 2026-12-06), 'tabs' = Записи/Медкарта segment (variant B).
+// Demo by «Мои записи + Медкарта» (2026-12-18): one section split into two tabs, so 'tabs' opens by default here. Folders stay in the switch.
+const viewKey = 'medcard-demo-tz-view';
 const recordsView = () => localStorage.getItem(viewKey) === 'folders' ? 'folders' : 'tabs';
-const demoMother = { name: 'Елена', full: 'Елена', subtitle: 'Мама' };
+// Demo family size (Artem 2026-12-07): «Пациентов» 1–4 in the scenario panel, default 3, same in both views.
+// Members beyond the count disappear with their records and documents; profiles the user added stay.
+const familyKey = 'medcard-demo-tz-family';
+const noSubKey = 'medcard-demo-tz-nosub';
+const familyOrder = ['self', 'child', 'mother', 'husband'];
+const extraFamily = { mother: { name: 'Елена', full: 'Елена', subtitle: 'Мама' }, husband: { name: 'Андрей', full: 'Андрей', subtitle: 'Муж' } };
+const familyCount = () => Math.min(4, Math.max(1, Number.parseInt(localStorage.getItem(familyKey), 10) || 3));
+const allAppointments = [...appointments];
+const allReports = [...reports];
+const allDocuments = { ...documents };
 function syncViewProfiles() {
-  // The folder view shows a third, empty family member so the carousel has something to scroll.
-  if (recordsView() === 'folders') { if (!profiles.mother) profiles.mother = demoMother; }
-  else if (profiles.mother === demoMother) delete profiles.mother;
+  Object.keys(profiles).forEach((id) => delete profiles[id]);
+  familyOrder.slice(0, familyCount()).forEach((id) => { profiles[id] = demoProfiles[id] || extraFamily[id]; });
+  Object.assign(profiles, addedProfiles);
+  const shown = (item) => Object.hasOwn(profiles, item.patient || 'self');
+  appointments.splice(0, appointments.length, ...allAppointments.filter(shown));
+  reports.splice(0, reports.length, ...allReports.filter(shown));
+  Object.keys(documents).forEach((key) => delete documents[key]);
+  Object.entries(allDocuments).filter(([, doc]) => shown(doc)).forEach(([key, doc]) => { documents[key] = doc; });
 }
 syncViewProfiles();
 const state = {
-  patient: Object.hasOwn(profiles, saved.patient) ? saved.patient : 'self', recordKinds: [], recordPatients: [], recordQuery: '', listMode: 'reports', period: '6', query: '',
+  patient: Object.hasOwn(profiles, saved.patient) ? saved.patient : 'self', recordKinds: [], recordPatients: [], recordQuery: '', recordSearch: false, recordPeriod: 'all', recordSpecialties: [], recordOwnOnly: false, showCancelled: false,
+  medQuery: '', markerOrder: 'out', viewed: saved.viewed || {}, diaries: saved.diaries || {}, listMode: 'markers', reportOrder: 'status', period: '6', query: '',
   edited: saved.edited || {}, uploaded: saved.uploaded || [], updated: saved.updated || {},
   orders: saved.orders || {}, dates: saved.dates || {}, uploadedDocuments: saved.uploadedDocuments || [],
   chats: saved.chats || {}, sheetData: null,
@@ -102,13 +119,13 @@ const findOrder = (id) => {
 const rowsOf = (doc) => Object.entries({ ...Object.fromEntries(doc.rows.map((row) => [row.key, row])), ...state.edited[doc.id] }).map(([key, row]) => typeof row === 'number' ? { key, value: row } : row).filter(Boolean);
 const refOf = (row) => row.incomparable ? null : row.range || markers[row.key].range;
 const unitOf = (row) => row.unit || markers[row.key].unit;
-const stateOf = (row) => { const ref = refOf(row); return !ref ? ['Без референса', 'neutral'] : row.value < ref[0] ? ['Ниже нормы', 'warn'] : row.value > ref[1] ? ['Выше нормы', 'warn'] : ['В норме', 'good']; };
+const stateOf = (row) => { const ref = refOf(row); return !ref ? ['Нет нормы', 'neutral'] : row.value < ref[0] ? ['Ниже нормы', 'warn'] : row.value > ref[1] ? ['Выше нормы', 'warn'] : ['В норме', 'good']; };
 const patientDocs = (patient = state.patient) => docList().reverse().filter((doc) => doc.patient === patient).sort((a, b) => b.date.localeCompare(a.date));
 // ТЗ: статусы «В обработке» и «Готово»; при ошибке расшифровка перезапускается сама, статус не меняется.
 const statusMap = { ready: ['Готово', 'good'], processing: ['В обработке', 'pending'], error: ['В обработке', 'pending'] };
 
 function persist() {
-  try { localStorage.setItem(storageKey, JSON.stringify({ patient: state.patient, addedProfiles, edited: state.edited, uploaded: state.uploaded, updated: state.updated, orders: state.orders, dates: state.dates, uploadedDocuments: state.uploadedDocuments, chats: state.chats })); } catch { /* The current session still works. */ }
+  try { localStorage.setItem(storageKey, JSON.stringify({ patient: state.patient, addedProfiles, edited: state.edited, uploaded: state.uploaded, updated: state.updated, orders: state.orders, dates: state.dates, uploadedDocuments: state.uploadedDocuments, chats: state.chats, viewed: state.viewed, diaries: state.diaries })); } catch { /* The current session still works. */ }
 }
 
 function titleBar(title, back = '', right = '') {
@@ -137,14 +154,14 @@ function mainHead(section) {
   if (recordsView() === 'folders') {
     if (section === 'records') return `<header class="main-head folder-page-title"><h1>Мои записи</h1></header>`;
     // Same glass top bar as other inner screens (round back button), chips in the pinned island.
-    return `<div class="pinned-head">${titleBar('Медкарта', 'records')}${patientChipRow()}</div>`;
+    return `<div class="pinned-head">${titleBar('Медкарта', 'records')}${patientChipRow()}${medSearch()}</div>`;
   }
   const sections = [['records', 'Записи'], ['medcard', 'Медкарта']].map(([key, title]) =>
     key === section ? `<h1><a href="${href(key)}" aria-current="page">${title}</a></h1>` : `<a href="${href(key)}">${title}</a>`
   ).join('');
   return `<header class="main-head family-head">
     <nav class="section-switch" aria-label="Разделы">${sections}</nav>
-    ${section === 'medcard' ? patientChipRow() : ''}
+    ${section === 'medcard' ? patientChipRow() + medSearch() : recordTools()}
   </header>`;
 }
 
@@ -157,7 +174,7 @@ function footer(active) {
   }).join('') + '</div>';
 }
 
-const recordTypes = [['doctor', 'Приемы'], ['online', 'Онлайн'], ['lab', 'Анализы']];
+const recordTypes = [['doctor', 'Приёмы'], ['online', 'Онлайн'], ['lab', 'Анализы']];
 const appointmentType = { doctor: 'Очный приём', lab: 'Анализы', online: 'Онлайн-консультация' };
 const timelineDate = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 function orderStatusLabel(item) {
@@ -171,39 +188,6 @@ function orderTone(item) {
   return item.doc || item.group === 'upcoming' ? 'good' : 'neutral';
 }
 const recordSymbol = '<span class="icon record-symbol" aria-hidden="true"></span>';
-const recentDays = 7;
-function attentionReason(item) {
-  if (item.status === 'Отменена') return '';
-  if (item.group === 'requests') return 'Клиника перезвонит, чтобы подтвердить время';
-  if (item.type !== 'lab') return '';
-  if (item.labState === 'withheld') return 'Бланк не передан. Добавьте его в Медкарту сами';
-  if (item.labState === 'partial') return 'Готова часть результатов';
-  if (item.doc && (demoToday - Date.parse(item.date)) / 864e5 <= recentDays) return 'Результаты готовы. Посмотрите расшифровку';
-  return '';
-}
-const attentionLine = (item) => {
-  const reason = attentionReason(item);
-  return reason ? `<div class="order-attention">${icon('info', 16)}<span>${reason}</span></div>` : '';
-};
-
-// One CTA per record type (Витрина «Medium 44»/«Medium 45», 44 px). Filled = main action, tint = helper action.
-function recordCta(item) {
-  if (item.group === 'requests') return ['order-phone', 'Позвонить в клинику', 'tint'];
-  if (item.group === 'upcoming') return {
-    online: ['join-online', 'Войти в консультацию', 'telemed'],
-    lab: ['preparation', 'Как подготовиться', 'tint'],
-    doctor: ['directions', 'Как добраться', 'tint'],
-  }[item.type];
-  return item.type === 'online' ? ['repeat', 'Обратиться повторно', 'telemed'] : ['repeat', 'Записаться ещё раз', 'brand'];
-}
-function withCta(item, body, cls, meta = '') {
-  const [name, label, tone] = recordCta(item);
-  const buttonClass = `button order-cta ${tone}`;
-  const recordAction = action(name, label, buttonClass, item.id, name === 'preparation');
-  return `<div class="${cls} order-card-cta">${link(`order/${item.id}`, body, 'order-card-link')}${recordAction}${meta}</div>`;
-}
-
-// Record card (agreed with Artem 2026-12-04): status → title + patient → who/where with photo → one context line → attention → one CTA.
 // Demo record IDs: stable 11-digit numbers derived from the record id.
 const recordId = (item) => item.reference && /^\d+$/.test(item.reference) ? item.reference : String(90897620000 + [...item.id].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) % 9973, 7));
 const plural = (n, one, few, many) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many}`;
@@ -212,62 +196,96 @@ function relativeDay(item) {
   return days === 0 ? 'Сегодня' : days === 1 ? 'Завтра' : days === 2 ? 'Послезавтра' : dateText(item.date);
 }
 const metro = (item) => item.landmark ? `м. ${item.landmark.replace(' · ', ', ')}` : '';
-function recordStatus(item) {
-  if (item.group === 'requests') return badge(recordSymbol + item.status, 'request-sent');
-  if (item.status === 'Отменена') return badge(`${icon('close', 14)}Отменена`, 'negative order-state');
-  if (item.group === 'upcoming') return badge(`${icon('check', 14)}${item.status}`, 'good order-state');
-  const tone = orderTone(item);
-  return badge(`${icon(tone === 'good' ? 'check' : tone === 'progress' ? 'clock' : 'info', 14)}${orderStatusLabel(item)}`, `${tone} order-state`);
+
+// ---- Records feed by «Мои записи + Медкарта» (2026-12-18): Заявки → Актуальные → История ----
+const daysSince = (date) => (demoToday - Date.parse(date)) / 864e5;
+// A lab order stays current for 7 days after the results, a finished online visit for 3 days or until the conclusion is opened.
+function recordStage(item) {
+  if (item.group === 'requests') return 'requests';
+  if (item.status === 'Отменена' || item.external) return 'history';
+  if (item.group === 'upcoming') return 'actual';
+  if (item.type === 'lab' && item.readyAt && daysSince(item.readyAt) <= 7) return 'actual';
+  if (item.type === 'online' && item.conclusion && !state.viewed[item.conclusion] && daysSince(item.date) <= 3) return 'actual';
+  return 'history';
 }
-function recordWho(item) {
-  const photo = item.photo ? `records/${item.photo}` : item.portrait ? 'records/doctor-sokolova.jpg' : 'records/clinic.png';
-  const name = item.type === 'lab' ? item.place : item.doctor || item.place;
-  const sub = item.type === 'online' ? `Онлайн · ${item.specialty}` : item.type === 'lab' ? 'Лаборатория' : [item.specialty, item.doctor ? item.place : ''].filter(Boolean).join(' · ');
-  return `<div class="order-who"><img class="order-photo" src="../assets/${photo}" width="40" height="40" alt=""><span><strong>${escape(name)}</strong><small>${escape(sub)}</small></span></div>`;
+const shortName = (full) => { const [first, middle, last] = String(full || '').split(' '); return last ? `${first[0]}. ${middle[0]}. ${last}` : full; };
+// What the patient wants to know about a result: is everything fine, not whether the file is processed (ТЗ, ОС 3.3).
+function answerOf(doc) {
+  if (!doc) return null;
+  if (doc.status !== 'ready') return ['В обработке', 'pending', 'clock'];
+  const rows = rowsOf(doc); const rated = rows.filter(refOf);
+  const out = rated.filter((row) => stateOf(row)[1] === 'warn');
+  if (out.length) return [`${out.length} вне нормы`, 'warn', 'alert'];
+  return rated.length ? [rated.length === 1 ? 'В норме' : 'Всё в норме', 'good', 'check'] : ['Без нормы', 'neutral', 'info'];
 }
-function recordContext(item) {
-  const upcoming = item.group !== 'history';
-  const when = `${relativeDay(item)} в ${item.time}`;
-  if (item.status === 'Отменена') return '';
-  if (item.type === 'online') return upcoming
-    ? `${icon('clock', 16)}<span>${when}</span>${item.unread ? `<b class="order-unread">${plural(item.unread, 'новое сообщение', 'новых сообщения', 'новых сообщений')}</b>` : ''}`
-    : `${icon('file', 16)}<span>${item.conclusion ? 'Медзаключение готово' : 'Чат сохранён'}</span>`;
+// A value without the lab's reference is never called normal.
+function rowsNorm(rows) {
+  const unrated = rows.filter((row) => !refOf(row)).length;
+  if (unrated === rows.length) return 'норма не указана';
+  if (unrated) return `${rows.length - unrated} в норме, ${unrated} без нормы`;
+  return rows.length === 2 ? 'оба в норме' : rows.length === 1 ? 'в норме' : 'все в норме';
+}
+const answerBadge = (doc) => { const answer = answerOf(doc); return answer ? badge(`${icon(answer[2], 14)}${answer[0]}`, answer[1]) : ''; };
+function answerText(doc) {
+  const rows = rowsOf(doc); const out = rows.filter((row) => stateOf(row)[1] === 'warn');
+  if (rows.some((row) => !refOf(row)) && !out.length) return `${plural(rows.length, 'биомаркер', 'биомаркера', 'биомаркеров')}, ${rowsNorm(rows)}`;
+  if (!out.length) return rows.length === 1 ? 'Биомаркер в норме' : rows.length === 2 ? 'Оба биомаркера в норме' : `Все ${plural(rows.length, 'биомаркер', 'биомаркера', 'биомаркеров')} в норме`;
+  return out.length === 1 ? `${markers[out[0].key].short} ${stateOf(out[0])[0].toLocaleLowerCase('ru')}` : `${plural(out.length, 'биомаркер', 'биомаркера', 'биомаркеров')} вне нормы`;
+}
+const recordPhoto = (item) => item.photo ? `records/${item.photo}` : item.portrait ? 'records/doctor-sokolova.jpg' : 'records/clinic.png';
+const labTitle = (item) => item.type === 'lab' && item.tests ? (item.tests.length > 2 ? plural(item.tests.length, 'анализ', 'анализа', 'анализов') : item.tests.join(' и ')) : item.title;
+const recordFace = (item) => Object.keys(profiles).length > 1 ? `<span class="rec-patient">${avatar(item.patient)}${escape(profiles[item.patient]?.full || '')}</span>` : '';
+const prescribed = (doc) => [doc?.tests?.length ? plural(doc.tests.length, 'анализ', 'анализа', 'анализов') : '', doc?.visit ? doc.visit.title[0].toLocaleLowerCase('ru') + doc.visit.title.slice(1) : ''].filter(Boolean).join(' и ');
+// Everything a short card says: status, one bold line, title, who, an optional note and one action.
+function recordView(item) {
+  const when = `${relativeDay(item)}, ${item.time}`;
+  const who = [item.doctor ? shortName(item.doctor) : '', item.type === 'online' ? 'Онлайн' : item.place].filter(Boolean).join(' · ');
+  const title = item.listTitle || labTitle(item);
+  if (item.group === 'requests') return { status: ['Заявка отправлена', 'progress', 'send'], when, title: item.specialty ? `Приём: ${item.specialty.toLocaleLowerCase('ru')}` : title, who, note: 'Клиника перезвонит, чтобы подтвердить время', cta: ['order-phone', 'Позвонить в клинику', 'tint'] };
+  if (item.group === 'upcoming') return {
+    online: { status: ['Подтверждена', 'good', 'check'], when, title, who, unread: item.unread, cta: ['join-online', 'Войти в консультацию', 'telemed'] },
+    lab: { status: ['Ожидает сдачи', 'good', 'check'], when: `${relativeDay(item)}, до ${item.collectionUntil || item.time}`, title, who: [item.place, item.landmark ? metro(item) : ''].filter(Boolean).join(' · '), cta: ['preparation', 'Как подготовиться', 'tint'] },
+    doctor: { status: ['Запись подтверждена', 'good', 'check'], when, title, who: [who, item.landmark ? metro(item) : ''].filter(Boolean).join(' · '), cta: ['directions', 'Как добраться', 'tint'] },
+  }[item.type];
+  const doc = findDoc(item.doc);
   if (item.type === 'lab') {
-    const total = item.tests?.length || 1;
-    if (upcoming) return `${icon('vial', 16)}<span>${plural(total, 'анализ', 'анализа', 'анализов')} · ${relativeDay(item).toLocaleLowerCase('ru')} до ${item.collectionUntil}</span>`;
-    if (item.labState === 'withheld') return `${icon('file', 16)}<span>Бланк не передан</span>`;
-    if (findDoc(item.doc)?.status !== 'ready' && item.doc) return `${icon('clock', 16)}<span>Расшифровываем · ${plural(total, 'анализ', 'анализа', 'анализов')}</span>`;
-    const ready = item.labState === 'partial' ? 1 : total;
-    return `${icon('check', 16)}<span>Готово ${ready} из ${total}</span>`;
+    const answer = doc?.status === 'ready';
+    return { status: answer ? ['Результаты готовы', 'good', 'check'] : ['Расшифровываем', 'pending', 'clock'], when: answer ? answerText(doc) : 'Бланк получен', alert: answer && answerOf(doc)[1] === 'warn', title, who: `Сдан ${dateText(item.date)} · ${item.place}`, cta: ['open', 'Посмотреть расшифровку', 'brand', `report/${item.doc}`] };
   }
-  if (upcoming) return `${icon('clock', 16)}<span>${when}${metro(item) ? ` · ${metro(item)}` : ''}</span>`;
-  return `${icon('file', 16)}<span>${item.conclusion ? 'Заключение готово' : `${dateText(item.date)}, ${item.time}`}</span>`;
+  const conclusion = documents[item.conclusion]; const next = prescribed(conclusion);
+  return { status: ['Заключение готово', 'good', 'check'], when: next ? `Назначено: ${next}` : 'Врач ответил', title, who: `${dateText(item.date)} · ${shortName(item.doctor)}`, cta: ['open', 'Открыть заключение', 'brand', `document/${item.conclusion}`] };
 }
 function orderCard(item) {
-  const patient = profiles[item.patient];
-  const context = recordContext(item);
-  const reason = attentionReason(item);
-  const attention = reason && !reason.startsWith('Результаты готовы') && !reason.startsWith('Готова часть') ? attentionLine(item) : '';
-  const body = `<div class="order-top">${recordStatus(item)}${uiIcon('chevron')}</div>
-    <div class="order-title"><h3>${item.listTitle || item.title}</h3></div>
-    ${recordWho(item)}${context ? `<div class="order-context">${context}</div>` : ''}${attention}`;
-  const meta = `<div class="order-card-meta"><div><b>Пациент:</b> ${escape(patient?.full || '')}</div><div><b>ID записи:</b> ${recordId(item)}${action('copy-order', `<span class="sr-only">Скопировать ID записи</span>${icon('copy', 16)}`, 'order-copy', item.id)}</div></div>`;
-  return withCta(item, body, `order-card${item.group === 'requests' ? ' request-card' : ''}`, meta);
+  const view = recordView(item);
+  const [name, label, tone, value] = view.cta;
+  const cta = name === 'open' ? link(value, label, `button order-cta ${tone}`) : action(name, label, `button order-cta ${tone}`, item.id, name === 'preparation');
+  return `<li class="rec-card">${link(`order/${item.id}`, `<span class="rec-top">${badge(`${icon(view.status[2], 14)}${view.status[0]}`, view.status[1])}${recordFace(item)}</span>
+    <strong class="rec-when${view.alert ? ' alert' : ''}">${view.when}${view.unread ? `<b class="order-unread">${plural(view.unread, 'сообщение', 'сообщения', 'сообщений')}</b>` : ''}</strong>
+    <span class="rec-body"><img class="order-photo" src="../assets/${recordPhoto(item)}" width="40" height="40" alt=""><span><strong>${escape(view.title)}</strong><small>${escape(view.who)}</small></span></span>
+    ${view.note ? `<span class="rec-note">${view.note}</span>` : ''}`, 'rec-link')}${cta}</li>`;
 }
-
-function recordDays(items, newestFirst) {
-  const ordered = items.sort((a, b) => (newestFirst ? -1 : 1) * (a.date.localeCompare(b.date) || a.time.localeCompare(b.time)));
-  return [...Map.groupBy(ordered, (item) => item.date)].map(([day, entries]) => {
-    const label = timelineDate.format(new Date(day)).replace(/\sг\.$/, '');
-    return `<li class="record-day"><time class="record-date" datetime="${day}">${label}</time>${entries.map(orderCard).join('')}</li>`;
-  }).join('');
+// History is a dense list, but «Записаться ещё раз» stays visible in every row: one booking in five starts from this section.
+function historyRow(item) {
+  const doc = findDoc(item.doc);
+  const outcome = item.status === 'Отменена' ? badge(`${icon('close', 14)}Отменена`, 'negative')
+    : doc ? answerBadge(doc)
+    : item.labState === 'withheld' ? badge(`${icon('info', 14)}Нет бланка`, 'neutral')
+    : item.external ? badge('Вне НаПоправку', 'neutral')
+    : item.conclusion ? badge(`${icon('file', 14)}Заключение`, 'progress') : '';
+  const [name, label, value] = item.labState === 'withheld' ? ['upload', 'Добавить бланк', '']
+    : item.external ? ['demo-search', 'Найти врача', '']
+    : ['repeat', item.type === 'online' ? 'Обратиться повторно' : item.type === 'lab' ? 'Сдать ещё раз' : 'Записаться ещё раз', item.id];
+  const title = item.listTitle || labTitle(item);
+  const place = item.patient !== 'self' && Object.keys(profiles).length > 1 ? profiles[item.patient].full : item.doctor ? shortName(item.doctor) : item.place;
+  return `<li class="hist-row">${link(`order/${item.id}`, `<img class="order-photo" src="../assets/${recordPhoto(item)}" width="40" height="40" alt=""><span class="row-text"><strong>${escape(title)}</strong><span>${dateText(item.date)} · ${escape(place)}</span></span>${uiIcon('chevron')}`, 'hist-link')}
+    <div class="hist-foot">${outcome}${action(name, label, 'button hist-cta', value)}</div></li>`;
 }
 
 // ---- Family folders (Artem's ChatGPT study, navigation-study/): one glass folder per patient opens their Медкарта ----
 const folderDocCount = (id) => patientDocs(id).length + [...Object.values(documents), ...state.uploadedDocuments].filter((doc) => doc.patient === id).length;
 function patientFolder([id, profile], index) {
   const labs = patientDocs(id);
-  const files = [...Object.entries(documents).map(([category, doc]) => ({ ...doc, category })), ...state.uploadedDocuments].filter((doc) => doc.patient === id);
+  const files = [...Object.values(documents), ...state.uploadedDocuments].filter((doc) => doc.patient === id);
   const total = labs.length + files.length;
   const latest = labs.find((doc) => doc.status === 'ready');
   const name = id === 'self' ? profile.full : profile.name;
@@ -312,64 +330,165 @@ function scrollFolders(direction) {
   rail.scrollBy({ left: direction * step, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
 }
 
-function records() {
-  const { recordKinds, recordPatients } = state;
-  // Realistic demo list (Artem): 1 request, 3 upcoming, 3 past. Hidden edge cases stay reachable from Медкарта.
-  const query = recordsView() === 'folders' ? state.recordQuery.trim().toLocaleLowerCase('ru') : '';
+// Quick filters over the feed (ТЗ: Приёмы, Онлайн-консультации, Анализы), the rest lives in the sheet.
+function recordTools() {
+  const count = state.recordPatients.length + state.recordSpecialties.length + (state.recordPeriod !== 'all') + state.recordOwnOnly + state.showCancelled;
+  const folders = recordsView() === 'folders';
+  if (state.recordSearch && !folders) return `<div class="rec-tools searching"><label class="search-field">${icon('search', 20)}<input type="search" id="record-search" placeholder="Врач, услуга или клиника" aria-label="Поиск по записям" value="${escape(state.recordQuery)}"></label>${action('record-search-close', 'Отмена', 'text-button')}</div>`;
+  return `<div class="rec-tools" role="group" aria-label="Фильтры записей">
+    ${folders ? '' : action('record-search', `<span class="sr-only">Поиск по записям</span>${icon('search', 20)}`, 'tool-round')}
+    <button type="button" class="tool-round${count ? ' on' : ''}" data-action="record-filters" aria-haspopup="dialog"><span class="sr-only">Все фильтры${count ? `, выбрано: ${count}` : ''}</span>${icon('filter', 20)}${count ? `<b aria-hidden="true">${count}</b>` : ''}</button>
+    ${recordTypes.map(([key, label]) => `<button type="button" class="tool-chip" data-action="quick-kind" data-value="${key}" aria-pressed="${state.recordKinds.includes(key)}">${label}</button>`).join('')}
+  </div>`;
+}
+const periodMonths = { 3: '3 месяца', 12: 'Год', all: 'Всё время' };
+function recordList() {
+  const query = state.recordQuery.trim().toLocaleLowerCase('ru');
   const matches = (item) => !query || [item.listTitle, item.title, item.doctor, item.specialty, item.place, item.status, profiles[item.patient]?.full, ...(item.tests || [])].some((text) => text?.toLocaleLowerCase('ru').includes(query));
-  const list = appointments.map((item) => findOrder(item.id)).filter((item) => !item.listHidden && matches(item) &&
-    (!recordPatients.length || recordPatients.includes(item.patient)) &&
-    (!recordKinds.length || recordKinds.includes(item.type)));
-  // «Заявки» holds one card: the newest request still waiting for the clinic.
-  const requests = list.filter((item) => item.group === 'requests').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 1);
-  const groups = [
-    ['requests', 'Заявки', requests], ['upcoming', 'Предстоящие'], ['history', 'История'],
-  ].map(([key, title, items]) => ({ key, title, items: items || list.filter((item) => item.group === key) })).filter(({ items }) => items.length);
-  const count = recordPatients.length + recordKinds.length;
-  const indicator = count ? `<span class="record-filter-count" aria-hidden="true">${count}</span><span class="record-filter-chevron" aria-hidden="true"></span><span id="record-filter-selection" class="sr-only">Выбрано: ${count}</span>` : '';
-  // Avatars of whose records are shown (Figma Телемед 70885:1035518: round photo). All family until a patient filter is set.
-  const faceIds = (recordPatients.length ? recordPatients : Object.keys(profiles)).filter((pid) => Object.hasOwn(profiles, pid));
-  const filterFaces = `<span class="record-filter-faces" aria-hidden="true">${faceIds.slice(0, 3).map(avatar).join('')}${faceIds.length > 3 ? `<span class="record-filter-more">+${faceIds.length - 3}</span>` : ''}</span>`;
-  const filter = `<button type="button" class="chip record-filter" data-action="record-filters" data-filtered="${count > 0}" aria-label="Фильтры"${count ? ' aria-describedby="record-filter-selection"' : ''} aria-haspopup="dialog">${icon('filter', 16)}<span>Фильтры</span>${filterFaces}${indicator}</button>`;
-  const timeline = groups.map(({ key, title, items }, index) => {
-    const heading = `<h2 id="records-${key}">${title}</h2>`;
-    return `<section class="record-group" aria-labelledby="records-${key}">
-      ${index === 0 ? `<div class="record-heading">${heading}${filter}</div>` : heading}
-      <ol class="record-days" role="list">${recordDays(items, key !== 'upcoming')}</ol>
-    </section>`;
-  }).join('');
-  const list_ = timeline
-    ? `<div class="record-timeline">${timeline}</div>`
-    : `<div class="record-heading">${filter}</div>${query ? empty('Ничего не нашли', `По запросу «${escape(state.recordQuery.trim())}» записей нет. Попробуйте фамилию врача или название клиники.`, 'search') : empty('Записей пока нет', 'Выберите другой фильтр или пациента.', 'calendar')}`;
-  if (records.listOnly) return list_;
-  return `${mainHead('records')}<div class="content records">${recordsView() === 'folders' && !query ? folderPreview() : ''}<div id="record-list">${list_}</div></div>`;
+  const inPeriod = (item) => state.recordPeriod === 'all' || daysSince(item.date) <= Number(state.recordPeriod) * 30.5;
+  const fits = appointments.map((item) => findOrder(item.id)).filter((item) => !item.listHidden && matches(item) && inPeriod(item) &&
+    (!state.recordPatients.length || state.recordPatients.includes(item.patient)) &&
+    (!state.recordSpecialties.length || state.recordSpecialties.includes(item.specialty)) &&
+    (!state.recordOwnOnly || !item.external) &&
+    (!state.recordKinds.length || state.recordKinds.includes(item.type)));
+  const cancelled = fits.filter((item) => item.status === 'Отменена').length;
+  const list = fits.filter((item) => state.showCancelled || item.status !== 'Отменена');
+  const stage = (key) => list.filter((item) => recordStage(item) === key);
+  const byDate = (a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time);
+  const requests = stage('requests').sort(byDate);
+  // Fresh outcomes go after today's visit and before later ones: they need an action now.
+  const actual = stage('actual').sort((a, b) => (relativeDay(a) === 'Сегодня' ? 0 : a.group === 'history' ? 1 : 2) - (relativeDay(b) === 'Сегодня' ? 0 : b.group === 'history' ? 1 : 2) || (a.group === 'history' ? byDate(b, a) : byDate(a, b)));
+  const history = stage('history').sort((a, b) => byDate(b, a));
+  const hidden = cancelled ? `<p class="hist-hidden">${state.showCancelled ? `Показаны отменённые: ${cancelled}` : `Отменённые скрыты: ${cancelled}`} ${action('toggle-cancelled', state.showCancelled ? 'Скрыть' : 'Показать', 'text-button')}</p>` : '';
+  const group = (key, title, body) => `<section class="record-group" aria-labelledby="records-${key}"><h2 id="records-${key}">${title}</h2>${body}</section>`;
+  const parts = [
+    requests.length ? group('requests', 'Заявки', `<ol class="rec-list" role="list">${requests.map(orderCard).join('')}</ol>`) : '',
+    actual.length ? group('actual', 'Актуальные', `<ol class="rec-list" role="list">${actual.map(orderCard).join('')}</ol>`) : '',
+    history.length || cancelled ? group('history', 'История', `${history.length ? `<ol class="hist-list" role="list">${history.map(historyRow).join('')}</ol>` : ''}${hidden}`) : '',
+  ].join('');
+  if (parts) return `<div class="record-timeline">${parts}</div>`;
+  return query ? empty('Ничего не нашли', `По запросу «${escape(state.recordQuery.trim())}» записей нет. Попробуйте фамилию врача или название клиники.`, 'search') : empty('Записей нет', 'Измените фильтры или запишитесь к врачу.', 'calendar');
+}
+function records() {
+  const folders = recordsView() === 'folders';
+  return `${mainHead('records')}<div class="content records">${folders ? folderPreview() + recordTools() : ''}<div id="record-list">${recordList()}</div></div>`;
 }
 
 const medcardIllustration = (kind) => `<span class="medcard-illustration"><img src="../assets/medcard-${kind}.webp" width="68" height="68" alt=""></span>`;
 
 function fileRow(dest, title, detail, glyph = 'file', { extra = '', illustration } = {}) {
   const glyphMarkup = glyph === 'flask' ? flaskIcon(16) : ['pdf', 'download'].includes(glyph) ? uiIcon(glyph) : icon(glyph, 22);
-  const leading = illustration ? medcardIllustration(illustration) : `<span class="row-icon ${glyph}">${glyphMarkup}</span>`;
+  const leading = illustration ? medcardIllustration(illustration) : glyph ? `<span class="row-icon ${glyph}">${glyphMarkup}</span>` : '';
   return link(dest, `${leading}<span class="row-text"><strong>${title}</strong><span>${detail}</span></span>${extra}${uiIcon('chevron')}`, 'file-row');
 }
 
 const medicalCollections = {
   document: { title: 'Документы', label: 'Документ', detail: 'Справки, выписки и другие файлы', glyph: 'folder' },
   conclusion: { title: 'Заключения', label: 'Заключение', detail: 'После приёмов и консультаций', glyph: 'clipboard' },
-  exam: { title: 'Результаты обследований', label: 'Результат обследования', detail: 'ЭКГ, УЗИ и другие обследования', glyph: 'file' },
+  exam: { title: 'Обследования', label: 'Результат обследования', detail: 'ЭКГ, УЗИ и другие обследования', glyph: 'file' },
+  media: { title: 'Фото и снимки', label: 'Фото или снимок', detail: 'Фото для врача, рентген, КТ и МРТ', glyph: 'image' },
 };
+const filesOf = (category, patient = state.patient) => [...state.uploadedDocuments, ...Object.entries(documents).map(([id, doc]) => ({ id, ...doc }))]
+  .filter((doc) => doc.category === category && doc.patient === patient).sort((a, b) => b.date.localeCompare(a.date));
 
+// ---- Медкарта: search → summary → Анализы → Заключения → compact tiles ----
+const medSearch = () => `<div class="med-search"><label class="search-field">${icon('search', 20)}<input type="search" id="med-search" placeholder="Анализ, биомаркер, документ" aria-label="Поиск по медкарте" value="${escape(state.medQuery)}"></label></div>`;
+const aliases = { оак: 'общий анализ крови', щитовидка: 'тиреотропный', сахар: 'глюкоза', железо: 'ферритин' };
+const normalQuery = (text) => { const query = text.trim().toLocaleLowerCase('ru'); return aliases[query] || query; };
+const readyDocs = (patient = state.patient) => patientDocs(patient).filter((doc) => doc.status === 'ready' && doc.date);
+// Latest comparable value of every biomarker of the selected patient.
+function latestValues() {
+  const latest = new Map();
+  for (const doc of readyDocs()) for (const row of rowsOf(doc)) if (!row.incomparable && !latest.has(row.key)) latest.set(row.key, { doc, row });
+  return [...latest.values()];
+}
+const chatCta = () => { const chat = pastTelemed(); return chat ? `Обсудить с ${chat.specialty === 'Терапевт' ? 'терапевтом' : 'врачом'}` : 'Консультация онлайн · 1 290 ₽'; };
+function summaryCard() {
+  const values = latestValues();
+  const head = (title, tone) => `<div class="ai-head">${robot(48)}<div><span class="ai-kicker">${icon('sparkle', 14)} Сводка ИИ-врача</span><h2 id="summary-title"${tone ? ` class="${tone}"` : ''}>${title}</h2></div></div>`;
+  if (!values.length) return `<section class="medical-island ai-card" aria-labelledby="summary-title">${head('Пока нет данных')}<p class="ai-text">Добавьте анализ. Покажем, что в норме, на что обратить внимание и что делать дальше.</p>${action('upload', 'Добавить анализ', 'button order-cta tint')}</section>`;
+  const out = values.filter(({ row }) => stateOf(row)[1] === 'warn');
+  const rest = values.length - out.length;
+  if (!out.length) return `<section class="medical-island ai-card" aria-labelledby="summary-title">${head('Всё в норме', 'ok')}<p class="ai-text">${values.length === 1 ? 'Биомаркер' : values.length === 2 ? 'Оба биомаркера' : `Все ${plural(values.length, 'биомаркер', 'биомаркера', 'биомаркеров')}`} в пределах нормы лаборатории. Последняя сдача ${dateText(values[0].doc.date)}. Повторите на плановом осмотре.</p>${action('repeat-plan', 'Напомнить о сдаче', 'button order-cta tint', values[0].row.key)}</section>`;
+  const [{ doc, row }] = out;
+  const title = out.length === 1 ? `${markers[row.key].short} ${stateOf(row)[0].toLocaleLowerCase('ru')}` : `${plural(out.length, 'биомаркер', 'биомаркера', 'биомаркеров')} вне нормы`;
+  const list = out.length > 1 ? `${out.map((item) => `${markers[item.row.key].short} ${fmt(item.row.value)}`).join(', ')}. ` : `${fmt(row.value)} ${unitOf(row)} при норме ${refOf(row).map(fmt).join('–')}, ${dateText(doc.date)}. `;
+  return `<section class="medical-island ai-card" aria-labelledby="summary-title">${head(title)}
+    <p class="ai-text">${list}${rest ? `${rest === 1 ? 'Ещё один биомаркер' : `Остальные ${plural(rest, 'биомаркер', 'биомаркера', 'биомаркеров')}`} в норме.` : ''}</p>
+    <p class="summary-next"><b>Что дальше.</b> ${stepsFor(row.key, row)[0]}</p>
+    ${action('upsell-chat', chatCta(), 'button order-cta telemed', `marker/${row.key}`)}
+    <div class="ai-links">${link(`marker/${row.key}`, `${icon('trend', 18)} Динамика`, 'text-button ai-link')}${link(`chat/marker/${row.key}`, `${icon('sparkle', 16)} Спросить ИИ-врача`, 'text-button ai-link')}</div>
+    <p class="ai-note">Сводка не диагноз. Решение о лечении принимает врач.</p></section>`;
+}
+function labsBlock() {
+  const ready = readyDocs(); const pending = patientDocs().filter((doc) => doc.status !== 'ready');
+  const last = ready[0];
+  return `<section class="medical-island med-block" aria-labelledby="analyzes-title">
+    <h2 id="analyzes-title">${link('labs', `${medcardIllustration('labs')}<span class="row-text"><strong>Анализы</strong><span>${last ? `Последняя сдача ${dateText(last.date)}` : 'Загрузите бланк, мы его расшифруем'}</span></span>${icon('chevron', 20)}`, 'file-row')}</h2>
+    ${last ? reportRow(last) : ''}
+    ${pending.length ? action('open-reports', `<span class="row-text"><strong>${pending.length === 1 ? 'Расшифровываем бланк' : `Расшифровываем ${plural(pending.length, 'бланк', 'бланка', 'бланков')}`}</strong><span>Пришлём уведомление, когда всё будет готово</span></span>${uiIcon('chevron')}`, 'file-row') : ''}
+  </section>`;
+}
+const basketOf = (doc) => (doc?.tests || []).filter(([, , ok]) => ok);
+const basketSum = (doc) => fmt(basketOf(doc).reduce((sum, [, price]) => sum + price, 0));
+function conclusionsBlock() {
+  const [last, ...older] = filesOf('conclusion');
+  const next = prescribed(last);
+  return `<section class="medical-island med-block" aria-labelledby="conclusions-title">
+    <h2 id="conclusions-title">${link('collection/conclusion', `${medcardIllustration('conclusion')}<span class="row-text"><strong>Заключения</strong><span>${last ? plural(older.length + 1, 'заключение', 'заключения', 'заключений') : 'Появятся после приёма или консультации'}</span></span>${icon('chevron', 20)}`, 'file-row')}</h2>
+    ${last ? fileRow(`document/${last.id}`, escape(last.title), `${dateText(last.date)} · ${last.source}${next ? `<br>Назначено: ${next}` : ''}`, null) : ''}
+    ${basketOf(last).length ? action('prescription', `Собрать корзину · ${basketSum(last)} ₽`, 'button order-cta tint', last.id) : ''}
+  </section>`;
+}
+const diaryEntries = (key, patient = state.patient) => [...(state.diaries[patient]?.[key] || []), ...(diaries[patient]?.[key] || [])];
+function lastDiary() {
+  const found = Object.keys(diaryTypes).map((key) => [key, diaryEntries(key)[0]]).filter(([, entry]) => entry).sort((a, b) => b[1][0].localeCompare(a[1][0]))[0];
+  return found ? `${diaryTypes[found[0]].title} ${found[1][1]}` : 'Давление, вес, сахар';
+}
+const aiChats = () => Object.keys(state.chats).filter((key) => { const [type, id, marker] = key.split('/'); return type === 'report' ? findDoc(id)?.patient === state.patient : id === state.patient && markers[marker]; });
+function medTiles() {
+  const files = (key) => { const count = filesOf(key).length; return count ? plural(count, 'файл', 'файла', 'файлов') : 'Пока пусто'; };
+  const [done, total] = aboutProgress(state.patient);
+  const chats = aiChats().length;
+  const tile = (dest, title, detail, image) => link(dest, `<img src="../assets/${image}" width="48" height="48" alt=""><strong>${title}</strong><span>${detail}</span>`, 'med-tile');
+  return `<div class="med-tiles">
+    ${tile('about', 'О пациенте', `${done} из ${total} разделов`, 'medcard-about.webp')}
+    ${tile('diaries', 'Дневники', lastDiary(), 'home/health-tracker.png')}
+    ${tile('collection/exam', 'Обследования', files('exam'), 'medcard-exam.webp')}
+    ${tile('collection/document', 'Документы', files('document'), 'medcard-document.webp')}
+    ${tile('collection/media', 'Фото и снимки', files('media'), 'home/diagnostics.png')}
+    ${tile('ai-chats', 'Чаты с ИИ-врачом', chats ? plural(chats, 'чат', 'чата', 'чатов') : 'Задайте вопрос', 'home/ai-doctor.png')}
+  </div>`;
+}
+function medSearchResults(query) {
+  const has = (...texts) => texts.some((text) => text?.toLocaleLowerCase('ru').includes(query));
+  const found = latestValues().filter(({ row }) => has(markers[row.key].name, markers[row.key].short, markers[row.key].group));
+  const labs = patientDocs().filter((doc) => has(doc.title, doc.source, ...rowsOf(doc).flatMap((row) => [markers[row.key].name, markers[row.key].short, markers[row.key].group])));
+  const files = Object.keys(medicalCollections).flatMap((key) => filesOf(key)).filter((doc) => has(doc.title, doc.source, doc.type, doc.doctor, doc.visit?.title, ...(doc.tests || []).map(([name]) => name)));
+  const block = (title, rows) => rows.length ? `<section class="medical-island medical-list"><h2 class="search-head">${title}</h2>${rows.join('')}</section>` : '';
+  return block('Биомаркеры', found.map(({ row }) => markerRow(row.key))) + block('Анализы', labs.slice(0, 5).map(reportRow)) + block('Документы и заключения', files.map((doc) => fileRow(`document/${doc.id}`, escape(doc.title), `${dateText(doc.date)} · ${doc.source}`, null)))
+    || empty('Ничего не нашли', 'Попробуйте название анализа, врача или документа.', 'search');
+}
+function medcardBody() {
+  const query = normalQuery(state.medQuery);
+  return query ? medSearchResults(query) : `${summaryCard()}${labsBlock()}${conclusionsBlock()}${medTiles()}`;
+}
 function medcard() {
-  const results = patientDocs();
-  const latest = results.slice(0, 3);
-  return `${mainHead('medcard')}<div class="content medical-islands">
-    <section class="medical-island medical-list analyzes-card" aria-labelledby="analyzes-title">
-      <h2 id="analyzes-title">${link('labs', `${medcardIllustration('labs')}<span class="row-text"><strong>Анализы <span class="analyzes-count" aria-label="Результатов: ${results.length}">${fmt(results.length)}</span></strong><span>Результаты и динамика биомаркеров</span></span>${icon('chevron', 20)}`, 'file-row analyzes-link')}</h2>
-      ${latest.length ? `<section class="analyzes-recent" aria-labelledby="analyzes-recent-title"><h3 id="analyzes-recent-title">Последние результаты</h3>${latest.map(reportRow).join('')}</section>` : '<p class="analyzes-empty">Здесь появятся результаты анализов.</p>'}
-    </section>
-    ${Object.entries(medicalCollections).map(([key, { title, detail, glyph }]) => `<div class="medical-island medical-list">${fileRow(`collection/${key}`, title, detail, glyph, { illustration: key })}</div>`).join('')}
-    ${aboutCard()}
-  </div><div class="medcard-add">${action('add-medical-item', `${icon('plus', 20)} Добавить`, 'button primary full')}</div>`;
+  return `${mainHead('medcard')}<div class="content medical-islands" id="medcard-body">${medcardBody()}</div><div class="medcard-add">${action('add-medical-item', `${icon('plus', 20)} Добавить документ`, 'button primary full')}</div>`;
+}
+function diariesPage() {
+  const blocks = Object.entries(diaryTypes).map(([key, type]) => {
+    const entries = diaryEntries(key);
+    return `<section class="medical-island diary-block"><div class="section-head"><h2>${type.title}</h2>${action('add-diary', 'Добавить', 'text-button', key)}</div>
+      ${entries.length ? `<p class="diary-last"><strong>${escape(entries[0][1])}</strong> ${type.unit}<small>${dateText(entries[0][0])}</small></p>${entries.length > 1 ? `<ul>${entries.slice(1, 4).map(([date, value]) => `<li><span>${dateText(date)}</span><b>${escape(value)}</b></li>`).join('')}</ul>` : ''}` : '<p class="ai-text">Замеров пока нет.</p>'}</section>`;
+  }).join('');
+  return `${titleBar('Дневники', 'medcard')}<div class="content medical-islands">${blocks}<div class="medical-island medical-list">${fileRow('tracker', 'Трекер здоровья', 'Сон, питание и другие дневники', 'trend')}</div></div>`;
+}
+function aiChatsPage() {
+  const rows = aiChats().map((key) => { const [type, a, b] = key.split('/'); const last = state.chats[key].filter(({ from }) => from === 'user').at(-1);
+    return fileRow(type === 'report' ? `chat/report/${a}` : `chat/marker/${b}`, type === 'report' ? contentTitle(findDoc(a)) : markers[b].name, escape(last?.text || ''), 'sparkle'); });
+  const start = latestValues().find(({ row }) => stateOf(row)[1] === 'warn') || latestValues()[0];
+  return `${titleBar('Чаты с ИИ-врачом', 'medcard')}<div class="content medical-islands">${rows.length ? `<section class="medical-island medical-list">${rows.join('')}</section>` : empty('Чатов пока нет', 'Откройте анализ или биомаркер и задайте вопрос. Разговор сохранится здесь.', 'sparkle')}${start ? `<div class="medical-island">${button(`chat/marker/${start.row.key}`, `Спросить про ${markers[start.row.key].short}`, 'secondary full')}</div>` : ''}</div>`;
 }
 
 const aboutSections = {
@@ -382,10 +501,7 @@ function aboutProgress(patient) {
   return [sections.filter(([, done, total]) => done === total).length, sections.length];
 }
 
-function aboutCard() {
-  const [done, total] = aboutProgress(state.patient);
-  return `<div class="medical-island medical-list about-card">${fileRow('about', 'О пациенте', `Заполнено ${done} из ${total} разделов. Врачам будет проще помочь`, 'person', { illustration: 'about' })}</div>`;
-}
+
 
 function aboutPage() {
   const rows = aboutOf(state.patient).map(([title, done, total]) => action('about-section',
@@ -398,24 +514,30 @@ function aboutPage() {
 }
 
 function reportRow(doc) {
-  const [status, tone] = statusMap[doc.status];
-  return fileRow(`report/${doc.id}`, contentTitle(doc), `${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')} · <span class="nowrap">${doc.source}</span>`, 'flask', { extra: doc.duplicateOf ? badge(`${icon('copy', 14)}Дубль`, 'warn') : badge(status, tone) });
+  return fileRow(`report/${doc.id}`, contentTitle(doc), `${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')} · <span class="nowrap">${doc.source}</span>`, null, { extra: doc.duplicateOf ? badge(`${icon('copy', 14)}Дубль`, 'warn') : answerBadge(doc) });
+}
+// Biomarker row: the latest value is the loudest thing in it (ТЗ: «сделать позаметнее, чем в текущем прототипе»).
+function markerRow(key) {
+  const marker = markers[key];
+  const point = series(key).find(({ doc, row }) => doc.date && !row.incomparable);
+  if (!point) return link(`marker/${key}`, `<span class="row-text"><strong>${marker.name}</strong><span>Нет сопоставимых значений</span></span>${uiIcon('chevron')}`, 'file-row marker-row');
+  const [label, tone] = stateOf(point.row);
+  return link(`marker/${key}`, `<span class="row-text"><strong>${marker.name}${key === 'tsh' ? ' (ТТГ)' : ''}</strong><span>${dateText(point.doc.date, point.doc.date.slice(0, 4) !== '2026')}</span></span>${sparkline(key)}<span class="marker-value ${tone}"><b>${fmt(point.row.value)}</b><small>${unitOf(point.row)}</small></span>${statusShape(point.row)}${uiIcon('chevron')}`, 'file-row marker-row', `${marker.name}: ${fmt(point.row.value)} ${unitOf(point.row)}, ${label.toLocaleLowerCase('ru')}`);
 }
 
 function labRows() {
-  const query = state.query.trim().toLocaleLowerCase('ru');
+  const query = normalQuery(state.query);
   if (state.listMode === 'markers') {
-    const relevant = [...new Set(patientDocs().filter((doc) => doc.status === 'ready').flatMap((doc) => rowsOf(doc).map((row) => row.key)))];
-    const filtered = relevant.filter((id) => `${markers[id].name} ${markers[id].short}`.toLocaleLowerCase('ru').includes(query));
-    const groups = [...new Set(filtered.map((id) => markers[id].group))];
-    return filtered.length ? `<section class="medical-island medical-list" aria-label="Биомаркеры">${groups.map((group) => `<h3 class="marker-group">${escape(group)}</h3>${filtered.filter((id) => markers[id].group === group).map((id) => {
-      const marker = markers[id];
-      const measurement = series(id).find((point) => point.doc.date && !point.row.incomparable);
-      const detail = measurement ? `${fmt(measurement.row.value)} ${unitOf(measurement.row)} · ${ago(measurement.doc.date)}` : 'Нет сопоставимых значений';
-      return link(`marker/${id}`, `${sparkline(id)}<span class="row-text"><strong>${marker.name}${id === 'tsh' ? ' (ТТГ)' : ''}</strong><span>${detail}</span></span>${measurement ? statusShape(measurement.row) : ''}${uiIcon('chevron')}`, 'file-row marker-row');
-    }).join('')}`).join('')}</section>` : empty(query ? 'Ничего не найдено' : 'Биомаркеров пока нет', query ? 'Попробуйте другое название.' : 'Они появятся после расшифровки.', 'search');
+    const all = [...new Set(patientDocs().filter((doc) => doc.status === 'ready').flatMap((doc) => rowsOf(doc).map((row) => row.key)))];
+    const found = all.filter((id) => `${markers[id].name} ${markers[id].short} ${markers[id].group}`.toLocaleLowerCase('ru').includes(query));
+    if (!found.length) return empty(query ? 'Ничего не найдено' : 'Биомаркеров пока нет', query ? 'Попробуйте другое название.' : 'Они появятся после расшифровки.', 'search');
+    const isOut = (id) => { const point = series(id).find(({ doc, row }) => doc.date && !row.incomparable); return point && stateOf(point.row)[1] === 'warn'; };
+    const out = state.markerOrder === 'out' ? found.filter(isOut) : [];
+    const rest = found.filter((id) => !out.includes(id));
+    const groups = [...(out.length ? [['Вне нормы', out]] : []), ...Map.groupBy(rest, (id) => markers[id].group)];
+    return `${query ? '' : `<button type="button" class="tool-chip order-chip" data-action="marker-order" aria-pressed="${state.markerOrder === 'out'}">Сначала вне нормы</button>`}<section class="medical-list" aria-label="Биомаркеры">${groups.map(([title, ids]) => `<h3 class="marker-group">${escape(title)}</h3>${ids.map(markerRow).join('')}`).join('')}</section>`;
   }
-  const docs = patientDocs().filter((doc) => `${doc.title} ${doc.source} ${rowsOf(doc).map((row) => `${markers[row.key].name} ${markers[row.key].short}`).join(' ')}`.toLocaleLowerCase('ru').includes(query));
+  const docs = patientDocs().filter((doc) => `${doc.title} ${doc.source} ${rowsOf(doc).map((row) => `${markers[row.key].name} ${markers[row.key].short} ${markers[row.key].group}`).join(' ')}`.toLocaleLowerCase('ru').includes(query));
   return docs.length ? `<section class="medical-island medical-list" aria-label="Результаты анализов">${docs.map(reportRow).join('')}</section>` : empty(query ? 'Ничего не найдено' : 'Анализов пока нет', query ? 'Попробуйте другое название.' : 'Добавьте файл с результатами.', 'search');
 }
 
@@ -423,8 +545,8 @@ function labRows() {
 const sectionAdd = (name, value) => `<div class="section-add">${action(name, `${icon('plus', 20)} Добавить`, 'button primary full', value)}</div>`;
 function labs() {
   // Artem 2026-12-05: the switch lives in the pinned header, the search opens the list island.
-  return `<div class="pinned-head lab-head">${titleBar(`Анализы ${titlePatient()}`, 'medcard')}<div class="lab-controls"><div class="segmented" aria-label="Как показать анализы">${[['reports', 'Результаты'], ['markers', 'Биомаркеры']].map(([key, label]) => action('lab-mode', label, state.listMode === key ? 'selected' : '', key)).join('')}</div></div></div><div class="content medical-islands">
-    <section class="medical-island lab-list-island"><label class="search-field">${icon('search', 20)}<input type="search" id="lab-search" placeholder="Поиск по анализам и биомаркерам" aria-label="Поиск по анализам и биомаркерам" value="${escape(state.query)}"></label><div id="lab-list">${labRows()}</div></section>
+  return `<div class="pinned-head lab-head">${titleBar(`Анализы ${titlePatient()}`, 'medcard')}<div class="lab-controls"><div class="segmented" aria-label="Как показать анализы">${[['markers', 'Биомаркеры'], ['reports', 'Результаты']].map(([key, label]) => action('lab-mode', label, state.listMode === key ? 'selected' : '', key)).join('')}</div></div></div><div class="content medical-islands">
+    <section class="medical-island lab-list-island"><label class="search-field">${icon('search', 20)}<input type="search" id="lab-search" placeholder="Название или панель, например ОАК" aria-label="Поиск по анализам и биомаркерам" value="${escape(state.query)}"></label><div id="lab-list">${labRows()}</div></section>
   </div>${sectionAdd('upload', '', 'Добавить анализ')}`;
 }
 
@@ -455,7 +577,7 @@ function orderRewards(points) {
 }
 
 function orderMeta(item) {
-  return `<footer class="order-meta"><div><b>Пациент:</b> ${escape(profiles[item.patient].full)}</div>${item.method ? `<div><b>Подтверждение:</b> ${item.method}</div>` : ''}${item.created ? `<div><b>Запись от:</b> ${item.created}</div>` : ''}${true ? `<div class="order-reference"><span><b>ID записи:</b> ${recordId(item)}</span>${action('copy-order', `<span class="sr-only">Скопировать номер записи</span>${orderAsset('order-copy')}`, 'order-icon-button', item.id)}</div>` : ''}</footer>`;
+  return `<footer class="order-meta"><div><b>Пациент:</b> ${escape(profiles[item.patient].full)}</div>${item.method ? `<div><b>Подтверждение:</b> ${item.method}</div>` : ''}${item.created ? `<div><b>Запись от:</b> ${item.created}</div>` : ''}${!item.external ? `<div class="order-reference"><span><b>ID записи:</b> ${recordId(item)}</span>${action('copy-order', `<span class="sr-only">Скопировать номер записи</span>${orderAsset('order-copy')}`, 'order-icon-button', item.id)}</div>` : ''}</footer>`;
 }
 
 function orderButton(name, label, tone, item) {
@@ -468,10 +590,11 @@ function manageOrder(item) {
 
 function visitDetails(item) {
   const online = item.type === 'online';
-  const visitTitle = online ? item.title : 'Консультация врача';
+  const visitTitle = item.listTitle || item.title;
+  const conclusion = documents[item.conclusion];
   const doctor = item.doctor || item.specialty || item.title;
   const portrait = item.portrait ? `<img class="visit-doctor" src="../assets/${item.photo ? `records/${item.photo}` : 'visit-doctor.jpg'}" alt="">` : `<span class="visit-doctor visit-avatar">${icon('person')}</span>`;
-  const documentsList = item.conclusion ? fileRow('document/conclusion', 'Заключение терапевта', 'После приёма', 'clipboard') : '';
+  const documentsList = conclusion ? fileRow(`document/${item.conclusion}`, escape(conclusion.title), prescribed(conclusion) ? `Назначено: ${prescribed(conclusion)}` : 'После приёма', 'clipboard') : '';
   const attachment = item.attachment ? action('view-visit-sample', `${uiIcon('pdf')} Пример документа ${uiIcon('chevron')}`, 'visit-attachment', item.id) : '';
   return `${orderHeader()}<div class="content order-content visit-details">
     ${orderStatus(item, true)}
@@ -479,12 +602,12 @@ function visitDetails(item) {
       <div class="order-title"><h2>${visitTitle}</h2>${item.price ? `<span>${fmt(item.price)} ₽</span>` : ''}</div>
       ${action('order-clinician', `${portrait}<span>${doctor}${item.doctor && item.specialty ? `<small>${item.specialty}</small>` : ''}</span>${uiIcon('chevron')}`, 'visit-provider', item.id)}
     </section>
-    ${orderPlace(item)}${online || item.status === 'Отменена' ? '' : orderMap(item)}
+    ${orderPlace(item)}${online || item.group === 'history' ? '' : orderMap(item)}
     <div class="button-stack order-actions">
       ${item.group === 'requests' ? orderButton('confirm', 'Уточнить статус заявки', 'secondary', item) : ''}
       ${online && item.group === 'upcoming' ? orderButton('join-online', 'Войти в консультацию', 'primary', item) : ''}
       ${manageOrder(item)}
-      ${item.group === 'history' ? orderButton('repeat', online ? 'Обратиться повторно' : 'Записаться ещё раз', 'primary', item) : ''}
+      ${item.group === 'history' ? (item.external ? orderButton('demo-search', 'Найти врача', 'primary', item) : orderButton('repeat', online ? 'Обратиться повторно' : 'Записаться ещё раз', 'primary', item)) : ''}
     </div>
     <section class="visit-documents"><div class="section-head"><h2>Документы</h2>${action('attach-visit', 'Добавить', 'text-button', item.id)}</div>${documentsList}${attachment}${!documentsList && !attachment ? '<small>JPEG или PNG</small>' : ''}</section>
     ${orderRewards(item.reward)}${orderMeta(item)}
@@ -498,16 +621,14 @@ function labOrderResults(item, doc) {
     return `<section class="order-lab-empty"><h3>${withheld ? 'Лаборатория не передала бланк' : 'Бланк ожидается'}</h3><p>${withheld ? 'Запросите результат в личном кабинете или на стойке лаборатории. Затем его можно добавить в Медкарту.' : 'Он появится в деталях заказа после получения из лаборатории. Расшифруем его автоматически.'}</p>${withheld ? action('upload', `${icon('plus', 18)} Добавить в Медкарту`, 'button secondary full') : ''}</section>`;
   }
   const tests = item.tests || [doc.title];
-  const [status, tone] = statusMap[doc.status];
-  const rows = tests.map((test) => `<div class="lab-order-row">
-    ${link(`report/${doc.id}`, `<span><strong>${test}</strong>${badge(status, tone)}</span>`, 'lab-order-result')}
-    ${link(`original/${doc.id}`, 'Открыть бланк', 'text-button lab-order-blank', `Открыть бланк: ${test}`)}
-  </div>`).join('');
-  return `<section class="lab-order-results" aria-label="Результаты анализов">
-    <p class="lab-order-wait">${icon('file', 18)} Бланк доступен</p>
-    ${rows}
-    ${item.labState === 'partial' ? `<div class="lab-order-wait">${orderAsset('order-clock')} Остальные бланки ожидаются</div>` : ''}
-    ${doc.status === 'ready' ? button(`report/${doc.id}`, 'Посмотреть расшифровку', 'order-cta tint full') : ''}
+  const ready = doc.status === 'ready';
+  // The answer goes first, the file second (ТЗ: «дополнительно продумать, как подсветить ценность»).
+  return `<section class="lab-answer" aria-label="Результаты анализов">
+    <div class="lab-answer-head">${answerBadge(doc)}<h3>${ready ? answerText(doc) : 'Расшифровываем бланк'}</h3><p>${ready ? 'Покажем значения, динамику и что делать дальше' : 'Обычно это занимает пару минут. Пришлём уведомление'}</p></div>
+    ${ready ? button(`report/${doc.id}`, 'Посмотреть расшифровку', 'order-cta brand') : ''}
+    <ul class="lab-tests">${tests.map((test) => `<li>${icon(item.labState === 'partial' ? 'clock' : 'check', 16)}${escape(test)}</li>`).join('')}</ul>
+    ${item.labState === 'partial' ? '<p class="ai-text">Часть бланков ещё в лаборатории.</p>' : ''}
+    ${fileRow(`original/${doc.id}`, 'Бланк лаборатории', 'PDF, можно скачать', 'pdf')}
   </section>`;
 }
 
@@ -517,13 +638,12 @@ function labOrderDetails(item) {
   return `${orderHeader()}<div class="content order-content lab-order-details">
     ${orderStatus(item, item.group !== 'history')}
     <div class="order-title"><h2>${item.title}</h2>${prices}</div>
-    ${item.pointsUsed ? `<div class="lab-order-paid">${orderAsset('order-points')} Оплачено частично баллами</div>` : ''}
     ${labOrderResults(item, doc)}
-    ${item.status === 'Отменена' ? '' : action('preparation', '<span class="order-prep-art"><img src="../assets/order-preparation.png" alt=""></span><span>Подготовка к анализам</span>' + uiIcon('chevron'), 'order-prep', item.id, true)}
-    ${orderPlace(item)}${orderRewards(item.reward)}${item.status === 'Отменена' ? '' : orderMap(item)}
+    ${item.group !== 'upcoming' ? '' : action('preparation', '<span class="order-prep-art"><img src="../assets/order-preparation.png" alt=""></span><span>Подготовка к анализам</span>' + uiIcon('chevron'), 'order-prep', item.id, true)}
+    ${orderPlace(item)}${orderRewards(item.reward)}${item.group !== 'upcoming' ? '' : orderMap(item)}
     <div class="button-stack order-actions">
       ${manageOrder(item)}
-      ${item.group === 'history' ? orderButton('repeat', 'Записаться ещё раз', 'primary', item) : ''}
+      ${item.group === 'history' ? orderButton('repeat', 'Сдать ещё раз', item.doc ? 'secondary' : 'primary', item) : ''}
       ${orderButton('order-support', 'Обратиться в поддержку', 'secondary', item)}
     </div>
     ${orderMeta(item)}
@@ -534,31 +654,65 @@ function orderPage(item) {
   return item.type === 'lab' ? labOrderDetails(item) : visitDetails(item);
 }
 
+// PR-1497 (разбор аналогов): мини-шкала нормы в строке, как у WHOOP и InsideTracker.
+// Норма лаборатории занимает середину шкалы, значения за её пределами прижимаются к краям.
+function rangeBar(row) {
+  const ref = refOf(row);
+  if (!ref) return '';
+  const [label, tone] = stateOf(row);
+  const span = ref[1] - ref[0] || 1;
+  const pos = Math.min(97, Math.max(3, 25 + (row.value - ref[0]) / span * 50));
+  const kind = tone === 'good' ? 'ok' : label === 'Выше нормы' ? 'high' : 'low';
+  return `<span class="range-bar" aria-hidden="true"><i class="range-out"></i><i class="range-norm"></i><i class="range-out"></i><b class="range-dot ${kind}" style="left:${pos.toFixed(1)}%"></b></span>`;
+}
+const normText = (row) => { const ref = refOf(row); return ref ? `Норма лаборатории ${fmt(ref[0])}–${fmt(ref[1])} ${unitOf(row)}` : 'Лаборатория не указала норму'; };
+function measureRow(doc, row) {
+  const [label, style] = stateOf(row);
+  const name = `${markers[row.key].name}${row.key === 'tsh' ? ' (ТТГ)' : ''}`;
+  const value = `<strong class="measure-value">${fmt(row.value)} <small>${unitOf(row)}</small></strong>`;
+  const body = link(`marker/${row.key}`, `<strong class="measure-name">${name}</strong>${value}${icon('chevron', 17)}${rangeBar(row) || '<span class="range-bar none" aria-hidden="true"></span>'}${badge(label, style)}<small class="measure-norm">${normText(row)}</small>`, `measure${row.doubt ? ' doubt' : ''}`, `${name}: ${fmt(row.value)} ${unitOf(row)}, ${label.toLocaleLowerCase('ru')}`);
+  if (!row.doubt) return body;
+  // Bevel: сомнительное значение подсвечено прямо в строке, исправить можно не уходя из списка.
+  return `<div class="measure-doubt">${body}<div class="doubt-note">${icon('alert', 18)}<span>Могли распознать неточно. Сверьте с бланком.</span>${action('edit', 'Исправить', 'button doubt-fix', `${doc.id}/${row.key}`)}</div></div>`;
+}
+function reportSummary(rows) {
+  const out = rows.filter((row) => stateOf(row)[1] === 'warn').length;
+  const doubt = rows.filter((row) => row.doubt).length;
+  return `<div class="result-summary"><p><strong>${plural(rows.length, 'биомаркер', 'биомаркера', 'биомаркеров')}, ${out ? `<span class="summary-out">${out} вне нормы</span>` : rowsNorm(rows)}</strong></p>${doubt ? `<p class="summary-doubt">${icon('alert', 16)} ${doubt === 1 ? 'Одно значение стоит сверить с бланком' : `${plural(doubt, 'значение', 'значения', 'значений')} стоит сверить с бланком`}</p>` : ''}</div>`;
+}
+function measureList(doc) {
+  const rows = rowsOf(doc);
+  if (!rows.length) return '<p>В этом результате пока нет значений.</p>';
+  if (state.reportOrder === 'blank') {
+    // «Как в бланке»: порядок и группы лаборатории, чтобы ОАК читался целиком.
+    return [...Map.groupBy(rows, (row) => markers[row.key].group)].map(([group, list]) => `<section class="measure-group"><h3>${group}</h3>${list.map((row) => measureRow(doc, row)).join('')}</section>`).join('');
+  }
+  const groups = [['Вне нормы', rows.filter((row) => stateOf(row)[1] === 'warn')], ['Нет нормы', rows.filter((row) => stateOf(row)[1] === 'neutral')], ['В норме', rows.filter((row) => stateOf(row)[1] === 'good')]];
+  return groups.filter(([, list]) => list.length).map(([title, list]) => `<section class="measure-group"><h3>${title} <span class="group-count">${list.length}</span></h3>${list.map((row) => measureRow(doc, row)).join('')}</section>`).join('');
+}
+
 function reportPage(doc) {
   const [status, tone] = statusMap[doc.status];
   const meta = `<div class="report-meta"><span>${escape(profiles[doc.patient].full)}</span><span>${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')}</span></div>`;
-  const grouped = Map.groupBy(rowsOf(doc), (row) => markers[row.key].group);
   const stale = state.updated[doc.id]?.stale;
-  const outliers = rowsOf(doc).filter((row) => stateOf(row)[1] === 'warn').length;
-  const insight = aiComment(doc, stale);
-  const result = doc.status === 'ready' ? `<section class="medical-island"><div class="section-head"><h2>Все биомаркеры</h2>${action('edit-menu', 'Изменить', 'text-button', doc.id)}</div>${[...grouped].map(([group, rows]) => `<section class="measure-group"><h3>${group}</h3>${rows.map((row) => {
-    const [label, style] = stateOf(row);
-    const reference = refOf(row);
-    return link(`marker/${row.key}`, `<div class="metric-copy"><strong>${markers[row.key].name}${row.key === 'tsh' ? ' (ТТГ)' : ''}</strong><small>${reference ? `${fmt(reference[0])}–${fmt(reference[1])} ${unitOf(row)}` : 'Референс не указан'}</small></div><div class="metric-number"><strong>${fmt(row.value)} <small>${unitOf(row)}</small></strong>${badge(label, style)}</div>${icon('chevron', 17)}`, 'measure');
-  }).join('')}</section>`).join('') || '<p>В этом результате пока нет значений.</p>'}</section>` : `<section class="medical-island medical-copy"><h2>${doc.status === 'error' ? 'Расшифровываем ещё раз' : 'Извлекаем биомаркеры'}</h2><p>${doc.status === 'error' ? 'С первого раза бланк прочитать не удалось, мы уже запустили повторную расшифровку. Если файл нечёткий, его можно заменить.' : 'Бланк уже можно открыть. Биомаркеры появятся после расшифровки.'}</p>${doc.status === 'error' ? action('upload', 'Заменить файл', 'button secondary full', doc.id) : action('finish-demo', 'Проверить расшифровку', 'button secondary full', doc.id)}</section>`;
+  const orderSwitch = `<div class="segmented measure-order" aria-label="Порядок биомаркеров">${[['status', 'Сначала отклонения'], ['blank', 'Как в бланке']].map(([key, label]) => action('report-order', label, state.reportOrder === key ? 'selected' : '', key)).join('')}</div>`;
+  const result = doc.status === 'ready' ? `<section class="medical-island measure-island"><div class="section-head"><h2>Все биомаркеры</h2>${action('edit-menu', 'Изменить', 'text-button', doc.id)}</div>${rowsOf(doc).length ? orderSwitch : ''}${measureList(doc)}</section>` : `<section class="medical-island medical-copy"><h2>${doc.status === 'error' ? 'Расшифровываем ещё раз' : 'Извлекаем биомаркеры'}</h2><p>${doc.status === 'error' ? 'С первого раза бланк прочитать не удалось, мы уже запустили повторную расшифровку. Если файл нечёткий, его можно заменить.' : 'Бланк уже можно открыть. Биомаркеры появятся после расшифровки.'}</p>${doc.status === 'error' ? action('upload', 'Заменить файл', 'button secondary full', doc.id) : action('finish-demo', 'Проверить расшифровку', 'button secondary full', doc.id)}</section>`;
+  const ready = doc.status === 'ready' && rowsOf(doc).length;
   return `${titleBar('Результат анализа', 'labs')}<div class="content medical-islands">
-    <section class="medical-island medical-copy result-head">${badge(`${icon(doc.status === 'ready' ? 'check' : 'clock', 15)}${status}`, tone)}<h2>${escape(doc.title)}</h2>${meta}${!doc.date ? action('set-date', 'Указать дату сдачи', 'text-button', doc.id) : ''}<p>${doc.source}</p></section>
-    ${duplicateInformer(doc)}${doc.status === 'ready' ? insight : ''}
-    <section class="medical-island medical-list" aria-label="Бланк и запись">${fileRow(`original/${doc.id}`, 'Исходный бланк', 'Бланк получен · PDF', 'pdf')}${doc.appointment ? (findOrder(doc.appointment)?.type === 'online' ? fileRow(`order/${doc.appointment}`, 'Из чата с врачом', `${findOrder(doc.appointment).listTitle} · ${dateText(findOrder(doc.appointment).date)}`, 'online') : fileRow(`order/${doc.appointment}`, 'К записи', 'Связанный заказ в лаборатории', 'calendar')) : ''}</section>
+    <section class="medical-island medical-copy result-head">${ready ? '' : badge(`${icon('clock', 15)}${status}`, tone)}<h2>${escape(doc.title)}</h2>${meta}<p>${doc.source}</p>${ready ? reportSummary(rowsOf(doc)) : ''}</section>
+    ${duplicateInformer(doc)}${ready ? aiComment(doc, stale) : ''}
     ${result}
-  </div>`;
+    <section class="medical-island medical-list" aria-label="Бланк и запись">${fileRow(`original/${doc.id}`, 'Исходный бланк', 'Бланк получен · PDF', 'pdf')}${doc.appointment ? (findOrder(doc.appointment)?.type === 'online' ? fileRow(`order/${doc.appointment}`, 'Из чата с врачом', `${findOrder(doc.appointment).listTitle} · ${dateText(findOrder(doc.appointment).date)}`, 'online') : fileRow(`order/${doc.appointment}`, 'К записи', 'Связанный заказ в лаборатории', 'calendar')) : ''}</section>
+    ${ready && !stale ? otherOptions(`report/${doc.id}`, rowsOf(doc)) : ''}
+  </div>${reportCta(doc, stale)}`;
 }
 
 // ---- ИИ-комментарий (ТЗ: что требует внимания + что делать дальше + апсейл) ----
 const specialists = { tsh: ['эндокринологу', 'эндокринолог'], ferritin: ['терапевту', 'терапевт'], hb: ['терапевту', 'терапевт'], wbc: ['терапевту', 'терапевт'], rbc: ['терапевту', 'терапевт'] };
 const nextSteps = {
-  tsh: { high: ['Пересдайте ТТГ вместе со свободным Т4 через 4–6 недель, утром натощак.', 'Покажите оба результата эндокринологу.'], low: ['Пересдайте ТТГ вместе со свободными Т4 и Т3.', 'Покажите результат эндокринологу, особенно если есть сердцебиение или потеря веса.'] },
+  tsh: { high: ['Сдайте свободный Т4 и покажите оба результата эндокринологу.', 'Если Т4 в норме, ТТГ обычно проверяют повторно через 2–3 месяца.'], low: ['Пересдайте ТТГ вместе со свободными Т4 и Т3.', 'Покажите результат эндокринологу, особенно если есть сердцебиение или потеря веса.'] },
   ferritin: { low: ['Обсудите с терапевтом запасы железа. Не начинайте приём железа без назначения.', 'Вместе с ферритином врач может назначить общий анализ крови.'], high: ['Ферритин повышается и при воспалении. Покажите результат терапевту.'] },
+  vitd: { low: ['Покажите результат терапевту: он подберёт дозу витамина D. Не начинайте высокие дозы сами.'] },
   hb: { low: ['Покажите результат терапевту: врач оценит причину и назначит ферритин и ОАК.'], high: ['Пейте достаточно воды перед повторной сдачей и покажите результат терапевту.'] },
 };
 const stepsFor = (key, row) => {
@@ -568,54 +722,78 @@ const stepsFor = (key, row) => {
 const robot = (size = 56) => `<img class="ai-robot" src="../assets/robot-ai-doctor.png" width="${size}" height="${Math.round(size * 240 / 206)}" alt="">`;
 const flagRow = (row) => {
   const [label] = stateOf(row); const ref = refOf(row);
-  return link(`marker/${row.key}`, `<span class="ai-flag-arrow ${label === 'Ниже нормы' ? 'low' : 'high'}" aria-hidden="true">${label === 'Ниже нормы' ? '↓' : '↑'}</span><span class="ai-flag-copy"><strong>${markers[row.key].short}</strong><small>${ref ? `Норма ${fmt(ref[0])}–${fmt(ref[1])}` : ''}</small></span><b>${fmt(row.value)} <small>${unitOf(row)}</small></b>${icon('chevron', 16)}`, 'ai-flag');
+  return link(`marker/${row.key}`, `<span class="ai-flag-arrow ${label === 'Ниже нормы' ? 'low' : 'high'}" aria-hidden="true">${label === 'Ниже нормы' ? '↓' : '↑'}</span><span class="ai-flag-copy"><strong>${markers[row.key].short}</strong><small>${ref ? `Норма лаборатории ${fmt(ref[0])}–${fmt(ref[1])}` : ''}</small></span><b>${fmt(row.value)} <small>${unitOf(row)}</small></b>${icon('chevron', 16)}`, 'ai-flag');
 };
-const pastTelemed = () => localStorage.getItem('medcard-demo-nosub') === '1' ? null : appointments.find((item) => item.group === 'history' && item.type === 'online' && item.patient === state.patient);
-function upsell(subject, specialist, chronicKey) {
-  const chat = pastTelemed();
-  // ТЗ: основная аудитория без подписки → разовая консультация или подписка; с прошлым чатом → возобновить его.
-  const chatLabel = chat ? `Обсудить в чате с ${chat.specialty === 'Терапевт' ? 'терапевтом' : 'врачом'}` : 'Консультация онлайн · 1 290 ₽';
-  return `<div class="ai-actions">
-    ${action('upsell-chat', chatLabel, 'button order-cta telemed', subject)}
-    ${action('upsell-book', `Записаться к ${specialist === 'эндокринолог' ? 'эндокринологу' : 'терапевту'}`, 'button order-cta tint', specialist)}
-    </div>${chronicKey ? action('repeat-plan', `${icon('calendar', 18)} Сдавать регулярно`, 'text-button ai-link', chronicKey) : ''}`;
+const pastTelemed = () => localStorage.getItem(noSubKey) === '1' ? null : appointments.find((item) => item.group === 'history' && item.type === 'online' && item.patient === state.patient);
+// ТЗ, ОС 3.6: one sticky button, its action depends on what is on the screen.
+const stickyCta = (content) => content ? `<div class="section-add">${content}</div>` : '';
+function reportCta(doc, stale) {
+  if (doc.status !== 'ready' || !rowsOf(doc).length) return '';
+  if (!doc.date) return stickyCta(action('set-date', 'Указать дату сдачи', 'button primary full', doc.id));
+  if (stale) return stickyCta(action('refresh-ai', `${icon('refresh', 18)} Обновить комментарий`, 'button primary full', doc.id));
+  return valueCta(`report/${doc.id}`, rowsOf(doc));
 }
-function aiShell(title, body, chatHref, stale, staleId) {
-  return `<section class="medical-island ai-card" aria-label="Комментарий ИИ-врача">
-    <div class="ai-head">${robot()}<div><span class="ai-kicker">${icon('sparkle', 14)} ИИ-врач</span><h2>${title}</h2></div></div>
-    ${stale ? `<p class="ai-text">Значения изменились. Обновите комментарий с учётом правок.</p>${action('refresh-ai', `${icon('refresh', 18)} Обновить комментарий`, 'button order-cta tint', staleId)}` : `${body.replace(/(<button[^>]*data-action="repeat-plan"[\s\S]*?<\/button>)?$/, (m) => `<div class="ai-links">${m}${link(chatHref, `${icon('sparkle', 16)} Спросить ИИ-врача`, 'text-button ai-link')}</div>`)}`}
-    <p class="ai-note">Комментарий ИИ не является диагнозом. Решение о лечении принимает врач.</p>
+function valueCta(subject, rows) {
+  if (rows.some((row) => stateOf(row)[1] === 'warn')) return stickyCta(action('upsell-chat', chatCta(), 'button full telemed-fill', subject));
+  return stickyCta(action('repeat-plan', `${icon('calendar', 20)} Напомнить о сдаче`, 'button primary full', rows[0].key));
+}
+function otherOptions(subject, rows) {
+  const lead = rows.find((row) => stateOf(row)[1] === 'warn');
+  const who = lead ? specialists[lead.key]?.[0] || 'терапевту' : '';
+  const row = (name, glyph, title, detail, value) => action(name, `<span class="row-icon">${icon(glyph, 22)}</span><span class="row-text"><strong>${title}</strong><span>${detail}</span></span>${uiIcon('chevron')}`, 'file-row', value);
+  return `<section class="medical-island medical-list" aria-label="Другие варианты">
+    ${lead ? row('upsell-book', 'doctor', `Записаться к ${who}`, 'Очный приём рядом с вами', specialists[lead.key]?.[1] || 'терапевт') : ''}
+    ${fileRow(`chat/${subject}`, 'Спросить ИИ-врача', 'Ответит сразу и объяснит простыми словами', 'sparkle')}
+    ${lead ? row('repeat-plan', 'calendar', 'Сдавать регулярно', `Напомним про ${markers[lead.key].short} и сохраним корзину`, lead.key) : ''}
   </section>`;
 }
+// The AI comment is long only when there is something to explain; normal results get one line (ТЗ, ОС 3.5).
+function aiShell(title, body, stale) {
+  return `<section class="medical-island ai-card" aria-label="Комментарий ИИ-врача">
+    <div class="ai-head">${robot(48)}<div><span class="ai-kicker">${icon('sparkle', 14)} ИИ-врач</span><h2>${title}</h2></div></div>
+    ${stale ? '<p class="ai-text">Значения изменились. Обновите комментарий с учётом правок.</p>' : body}
+    <p class="ai-note">ИИ может ошибаться. Комментарий не диагноз, решение о лечении принимает врач.</p>
+  </section>`;
+}
+const aiLine = (text) => `<section class="medical-island ai-line" aria-label="Комментарий ИИ-врача">${icon('sparkle', 20)}<p>${text}</p></section>`;
+const stepList = (steps) => `<h3 class="ai-sub">Что дальше</h3><ol class="ai-steps">${steps.map((step) => `<li>${step}</li>`).join('')}</ol>`;
 function aiComment(doc, stale) {
-  const flagged = rowsOf(doc).filter((row) => stateOf(row)[1] === 'warn');
-  const subject = `report/${doc.id}`;
-  if (!flagged.length) return aiShell('Биомаркеры в пределах нормы', `<p class="ai-text">Все значения с референсом из бланка в лабораторном диапазоне. Достаточно сдавать их на плановом осмотре.</p>${upsell(subject, 'терапевт', rowsOf(doc).find((row) => series(row.key).length > 2)?.key)}`, `chat/${subject}`, stale, doc.id);
-  const lead = flagged[0];
-  const specialist = specialists[lead.key]?.[1] || 'терапевт';
+  const rows = rowsOf(doc);
+  const flagged = rows.filter((row) => stateOf(row)[1] === 'warn');
+  if (stale) return aiShell('Нужно обновить', '', true);
+  if (!flagged.length) {
+    const rated = rows.filter(refOf);
+    return aiLine(rated.length ? 'Отклонений нет. Повторите анализ на плановом осмотре.' : 'Лаборатория не указала норму. Спросите врача, как оценить этот результат.');
+  }
   const steps = [...new Set(flagged.flatMap((row) => stepsFor(row.key, row)))].slice(0, 3);
-  const title = flagged.length === 1 ? `${markers[lead.key].short} ${stateOf(lead)[0].toLocaleLowerCase('ru')}` : `${flagged.length} биомаркера требуют внимания`;
-  return aiShell(title, `<p class="ai-text">Остальные значения в норме. Небольшое отклонение бывает из-за подготовки к сдаче, поэтому важна динамика.</p>
-    <div class="ai-flags">${flagged.map(flagRow).join('')}</div>
-    <h3 class="ai-sub">Что делать дальше</h3><ol class="ai-steps">${steps.map((step) => `<li>${step}</li>`).join('')}</ol>
-    ${upsell(subject, specialist, flagged.find((row) => series(row.key).length > 2)?.key)}`, `chat/${subject}`, stale, doc.id);
+  return aiShell(answerText(doc), `<p class="ai-text">Небольшое отклонение бывает из-за подготовки к сдаче, поэтому важна динамика.</p>${stepList(steps)}`);
 }
 function markerComment(key, recent, comparable, stale) {
   const [label, tone] = stateOf(recent.row);
-  const prev = comparable[1];
-  const trend = prev ? (recent.row.value > prev.row.value ? `выше, чем ${dateText(prev.doc.date)} (${fmt(prev.row.value)})` : recent.row.value < prev.row.value ? `ниже, чем ${dateText(prev.doc.date)} (${fmt(prev.row.value)})` : 'как в прошлый раз') : '';
-  const specialist = specialists[key]?.[1] || 'терапевт';
-  const body = tone === 'warn'
-    ? `<p class="ai-text">Последнее значение ${trend ? `${trend}` : 'вне диапазона бланка'}. ${comparable.length > 2 ? 'До этого биомаркер был в норме, поэтому одно значение ещё не повод для выводов.' : ''}</p><h3 class="ai-sub">Что делать дальше</h3><ol class="ai-steps">${stepsFor(key, recent.row).map((step) => `<li>${step}</li>`).join('')}</ol>${upsell(`marker/${key}`, specialist, comparable.length > 2 ? key : '')}`
-    : `<p class="ai-text">Биомаркер в норме${trend ? `, ${trend}` : ''}. Продолжайте сдавать его с той же периодичностью.</p>${upsell(`marker/${key}`, specialist, comparable.length > 2 ? key : '')}`;
-  return aiShell(tone === 'warn' ? `${markers[key].short} ${label.toLocaleLowerCase('ru')}` : `${markers[key].short} в норме`, body, `chat/marker/${key}`, !!stale, stale?.doc.id);
+  if (stale) return aiShell('Нужно обновить', '', true);
+  if (tone !== 'warn') return '';
+  const [, ...before] = comparable;
+  const calm = before.length > 1 && before.every(({ row }) => stateOf(row)[1] === 'good');
+  return aiShell(`${markers[key].short} ${label.toLocaleLowerCase('ru')}`, `${calm ? `<p class="ai-text">Прошлые ${plural(before.length, 'значение', 'значения', 'значений')} были в норме. Одно отклонение ещё не повод для выводов.</p>` : ''}${stepList(stepsFor(key, recent.row))}`);
+}
+function trendLine(comparable) {
+  const [now, prev] = comparable;
+  if (!prev) return 'Пока одно измерение. Динамика появится после следующей сдачи.';
+  const diff = now.row.value - prev.row.value;
+  return !diff ? `Не изменился с ${dateText(prev.doc.date)}` : `${diff > 0 ? 'Вырос' : 'Снизился'} на ${fmt(Number(Math.abs(diff).toPrecision(3)))} с ${dateText(prev.doc.date)}`;
+}
+function markerReference(key, value) {
+  const faq = markerFaq[key]; if (!faq) return '';
+  const dir = value && stateOf(value)[0] === 'Ниже нормы' ? 'low' : 'high';
+  const items = [[dir === 'high' ? 'Почему бывает выше нормы' : 'Почему бывает ниже нормы', faq[dir]], [dir === 'high' ? 'Почему бывает ниже нормы' : 'Почему бывает выше нормы', faq[dir === 'high' ? 'low' : 'high']], ['Когда проверяют', faq.when], ['К какому врачу обратиться', `Покажите результат ${faq.doctor}.`]];
+  return `<section class="medical-island marker-faq"><h2>О биомаркере</h2><p class="ai-text">${markers[key].about}</p>${items.map(([question, text]) => `<details><summary>${question}${icon('down', 20)}</summary><p>${text}</p></details>`).join('')}</section>`;
 }
 function duplicateInformer(doc) {
   if (!doc.duplicateOf) return '';
   const original = findDoc(doc.duplicateOf);
   return `<div class="informer warn">${icon('copy', 20)}<p>Похоже, этот бланк уже есть: «${escape(original.title)}», ${original.source}. ${link(`report/${original.id}`, 'Открыть', 'text-button')}</p></div>`;
 }
-const privacyInformer = () => `<div class="informer">${icon('shield', 20)}<p><strong>Перед расшифровкой скрываем ваше имя и контакты.</strong> Бланк видите только вы и врачи, которым вы его покажете.</p></div>`;
+const privacyInformer = () => `<div class="informer">${icon('shield', 20)}<p><strong>Перед расшифровкой скрываем ваше имя и контакты.</strong> ИИ получает результаты без этих данных.</p></div>`;
 const uploadFormats = '<p class="upload-formats">PDF, JPG, PNG или HEIC · до 50 МБ · до 10 страниц</p>';
 
 // DEMO (Ornament study): how old a value is, status by shape, a sparkline with the normal band.
@@ -651,7 +829,7 @@ function sparkline(key) {
 function contentTitle(doc) {
   const rows = rowsOf(doc); if (!rows.length || doc.status !== 'ready') return escape(doc.title);
   const take = rows.length === 3 ? 3 : 2;
-  const names = rows.slice(0, take).map((row, i) => { const n = markers[row.key].short; return i && n !== n.toUpperCase() ? n.toLocaleLowerCase('ru') : n; });
+  const names = rows.slice(0, take).map((row, i) => { const n = markers[row.key].short; return i && n !== n.toUpperCase() ? n[0].toLocaleLowerCase('ru') + n.slice(1) : n; });
   const rest = rows.length - take;
   return escape((rest > 0 ? names.join(', ') : names.slice(0, -1).join(', ') + (names.length > 1 ? ' и ' : '') + names[names.length - 1]) + (rest > 0 ? ` и ещё ${rest}` : ''));
 }
@@ -695,23 +873,51 @@ function markerPage(key) {
   const others = data.filter(({ doc, row }) => !doc.date || row.incomparable);
   const stale = data.find(({ doc }) => state.updated[doc.id]?.stale);
   const historyRow = ({ doc, row }) => `<div class="history-row">${link(`report/${doc.id}`, `<span><strong>${dateText(doc.date, !!doc.date && doc.date.slice(0,4) !== '2026')}</strong><small>${doc.source}${row.incomparable ? ' · Другие единицы' : ''}</small></span><b>${fmt(row.value)} ${unitOf(row)}</b>${icon('chevron', 16)}`, 'history-link')}${action('edit', `<span class="sr-only">Изменить измерение</span>${uiIcon('edit')}`, 'icon-button', `${doc.id}/${key}`)}${!doc.date ? action('set-date', 'Указать дату', 'text-button', doc.id) : ''}</div>`;
-  return `${titleBar('Биомаркер', 'labs')}<div class="content medical-islands"><section class="medical-island medical-copy marker-head"><h2>${marker.name}${key === 'tsh' ? ' (ТТГ)' : ''}</h2><p class="marker-patient">Пациент · ${escape(profiles[state.patient].full)}</p>${recent ? `<div class="big-number">${fmt(recent.row.value)} <small>${unitOf(recent.row)}</small></div>${badge(...stateOf(recent.row))}<p>${dateText(recent.doc.date)} · ${recent.doc.source}</p>${ref ? `<div class="ref-line"><span>Референс из бланка</span><strong>${fmt(ref[0])}–${fmt(ref[1])} ${unitOf(recent.row)}</strong></div>` : ''}` : '<p>Нет измерений с датой и сопоставимыми единицами.</p>'}</section>${recent ? markerComment(key, recent, comparable, stale) : ''}<section class="medical-island medical-copy graph-card"><h2>Динамика</h2><div class="segmented" aria-label="Период динамики">${[['6', '6 месяцев'], ['12', '1 год'], ['all', 'Всё время']].map(([id, label]) => action('period', label, state.period === id ? 'selected' : '', id)).join('')}</div>${chart(filtered, ref)}${ref && filtered.length ? '<div class="chart-legend"><i></i> Референс последнего бланка</div>' : ''}</section><section class="medical-island medical-history">${sectionHead('История измерений')}${filtered.length ? filtered.map(historyRow).join('') : '<p class="panel-note">В этом периоде нет измерений.</p>'}</section>${others.length ? `<section class="medical-island medical-history">${sectionHead('Вне графика')}${others.map(historyRow).join('')}</section>` : ''}<div class="medical-island medical-copy"><h2>Что показывает</h2><p>${marker.about}</p></div></div>`;
+  const note = clinicalNotes[key];
+  const periods = `<div class="segmented" aria-label="Период динамики">${[['6', '6 месяцев'], ['12', '1 год'], ['all', 'Всё время']].map(([id, label]) => action('period', label, state.period === id ? 'selected' : '', id)).join('')}</div>`;
+  return `${titleBar('Биомаркер', 'labs')}<div class="content medical-islands">
+    <section class="medical-island medical-copy marker-head"><h2>${marker.name}${key === 'tsh' ? ' (ТТГ)' : ''}</h2>${recent ? `<div class="marker-now"><div class="big-number">${fmt(recent.row.value)} <small>${unitOf(recent.row)}</small></div>${badge(...stateOf(recent.row))}</div><p>${escape(profiles[state.patient].full)} · ${dateText(recent.doc.date)} · ${recent.doc.source}</p>${ref ? `<div class="ref-line"><span>Норма лаборатории</span><strong>${fmt(ref[0])}–${fmt(ref[1])} ${unitOf(recent.row)}</strong></div>` : ''}${note ? `<div class="clinical-note">${icon('info', 18)}<p><b>По клиническим рекомендациям.</b> ${note}</p></div>` : ''}` : '<p>Нет измерений с датой и сопоставимыми единицами.</p>'}</section>
+    <section class="medical-island medical-copy graph-card"><h2>Динамика</h2>${recent ? `<p>${trendLine(comparable)}</p>` : ''}${comparable.length > 1 ? `${periods}${chart(filtered, ref)}${ref && filtered.length ? '<div class="chart-legend"><i></i> Норма лаборатории из последнего бланка</div>' : ''}` : ''}</section>
+    ${recent ? markerComment(key, recent, comparable, stale) : ''}
+    <section class="medical-island medical-history">${sectionHead('История измерений')}${filtered.length ? filtered.map(historyRow).join('') : '<p class="panel-note">В этом периоде нет измерений.</p>'}</section>${others.length ? `<section class="medical-island medical-history">${sectionHead('Вне графика')}${others.map(historyRow).join('')}</section>` : ''}
+    ${recent && !stale ? otherOptions(`marker/${key}`, [recent.row]) : ''}
+    ${markerReference(key, recent?.row)}
+  </div>${recent ? (stale ? stickyCta(action('refresh-ai', `${icon('refresh', 18)} Обновить комментарий`, 'button primary full', stale.doc.id)) : valueCta(`marker/${key}`, [recent.row])) : ''}`;
 }
 
 function findMedicalDocument(id) {
-  if (Object.hasOwn(documents, id)) return { ...documents[id], category: id };
+  if (Object.hasOwn(documents, id)) return { category: id, ...documents[id] };
   return state.uploadedDocuments.find((doc) => doc.id === id);
 }
 
 function collection(key) {
-  const entries = [...state.uploadedDocuments.filter((doc) => doc.category === key).reverse(), { ...documents[key], id: key }]
-    .filter((doc) => doc.patient === state.patient);
-  return `${titleBar(medicalCollections[key].title, 'medcard')}<div class="content medical-islands">${entries.length ? `<div class="medical-island medical-list">${entries.map((doc) => fileRow(`document/${doc.id}`, escape(doc.title), `${dateText(doc.date)} · ${doc.source}`, 'file')).join('')}</div>` : empty('Здесь пока пусто', 'Документы появятся в профиле этого пациента.')}</div>${sectionAdd('add-medical-document', key, `Добавить: ${medicalCollections[key].label.toLocaleLowerCase('ru')}`)}`;
+  const entries = filesOf(key);
+  return `${titleBar(medicalCollections[key].title, 'medcard')}<div class="content medical-islands">${entries.length ? `<div class="medical-island medical-list">${entries.map((doc) => fileRow(`document/${doc.id}`, escape(doc.title), `${dateText(doc.date)} · ${doc.source}${prescribed(doc) ? `<br>Назначено: ${prescribed(doc)}` : ''}`, 'file')).join('')}</div>` : empty('Здесь пока пусто', 'Документы появятся в профиле этого пациента.')}</div>${sectionAdd('add-medical-document', key, `Добавить: ${medicalCollections[key].label.toLocaleLowerCase('ru')}`)}`;
 }
 
 function documentPage(doc, id, original = false) {
+  if (!original && doc.advice) return conclusionPage(doc, id);
   const back = original ? `document/${id}` : `collection/${doc.category}`;
   return `${titleBar(original ? 'Исходный документ' : doc.type, back)}<div class="content medical-islands"><div class="medical-island medical-copy"><h2>${escape(doc.title)}</h2><p>${dateText(doc.date, true)} · ${doc.source}</p><p>Пациент · ${escape(profiles[doc.patient].full)}</p>${original ? '<p class="panel-note">Демонстрационный документ</p>' : button(`document/${id}/original`, 'Открыть исходный документ', 'secondary full')}</div>${!original && doc.appointment ? `<div class="medical-island medical-list">${fileRow(`order/${doc.appointment}`, 'К записи', 'Связанный приём', 'calendar')}</div>` : ''}</div>`;
+}
+
+// Conclusion with one sticky action by priority (ТЗ): basket → in-person doctor → repeat visit.
+function testRow([name, price, ok]) {
+  return `<div class="presc-row${ok ? '' : ' unavailable'}">${icon(ok ? 'check' : 'alert', 18)}<span><strong>${name}</strong><small>${ok ? 'Есть в Лаборатории «Город», 1,3 км' : 'Пока нет в лабораториях вашего города'}</small></span><b>${ok ? `${fmt(price)} ₽` : '—'}</b></div>`;
+}
+function conclusionPage(doc, id) {
+  const basket = basketOf(doc);
+  const cta = basket.length ? action('prescription', `Собрать корзину · ${basketSum(doc)} ₽`, 'button primary full', id)
+    : doc.visit ? action('prescription-item', `Записаться к ${doc.visit.to}`, 'button primary full', 'ent')
+    : action('repeat', 'Записаться ещё раз', 'button primary full', doc.appointment);
+  return `${titleBar('Заключение', 'collection/conclusion')}<div class="content medical-islands">
+    <section class="medical-island medical-copy"><h2>${escape(doc.title)}</h2><p>${dateText(doc.date, true)} · ${doc.source}</p><p>${escape(doc.doctor)} · пациент ${escape(profiles[doc.patient].full)}</p></section>
+    ${doc.tests?.length ? `<section class="medical-island conclusion-tests"><h2>Врач назначил анализы</h2><div class="presc-list">${doc.tests.map(testRow).join('')}</div></section>` : ''}
+    ${doc.visit ? `<section class="medical-island medical-list">${action('prescription-item', `<span class="row-icon">${icon('doctor', 22)}</span><span class="row-text"><strong>${doc.visit.title}</strong><span>Очный приём, от ${fmt(doc.visit.price)} ₽</span></span>${uiIcon('chevron')}`, 'file-row', 'ent')}</section>` : ''}
+    <section class="medical-island medical-copy"><h2>Рекомендации</h2><ol class="ai-steps">${doc.advice.map((item) => `<li>${item}</li>`).join('')}</ol></section>
+    <section class="medical-island medical-copy"><h2>Жалобы</h2><p>${doc.complaints}</p></section>
+    <section class="medical-island medical-list">${fileRow(`document/${id}/original`, 'Исходный документ', 'PDF', 'pdf')}${doc.appointment ? fileRow(`order/${doc.appointment}`, 'К записи', findOrder(doc.appointment)?.listTitle || findOrder(doc.appointment)?.title || '', 'calendar') : ''}</section>
+  </div>${stickyCta(cta)}`;
 }
 
 function original(doc) {
@@ -752,8 +958,9 @@ function render(move = false) {
   const record = page === 'order' ? findOrder(id) : ['report', 'original'].includes(page) ? findDoc(id) : null;
   const medicalDocument = page === 'document' ? findMedicalDocument(id) : null;
   const folderPatient = page === 'medcard' && Object.hasOwn(profiles, id) ? id : null;
+  if (page === 'document' && medicalDocument?.advice && !state.viewed[id]) { state.viewed[id] = true; persist(); }
   const patient = folderPatient || (page === 'order' ? null : record?.patient) || medicalDocument?.patient;
-  if (patient && patient !== state.patient) { state.patient = patient; persist(); }
+  if (patient && patient !== state.patient) { state.patient = patient; state.query = ''; state.medQuery = ''; persist(); }
   const views = {
     home: homeScreen, records, medcard, labs, about: aboutPage,
     order: () => record ? orderPage(record) : unavailable(),
@@ -762,17 +969,17 @@ function render(move = false) {
     marker: () => markers[id] ? markerPage(id) : unavailable(),
     collection: () => Object.hasOwn(medicalCollections, id) ? collection(id) : unavailable(),
     document: () => medicalDocument ? documentPage(medicalDocument, id, sub === 'original') : unavailable(),
-    chat: () => chat(id, sub),
+    chat: () => chat(id, sub), diaries: diariesPage, 'ai-chats': aiChatsPage,
   };
   const root = ['home', 'records', 'medcard', ...Object.keys(outerPages)].includes(page);
   tabbar.hidden = !root;
   shell.classList.toggle('has-tabbar', root);
   shell.classList.toggle('has-medcard-add', page === 'medcard');
-  shell.classList.toggle('has-section-add', page === 'labs' || page === 'collection');
   shell.classList.toggle('paper-home-active', page === 'home');
   shell.classList.toggle('records-folders', recordsView() === 'folders');
   if (root) footer(page === 'medcard' ? 'records' : page);
   screen.innerHTML = views[page]?.() || (outerPages[page] ? outerPage(page) : unavailable());
+  shell.classList.toggle('has-section-add', !!screen.querySelector('.section-add'));
   const patientChips = screen.querySelector('.patient-chips');
   const activeChip = patientChips?.querySelector('[aria-pressed="true"]');
   if (activeChip) {
@@ -820,7 +1027,7 @@ function chooseProfile(id) {
   if (state.patient === id) return;
   state.patient = id;
   if (route()[0] === 'medcard' && route()[1]) history.replaceState(history.state, '', href('medcard/' + id));
-  state.query = '';
+  state.query = ''; state.medQuery = '';
   persist();
   render();
   screen.querySelector('.patient-chips [aria-pressed="true"]')?.focus({ preventScroll: true });
@@ -907,17 +1114,15 @@ const actions = {
     sheet.querySelector('[name="name"]').focus();
   },
   'record-filters': () => {
+    const pick = (type, name, options, selected) => `<div class="pick-row">${options.map(([value, label]) => `<label class="pick"><input class="sr-only" type="${type}" name="${name}" value="${escape(value)}"${selected.includes(value) ? ' checked' : ''}><span>${escape(label)}</span></label>`).join('')}</div>`;
     const patients = Object.entries(profiles).map(([id, profile]) => [id, id === 'self' ? `${profile.full} (Я)` : profile.name]);
-    const groups = [
-      ['Пациенты', 'record-patient', patients, state.recordPatients],
-      ['Типы записей', 'record-type', recordTypes, state.recordKinds],
-    ].map(([title, name, options, selected]) => {
-      const rows = options.map(([value, label]) =>
-        `<label class="sheet-option"><span>${escape(label)}</span><input type="checkbox" name="${name}" value="${escape(value)}"${selected.includes(value) ? ' checked' : ''}></label>`).join('');
-      return `<fieldset class="sheet-options"><legend>${title}</legend>${rows}</fieldset>`;
-    }).join('');
+    const specialties = [...new Set(appointments.filter((item) => !item.listHidden && item.specialty).map((item) => item.specialty))].sort().map((name) => [name, name]);
+    const toggle = (name, label, on) => `<label class="sheet-option"><span>${label}</span><input type="checkbox" name="${name}"${on ? ' checked' : ''}></label>`;
     openSheet('Фильтры', `<form id="record-filter-form" class="record-filter-form">
-      ${groups}
+      ${patients.length > 1 ? `<fieldset><legend>Пациент</legend>${pick('checkbox', 'record-patient', patients, state.recordPatients)}</fieldset>` : ''}
+      <fieldset><legend>Период</legend>${pick('radio', 'record-period', Object.entries(periodMonths), [state.recordPeriod])}</fieldset>
+      <fieldset><legend>Специализация</legend>${pick('checkbox', 'record-specialty', specialties, state.recordSpecialties)}</fieldset>
+      <fieldset class="sheet-options">${toggle('record-cancelled', 'Показывать отменённые', state.showCancelled)}${toggle('record-own', 'Только записи через НаПоправку', state.recordOwnOnly)}</fieldset>
       <div class="record-filter-actions">
         <button type="submit" class="button primary full">Применить</button>
         ${action('clear-record-filters', 'Сбросить', 'text-button record-filter-reset')}
@@ -925,8 +1130,23 @@ const actions = {
     </form>`);
   },
   'clear-record-filters': () => {
-    for (const option of sheet.querySelectorAll('#record-filter-form input:checked')) option.checked = false;
+    for (const option of sheet.querySelectorAll('#record-filter-form input')) option.checked = option.type === 'radio' && option.value === 'all';
   },
+  'quick-kind': (kind) => {
+    state.recordKinds = state.recordKinds.includes(kind) ? state.recordKinds.filter((item) => item !== kind) : [...state.recordKinds, kind];
+    render(); screen.querySelector(`[data-action="quick-kind"][data-value="${kind}"]`).focus({ preventScroll: true });
+  },
+  'toggle-cancelled': () => { state.showCancelled = !state.showCancelled; render(); },
+  'record-search': () => { state.recordSearch = true; render(); screen.querySelector('#record-search').focus({ preventScroll: true }); },
+  'record-search-close': () => { state.recordSearch = false; state.recordQuery = ''; render(); },
+  'marker-order': () => { state.markerOrder = state.markerOrder === 'out' ? 'group' : 'out'; render(); screen.querySelector('[data-action="marker-order"]').focus({ preventScroll: true }); },
+  'open-reports': () => { state.listMode = 'reports'; navigate(href('labs')); },
+  'add-diary': (key) => {
+    const type = diaryTypes[key];
+    openSheet(type.title, `<form id="diary-form" class="form-stack"><label>Замер, ${type.unit}<input name="value" autocomplete="off" required placeholder="${type.placeholder}" pattern="${type.pattern}"></label><p>${type.hint}</p><button class="button primary full" type="submit">Сохранить</button></form>`, { key });
+    sheet.querySelector('[name="value"]').focus();
+  },
+  'report-order': (id) => { state.reportOrder = id; render(); document.querySelector(`[data-action="report-order"][data-value="${id}"]`).focus({preventScroll:true}); },
   'lab-mode': (id) => { state.listMode = id; render(); document.querySelector(`[data-action="lab-mode"][data-value="${id}"]`).focus({preventScroll:true}); },
   period: (id) => { state.period = id; render(); document.querySelector(`[data-action="period"][data-value="${id}"]`).focus({preventScroll:true}); },
   'add-medical-item': addMedicalItem,
@@ -951,26 +1171,29 @@ const actions = {
   'demo-results': (id) => {
     const item = findOrder(id);
     const docId = `${id}-doc`;
-    if (!state.uploaded.some((doc) => doc.id === docId)) state.uploaded.push({ id: docId, patient: item.patient, date: '2026-12-04', source: item.place, title: `Анализы от ${dateText('2026-12-04')}`, appointment: id, status: 'processing', readyAt: Date.now() + 6000, rows: [{ key: 'tsh', value: 4.31 }, { key: 'hb', value: 126 }, { key: 'wbc', value: 5.4 }] });
-    setOrder(id, { group: 'history', status: 'Результаты готовы', doc: docId, date: '2026-12-04' });
+    if (!state.uploaded.some((doc) => doc.id === docId)) state.uploaded.push({ id: docId, patient: item.patient, date: '2026-12-04', source: item.place, title: `Анализы от ${dateText('2026-12-04')}`, appointment: id, status: 'processing', readyAt: Date.now() + 6000, rows: [{ key: 'glucose', value: 5.1 }, { key: 'vitd', value: 22 }] });
+    setOrder(id, { group: 'history', status: 'Результаты готовы', doc: docId, date: '2026-12-04', readyAt: '2026-12-04' });
     showPush('Пришли результаты анализов', `${item.place} прислала бланк. Расшифровываем`, `order/${id}`);
     setTimeout(() => {
-      if (['records', 'order', 'report', 'labs', 'medcard'].includes(route()[0])) render();
-      showPush('Расшифровка готова', 'ТТГ выше нормы. Посмотрите комментарий ИИ-врача', `report/${docId}`);
+      if (['records', 'order', 'report', 'labs', 'medcard', 'marker'].includes(route()[0])) render();
+      showPush('Расшифровка готова', 'Витамин D ниже нормы. Посмотрите, что делать дальше', `report/${docId}`);
     }, 6000);
   },
   // «Врач назначил» (ТЗ: из заключения в корзину; если анализа нет в городе — прямо сказать и оставить его в корзине)
-  prescription: () => {
-    const tests = [['Общий анализ крови', 690, true], ['Ферритин', 600, true], ['Антитела к коронавирусу, IgG', 1000, false]];
-    const available = tests.filter(([, , ok]) => ok);
-    openSheet('Анализы по назначению', `<p>Назначил терапевт Марина Владимировна Соколова в заключении от 18 ноября.</p>
-      <div class="presc-list">${tests.map(([name, price, ok]) => `<div class="presc-row${ok ? '' : ' unavailable'}">${icon(ok ? 'check' : 'alert', 18)}<span><strong>${name}</strong><small>${ok ? 'Есть в Лаборатории «Город», 1,3 км' : 'Пока нет в лабораториях вашего города'}</small></span><b>${ok ? `${fmt(price)} ₽` : '—'}</b></div>`).join('')}</div>
-      <div class="informer">${icon('info', 20)}<p>Недоступный анализ останется в корзине. Сообщим, когда его можно будет сдать.</p></div>
-      <div class="sheet-actions">${action('upsell-done', `Добавить в корзину · ${fmt(available.reduce((sum, [, price]) => sum + price, 0))} ₽`, 'button order-cta brand', `${available.length} анализа в корзине`)}</div>`);
+  prescription: (id) => {
+    const docId = documents[id] ? id : 'conclusion-telemed';
+    const doc = documents[docId]; const basket = basketOf(doc);
+    openSheet('Анализы по назначению', `<p>${doc.doctor}, терапевт, ${dateText(doc.date)}.</p>
+      ${route()[0] === 'document' ? '' : link(`document/${docId}`, `${icon('clipboard', 20)}<span>Открыть заключение</span>${uiIcon('chevron')}`, 'source-link')}
+      <div class="presc-list">${doc.tests.map(testRow).join('')}</div>
+      ${basket.length < doc.tests.length ? `<div class="informer">${icon('info', 20)}<p>Недоступный анализ останется в корзине. Сообщим, когда его можно будет сдать.</p></div>` : ''}
+      <div class="sheet-actions">${action('upsell-done', `Добавить в корзину · ${basketSum(doc)} ₽`, 'button order-cta brand', `В корзине ${plural(basket.length, 'анализ', 'анализа', 'анализов')}`)}</div>`);
   },
-  'prescription-item': (key) => key === 'ent'
-    ? openSheet('Приём ЛОРа', `<p>Назначен в заключении терапевта от 18 ноября. Покажем врачей рядом со свободными окнами.</p><div class="sheet-actions">${action('upsell-done', 'Выбрать врача и время', 'button order-cta brand', 'Открываем запись к ЛОРу')}</div>`)
-    : openSheet('Общий анализ крови', `<p>Назначен в заключении терапевта от 18 ноября. От 1 200 ₽, результат завтра.</p><div class="sheet-actions">${action('upsell-done', 'Добавить в корзину', 'button order-cta brand', 'Анализ в корзине')}</div>`),
+  'prescription-item': (key) => {
+    const source = route()[0] === 'document' ? '' : link('document/conclusion-telemed', `${icon('clipboard', 20)}<span>Открыть заключение</span>${uiIcon('chevron')}`, 'source-link');
+    if (key === 'ent') openSheet('Приём ЛОРа', `<p>Назначен в заключении терапевта от 2 декабря. Покажем врачей рядом со свободными окнами.</p>${source}<div class="sheet-actions">${action('upsell-done', 'Выбрать врача и время', 'button order-cta brand', 'Открываем запись к ЛОРу')}</div>`);
+    else openSheet('Общий анализ крови', `<p>Назначен в заключении терапевта от 2 декабря. Стоит от 690 ₽, результат завтра.</p>${source}<div class="sheet-actions">${action('upsell-done', 'Добавить в корзину', 'button order-cta brand', 'Анализ в корзине')}</div>`);
+  },
   'upload-source': (key) => { const [source, id] = key.split('/'); uploadForm(id, source); },
   'finish-demo': (id) => { const doc = findDoc(id); state.updated[id] = { ...state.updated[id], status: doc.outcome || 'ready' }; persist(); render(); },
   'edit-menu': (id) => { const doc = findDoc(id); const rows = rowsOf(doc); openSheet('Биомаркеры', `<div class="profile-choices">${rows.map((row) => action('edit', `<span>${markers[row.key].name}<small>${fmt(row.value)} ${unitOf(row)}</small></span>${icon('edit', 18)}`, 'profile-choice edit-choice', `${id}/${row.key}`)).join('')}</div>${rows.length < Object.keys(markers).length ? action('edit', `${icon('plus', 18)} Добавить биомаркер`, 'button secondary full', `${id}/`) : ''}`); },
@@ -1091,16 +1314,21 @@ document.addEventListener('click', (event) => {
 
 document.addEventListener('input', (event) => {
   if (event.target.id === 'lab-search') { state.query = event.target.value; document.querySelector('#lab-list').innerHTML = labRows(); }
+  if (event.target.id === 'med-search') { state.medQuery = event.target.value; document.querySelector('#medcard-body').innerHTML = medcardBody(); }
+  if (event.target.id === 'record-search') { state.recordQuery = event.target.value; document.querySelector('#record-list').innerHTML = recordList(); }
 });
 
 document.addEventListener('submit', (event) => {
   const { id } = event.target;
-  if (!['record-filter-form', 'add-profile-form', 'chat-form', 'edit-form', 'upload-form', 'medical-document-form', 'date-form', 'reschedule-form'].includes(id)) return;
+  if (!['record-filter-form', 'diary-form', 'add-profile-form', 'chat-form', 'edit-form', 'upload-form', 'medical-document-form', 'date-form', 'reschedule-form'].includes(id)) return;
   event.preventDefault();
   const fields = new FormData(event.target);
   if (id === 'record-filter-form') {
-    state.recordKinds = fields.getAll('record-type');
     state.recordPatients = fields.getAll('record-patient');
+    state.recordSpecialties = fields.getAll('record-specialty');
+    state.recordPeriod = fields.get('record-period') || 'all';
+    state.showCancelled = fields.has('record-cancelled');
+    state.recordOwnOnly = fields.has('record-own');
     sheet.close();
     render();
     screen.querySelector('[data-action="record-filters"]').focus({ preventScroll: true });
@@ -1114,6 +1342,12 @@ document.addEventListener('submit', (event) => {
     profiles[patientId] = addedProfiles[patientId] = profile;
     chooseProfile(patientId);
     showNote('Пациент добавлен');
+    return;
+  }
+  if (id === 'diary-form') {
+    const own = state.diaries[state.patient] ??= {};
+    own[data.key] = [[new Date(demoToday).toISOString().slice(0, 10), fields.get('value').trim()], ...(own[data.key] || [])];
+    persist(); sheet.close(); render(); showNote('Замер сохранён');
     return;
   }
   if (id === 'chat-form') { recordMessage(fields.get('prompt')); return; }
@@ -1138,7 +1372,7 @@ document.addEventListener('submit', (event) => {
     const old = rowsOf(findDoc(data.id)).find((row) => row.key === marker);
     const value = Number(fields.get('value').replace(',', '.'));
     if (!Number.isFinite(value)) return;
-    changeValue(data.id, marker, { ...old, key: marker, value });
+    changeValue(data.id, marker, { ...old, key: marker, value, doubt: false });
     showNote('Значение сохранено');
   } else if (id === 'date-form') {
     state.dates[data.id] = fields.get('date');
@@ -1172,42 +1406,50 @@ document.addEventListener('submit', (event) => {
   }
 });
 
-function setRecordsView(view) {
-  localStorage.setItem(viewKey, view);
+function syncFamily() {
   syncViewProfiles();
   if (!Object.hasOwn(profiles, state.patient)) { state.patient = 'self'; persist(); }
   if (route()[0] === 'medcard' && route()[1] && !Object.hasOwn(profiles, route()[1])) history.replaceState(history.state, '', href('medcard'));
   render();
   renderDemoPanel();
-  showNote(view === 'folders' ? 'Вариант B: папки семьи' : 'Вариант A: вкладки Записи и Медкарта');
+}
+function setRecordsView(view) {
+  localStorage.setItem(viewKey, view);
+  syncFamily();
+  showNote(view === 'folders' ? 'Вариант A: папки семьи' : 'Вариант B: вкладки Записи и Медкарта');
 }
 
 // ---- Demo panel (desktop, right of the phone): scenarios with a short description, entry points and modes ----
+// Each card says what changed and which remark it answers («ОС» = блок «ОС по прототипу» в ТЗ, «М» = страница «Мои записи + Медкарта»).
 const demoScenarios = [
-  { id: 'home', title: 'Главная: «Врач назначил»', text: 'Назначения из заключения врача. Тап по карточке собирает корзину; анализ, которого нет в городе, остаётся в ней с пометкой.', go: 'home', run: 'prescription', cta: 'Открыть назначения' },
-  { id: 'records', title: 'Мои записи', text: 'Объединённый раздел с Медкартой. Заявка, предстоящие и прошедшие записи: у каждой статус, фото, строка контекста и одна CTA.', go: 'records', view: 'tabs', match: ['records', 'order'] },
-  { id: 'folders', title: 'Вариант B: папки семьи', text: 'Предложение дизайнера вместо вкладок Записи/Медкарта: папка Медкарты на каждого члена семьи, на папке статус.', go: 'records', view: 'folders', cta: 'Показать вариант B' },
-  { id: 'lab', title: 'Результаты от лаборатории', text: 'Лаборатория присылает бланк, он сам уходит на расшифровку. Пуш «Пришли результаты», через 6 секунд — «Расшифровка готова».', go: 'order/checkup', run: 'demo-results', value: 'checkup', cta: 'Запустить' },
-  { id: 'report', title: 'Анализ и ИИ-комментарий', text: 'Робот подсвечивает биомаркеры вне нормы, говорит, что делать дальше, и предлагает апсейл: чат с врачом, запись, регулярная сдача.', go: 'report/nov', match: ['report'] },
-  { id: 'marker', title: 'Биомаркер и динамика', text: 'ТТГ из всех источников: график с нормой, периоды, история, значения без даты и в других единицах отдельно.', go: 'marker/tsh', match: ['marker'] },
-  { id: 'upload', title: 'Загрузка анализа', text: 'Выбор пациента, форматы, информер о приватности. В форме можно выбрать сценарий: читаемый, нечитаемый (остаётся «В обработке») или дубль.', go: 'labs', run: 'upload', cta: 'Добавить анализ', match: ['labs'] },
-  { id: 'chat-source', title: 'Анализ из чата с врачом', text: 'Файл, присланный в онлайн-консультации, сам попадает в Медкарту и ссылается на чат.', go: 'report/chat-cbc' },
-  { id: 'ai', title: 'ИИ-врач', text: 'Чат в стиле Copilot с контекстом анализа.', go: 'chat/report/nov', match: ['chat'] },
-  { id: 'medcard', title: 'Медкарта и семья', text: 'Вкладка Медкарты: анализы, документы, заключения, обследования. Чипсы пациентов и «+ Добавить» в каждом разделе.', go: 'medcard', match: ['medcard', 'collection', 'document'] },
+  { id: 'home', title: 'Главная', note: 'ОС 1', text: 'Медкарта и Анализы стоят в «Инструментах здоровья». Из «Врач назначил» можно открыть исходное заключение.', go: 'home' },
+  { id: 'records', title: 'Записи: короткие карточки', note: 'ОС 2, М', text: 'Заявки, Актуальные, История. Готовые результаты и заключение ждут наверху, повторная запись видна в каждой строке истории.', go: 'records', view: 'tabs', match: ['records', 'order'] },
+  { id: 'filters', title: 'Быстрые фильтры', note: 'ОС 2.3, 2.5, 2.6', text: 'Чипы по типам, поиск, в шторке период и специализация. Отменённые скрыты, пока их не попросят показать.', go: 'records', view: 'tabs', run: 'record-filters', cta: 'Открыть фильтры' },
+  { id: 'medcard', title: 'Медкарта: сводка', note: 'ОС 3.1, 3.2, М', text: 'Сначала ответ: что не так и что делать дальше. Ниже анализы, заключения, дневники и остальное плитками.', go: 'medcard', match: ['medcard', 'collection', 'diaries', 'ai-chats'] },
+  { id: 'labs', title: 'Анализы', note: 'ОС 3.3, М', text: 'По умолчанию биомаркеры, крупные значения, отклонения наверху. Вместо «Готово» пишем «1 вне нормы» или «Всё в норме».', go: 'labs', match: ['labs'] },
+  { id: 'marker', title: 'Биомаркер вне нормы', note: 'ОС 3.4, 3.6', text: 'Динамика сразу под значением, комментарий ИИ ниже. Главная кнопка закреплена внизу.', go: 'marker/tsh', match: ['marker'] },
+  { id: 'marker-ok', title: 'Биомаркер в норме', note: 'ОС 3.5', text: 'Без длинного комментария ИИ. Кнопка внизу меняется на напоминание о сдаче.', go: 'marker/hb' },
+  { id: 'report', title: 'Результат анализа', note: 'ОС 3.6', text: 'Комментарий ИИ короче, отклонения сразу под ним. После правки значения кнопка предложит обновить комментарий.', go: 'report/nov', match: ['report'] },
+  { id: 'conclusion', title: 'Заключение и корзина', note: 'ТЗ, связка с B2C', text: 'Кнопка внизу по приоритету: корзина, очный врач, повторная запись. Анализ, которого нет в городе, отмечен.', go: 'document/conclusion-telemed', match: ['document'] },
+  { id: 'lab', title: 'Результаты от лаборатории', note: 'ТЗ, связка с B2C', text: 'Приходит бланк, через 6 секунд готова расшифровка. Второй пуш сразу говорит, что вне нормы.', go: 'order/checkup', run: 'demo-results', value: 'checkup', cta: 'Запустить' },
+  { id: 'upload', title: 'Загрузка анализа', note: 'ТЗ', text: 'Выбор пациента, форматы, скрытие личных данных. Можно выбрать нечитаемый бланк или дубль.', go: 'labs', run: 'upload', cta: 'Добавить анализ' },
+  { id: 'folders', title: 'Вариант A: папки семьи', note: 'для сравнения', text: 'Папки с новыми короткими карточками и чипами под ними.', go: 'records', view: 'folders', cta: 'Показать папки' },
 ];
 function demoPanel() {
-  const noSub = localStorage.getItem('medcard-demo-nosub') === '1';
+  const noSub = localStorage.getItem(noSubKey) === '1';
   const [page, id] = route();
   const current = demoScenarios.find((sc) => sc.go === `${page}${id ? `/${id}` : ''}` && (!sc.view || sc.view === recordsView())) || demoScenarios.find((sc) => sc.match?.includes(page));
   const seg = (name, options, value) => `<div class="demo-seg" role="group">${options.map(([v, label]) => `<button type="button" data-demo-mode="${name}" data-value="${v}" aria-pressed="${v === value}">${label}</button>`).join('')}</div>`;
-  return `<div class="demo-head"><h2>Сценарии демо</h2><button type="button" class="demo-close" data-demo-close aria-label="Закрыть сценарии">${icon('close', 18)}</button></div>
+  return `<div class="demo-head"><h2>Что изменилось</h2><button type="button" class="demo-close" data-demo-close aria-label="Закрыть сценарии">${icon('close', 18)}</button></div>
     <div class="demo-modes">
-      <div><span>Вариант экрана</span>${seg('view', [['tabs', 'A · Вкладки'], ['folders', 'B · Папки']], recordsView())}</div>
+      <div><span>Вариант экрана</span>${seg('view', [['tabs', 'B · Вкладки'], ['folders', 'A · Папки']], recordsView())}</div>
+      <div><span>Пациентов</span>${seg('family', ['1', '2', '3', '4'].map((n) => [n, n]), String(familyCount()))}</div>
       <div><span>Чат с врачом</span>${seg('sub', [['0', 'Был'], ['1', 'Не было']], noSub ? '1' : '0')}</div>
       <div><span>Пациент</span>${seg('patient', Object.entries(profiles).map(([key, p]) => [key, p.full]), state.patient)}</div>
     </div>
     <p class="demo-hint">«Не было» показывает апсейл без подписки: разовая консультация или подписка.</p>
-    <ol class="demo-list">${demoScenarios.map((sc) => `<li class="${sc === current ? 'active' : ''}"><button type="button" data-demo="${sc.id}"><strong>${sc.title}</strong><span>${sc.text}</span><em>${sc.cta || 'Открыть'} →</em></button></li>`).join('')}</ol>
+    <ol class="demo-list">${demoScenarios.map((sc) => `<li class="${sc === current ? 'active' : ''}"><button type="button" data-demo="${sc.id}"><strong>${sc.title}</strong><small class="demo-note">${sc.note}</small><span>${sc.text}</span><em>${sc.cta || 'Открыть'} →</em></button></li>`).join('')}</ol>
+    <a class="demo-original" href="../">Открыть исходный прототип</a>
     <button type="button" class="demo-reset" data-demo-reset>Сбросить демо-данные</button>`;
 }
 const demoAside = document.createElement('aside');
@@ -1217,7 +1459,7 @@ document.body.append(demoAside);
 // Phones and narrow windows: the panel opens as a sheet from a small «Сценарии» button outside the phone UI.
 const demoOpen = document.createElement('button');
 demoOpen.type = 'button'; demoOpen.className = 'demo-open'; demoOpen.setAttribute('aria-haspopup', 'dialog');
-demoOpen.innerHTML = `${icon('sparkle', 14)}<span>Сценарии</span>`;
+demoOpen.innerHTML = `${icon('sparkle', 14)}<span>Что изменилось</span>`;
 const demoScrim = document.createElement('div'); demoScrim.className = 'demo-scrim';
 document.body.append(demoOpen, demoScrim);
 const setDemoSheet = (open) => { document.body.classList.toggle('demo-sheet-open', open); if (open) demoAside.scrollTop = 0; };
@@ -1230,9 +1472,10 @@ demoAside.addEventListener('click', (event) => {
   const scenario = demoScenarios.find((sc) => sc.id === event.target.closest('[data-demo]')?.dataset.demo);
   const mode = event.target.closest('[data-demo-mode]');
   if (event.target.closest('[data-demo-close]')) { setDemoSheet(false); return; }
-  if (event.target.closest('[data-demo-reset]')) { localStorage.removeItem(storageKey); localStorage.removeItem('medcard-demo-nosub'); localStorage.removeItem(viewKey); location.hash = href('home'); location.reload(); return; }
+  if (event.target.closest('[data-demo-reset]')) { localStorage.removeItem(storageKey); localStorage.removeItem(noSubKey); localStorage.removeItem(viewKey); localStorage.removeItem(familyKey); location.hash = href('home'); location.reload(); return; }
   if (mode?.dataset.demoMode === 'view') { setRecordsView(mode.dataset.value); return; }
-  if (mode?.dataset.demoMode === 'sub') { localStorage.setItem('medcard-demo-nosub', mode.dataset.value); render(); renderDemoPanel(); return; }
+  if (mode?.dataset.demoMode === 'family') { localStorage.setItem(familyKey, mode.dataset.value); syncFamily(); showNote(`Пациентов: ${mode.dataset.value}`); return; }
+  if (mode?.dataset.demoMode === 'sub') { localStorage.setItem(noSubKey, mode.dataset.value); render(); renderDemoPanel(); return; }
   if (mode?.dataset.demoMode === 'patient') { state.patient = mode.dataset.value; persist(); render(); renderDemoPanel(); return; }
   if (!scenario) return;
   setDemoSheet(false);

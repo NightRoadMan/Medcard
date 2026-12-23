@@ -926,7 +926,7 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 .records-head { padding: 0; background: var(--background-surface-canvas); }
 .head-island { padding: 4px 0 16px; border-radius: 0 0 24px 24px; background: var(--background-surface-base); }
 .records-head + .content.records { padding-top: 4px; }
-/* «Папки»: tags are part of the white «Мои записи» header, so they take the grey fill of the other header controls. */
+/* «Папки»: tags lie on the white «Мои записи» header, so they are outlined like the quick filters of «Витрина Анализов» (Figma 515:31898, selected 5496:90728). */
 .folder-page-title .rec-tools { min-width: 0; margin: -6px calc(-1 * var(--screen-gutter)) -6px; padding-block: 6px; }
-.folder-page-title .filter-tag { background: var(--background-wrapper-base-tint-default); box-shadow: none; }
+.folder-page-title .filter-tag { box-shadow: inset 0 0 0 1px var(--border-base-normal); }
 .folder-page-title .filter-tag[aria-pressed="true"], .folder-page-title .filter-tag.on { box-shadow: inset 0 0 0 2px var(--border-commercial-normal); }

@@ -360,10 +360,10 @@ function records() {
   const list = appointments.map((item) => findOrder(item.id)).filter((item) => !item.listHidden && matches(item) &&
     (!recordPatients.length || recordPatients.includes(item.patient)) &&
     (!recordKinds.length || recordKinds.includes(item.type)) && inScope(item));
-  // One feed without group headings (Artem 2026-12-23): the newest request still waiting for the clinic, upcoming visits, then past ones.
+  // One feed without group headings (Artem 2026-12-23): what is ahead by date, together with the newest request still waiting for the clinic, then past visits.
   const requests = list.filter((item) => item.group === 'requests').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 1);
   const inGroup = (group) => list.filter((item) => item.group === group);
-  const feed = recordDays(requests) + recordDays(inGroup('upcoming')) + recordDays(inGroup('history'), true);
+  const feed = recordDays([...requests, ...inGroup('upcoming')]) + recordDays(inGroup('history'), true);
   const list_ = feed
     ? `<h2 class="sr-only">Список записей</h2><ol class="record-days" role="list">${feed}</ol>`
     : query ? empty('Ничего не нашли', `По запросу «${escape(state.recordQuery.trim())}» записей нет. Попробуйте фамилию врача или название клиники.`, 'search') : empty('Записей пока нет', 'Выберите другой фильтр или пациента.', 'calendar');

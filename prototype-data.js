@@ -32,6 +32,8 @@ export const appointments = [
     id: 'telemed-past', patient: 'self', group: 'history', type: 'online', title: 'Онлайн-консультация', specialty: 'Терапевт', place: 'НаПоправку', date: '2026-11-18', time: '20:00', status: 'Завершена', method: 'Онлайн',
     listTitle: 'Консультация терапевта', doctor: 'Марина Владимировна Соколова', portrait: true, conclusion: true, price: 1290, created: '17 ноября 2026, 12:05',
   },
+  // A visit the patient made outside НаПоправку, to a clinic we cannot book: gives «Через НаПоправку» and «С онлайн-записью» something to hide.
+  { id: 'external-eye', external: true, bookable: false, patient: 'self', group: 'history', type: 'doctor', title: 'Приём у офтальмолога', place: 'Городская поликлиника', date: '2026-11-24', time: '11:00', status: 'Вне НаПоправку', specialty: 'Офтальмолог' },
   { id: 'cancelled', listHidden: true, patient: 'self', group: 'history', type: 'doctor', title: 'Приём у эндокринолога', place: 'Клиника «Север»', date: '2026-09-08', time: '16:00', status: 'Отменена' },
   { id: 'child-lab', listHidden: true, patient: 'child', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-11-24', time: '09:00', status: 'Результаты готовы', doc: 'child-test' },
   { id: 'child-doctor', patient: 'child', group: 'upcoming', type: 'doctor', title: 'Приём у педиатра', place: 'Клиника «Север»', date: '2026-12-07', time: '15:30', status: 'Подтверждена', method: 'По телефону', specialty: 'Педиатр', landmark: 'Северная · 250 м' },

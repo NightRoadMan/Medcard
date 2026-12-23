@@ -1,4 +1,4 @@
-import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js?v=pr1497-labs-2';
+import { profiles as demoProfiles, appointments, markers, reports, documents } from './prototype-data.js?v=filters-3';
 import { preparationContent } from './preparation.js';
 import './assets/patient-folders.js?v=folders-1';
 import { homeScreen } from './home-screen.js?v=family-count-1';
@@ -207,6 +207,7 @@ function recordCta(item) {
     lab: ['preparation', 'Как подготовиться', 'tint'],
     doctor: ['directions', 'Как добраться', 'tint'],
   }[item.type];
+  if (item.bookable === false) return ['demo-search', 'Найти врача', 'tint'];
   return item.type === 'online' ? ['repeat', 'Обратиться повторно', 'telemed'] : ['repeat', 'Записаться ещё раз', 'brand'];
 }
 function withCta(item, body, cls, meta = '') {
@@ -264,7 +265,7 @@ function orderCard(item) {
   const body = `<div class="order-top">${recordStatus(item)}${uiIcon('chevron')}</div>
     <div class="order-title"><h3>${item.listTitle || item.title}</h3></div>
     ${recordWho(item)}${context ? `<div class="order-context">${context}</div>` : ''}${attention}`;
-  const meta = `<div class="order-card-meta"><div><b>Пациент:</b> ${escape(patient?.full || '')}</div><div><b>ID записи:</b> ${recordId(item)}${action('copy-order', `<span class="sr-only">Скопировать ID записи</span>${icon('copy', 16)}`, 'order-copy', item.id)}</div></div>`;
+  const meta = `<div class="order-card-meta"><div><b>Пациент:</b> ${escape(patient?.full || '')}</div>${item.external ? '' : `<div><b>ID записи:</b> ${recordId(item)}${action('copy-order', `<span class="sr-only">Скопировать ID записи</span>${icon('copy', 16)}`, 'order-copy', item.id)}</div>`}</div>`;
   return withCta(item, body, `order-card${item.group === 'requests' ? ' request-card' : ''}`, meta);
 }
 
@@ -353,7 +354,7 @@ function recordTools() {
 }
 function records() {
   const { recordKinds, recordPatients } = state;
-  // Realistic demo list (Artem): 1 request, 3 upcoming, 3 past. Hidden edge cases stay reachable from Медкарта.
+  // Realistic demo list (Artem): 1 request, 3 upcoming, 4 past (one outside НаПоправку). Hidden edge cases stay reachable from Медкарта.
   const query = recordsView() === 'folders' ? state.recordQuery.trim().toLocaleLowerCase('ru') : '';
   const matches = (item) => !query || [item.listTitle, item.title, item.doctor, item.specialty, item.place, item.status, profiles[item.patient]?.full, ...(item.tests || [])].some((text) => text?.toLocaleLowerCase('ru').includes(query));
   const list = appointments.map((item) => findOrder(item.id)).filter((item) => !item.listHidden && matches(item) &&
@@ -485,7 +486,7 @@ function orderRewards(points) {
 }
 
 function orderMeta(item) {
-  return `<footer class="order-meta"><div><b>Пациент:</b> ${escape(profiles[item.patient].full)}</div>${item.method ? `<div><b>Подтверждение:</b> ${item.method}</div>` : ''}${item.created ? `<div><b>Запись от:</b> ${item.created}</div>` : ''}${true ? `<div class="order-reference"><span><b>ID записи:</b> ${recordId(item)}</span>${action('copy-order', `<span class="sr-only">Скопировать номер записи</span>${orderAsset('order-copy')}`, 'order-icon-button', item.id)}</div>` : ''}</footer>`;
+  return `<footer class="order-meta"><div><b>Пациент:</b> ${escape(profiles[item.patient].full)}</div>${item.method ? `<div><b>Подтверждение:</b> ${item.method}</div>` : ''}${item.created ? `<div><b>Запись от:</b> ${item.created}</div>` : ''}${!item.external ? `<div class="order-reference"><span><b>ID записи:</b> ${recordId(item)}</span>${action('copy-order', `<span class="sr-only">Скопировать номер записи</span>${orderAsset('order-copy')}`, 'order-icon-button', item.id)}</div>` : ''}</footer>`;
 }
 
 function orderButton(name, label, tone, item) {
@@ -514,7 +515,7 @@ function visitDetails(item) {
       ${item.group === 'requests' ? orderButton('confirm', 'Уточнить статус заявки', 'secondary', item) : ''}
       ${online && item.group === 'upcoming' ? orderButton('join-online', 'Войти в консультацию', 'primary', item) : ''}
       ${manageOrder(item)}
-      ${item.group === 'history' ? orderButton('repeat', online ? 'Обратиться повторно' : 'Записаться ещё раз', 'primary', item) : ''}
+      ${item.group !== 'history' ? '' : item.bookable === false ? orderButton('demo-search', 'Найти врача', 'primary', item) : orderButton('repeat', online ? 'Обратиться повторно' : 'Записаться ещё раз', 'primary', item)}
     </div>
     <section class="visit-documents"><div class="section-head"><h2>Документы</h2>${action('attach-visit', 'Добавить', 'text-button', item.id)}</div>${documentsList}${attachment}${!documentsList && !attachment ? '<small>JPEG или PNG</small>' : ''}</section>
     ${orderRewards(item.reward)}${orderMeta(item)}

@@ -947,5 +947,5 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 .visit-foot .badge { align-self: center; }
 .visit-cta.button { position: relative; min-height: 36px; margin-left: auto; padding: 8px 12px; border-radius: 12px; background: var(--background-wrapper-brand-tint-default); color: var(--content-brand-strong); font-size: 13px; line-height: 16px; white-space: nowrap; }
 .visit-cta::after { content: ""; position: absolute; inset: -4px 0; }
-@media (max-width: 400px) { .visit-foot { padding-left: 0; } }
+@media (max-width: 400px) { .visit-foot { gap: 4px; padding-left: 0; } }
 .visit-cta.button.telemed { background: var(--background-level-telemed-tint-normal); color: var(--content-telemed-strong); }

@@ -285,3 +285,9 @@
 .paper-home [data-action^="prescription"] { cursor: pointer; }
 .paper-home [data-action^="prescription"]:focus-visible { outline: 2px solid var(--border-brand-normal); outline-offset: 2px; }
 .paper-home .paper-home-layer-137 { display: block; }
+/* ТЗ, ОС 1.1 and 1.2: Медкарта and Анализы lead «Инструменты здоровья», the row scrolls. */
+.paper-rail-tools { width: 402px; margin-inline: -16px; padding-inline: 16px; padding-top: 3px; margin-top: -3px; }
+.paper-home .paper-rail-tools .paper-tool-tiles { width: max-content; }
+.paper-home .paper-tool-tiles > .paper-home-medcard-tile { display: contents; }
+.paper-home .paper-home-medcard-tile > a { width: 80px; flex-shrink: 0; color: inherit; text-decoration: none; }
+.paper-home-labs-art { position: absolute; inset: 0; background: url('./assets/home/lab-tests.png') 50% 60% / 62px no-repeat; }

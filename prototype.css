@@ -929,7 +929,7 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 .folder-page-title .filter-tag { box-shadow: inset 0 0 0 1px var(--border-base-normal); }
 .folder-page-title .filter-tag[aria-pressed="true"], .folder-page-title .filter-tag.on { box-shadow: inset 0 0 0 2px var(--border-commercial-normal); }
 
-/* ---- Медкарта: «Дневники» and «История» ---- */
+/* ---- Медкарта: «Дневники» ---- */
 .diary-block { display: grid; gap: 4px; }
 .diary-last { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; color: var(--content-base-soft); font-size: 14px; }
 .diary-last strong { color: var(--content-base-normal); font-size: 24px; line-height: 30px; font-weight: 700; }
@@ -939,13 +939,36 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 .diary-block li { display: flex; justify-content: space-between; padding-block: 8px; border-top: 1px solid var(--border-base-normal); font-size: 14px; }
 .diary-block li:last-child { padding-bottom: 0; }
 .diary-block li span { color: var(--content-base-soft); }
-.visit-list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding-block: 4px; list-style: none; }
-.visit-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-block: 12px; }
-.visit-row + .visit-row { border-top: 1px solid var(--border-base-normal); }
-.visit-link { display: flex; align-items: center; gap: 12px; }
-.visit-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-left: 52px; }
-.visit-foot .badge { align-self: center; }
-.visit-cta.button { position: relative; min-height: 36px; margin-left: auto; padding: 8px 12px; border-radius: 12px; background: var(--background-wrapper-brand-tint-default); color: var(--content-brand-strong); font-size: 13px; line-height: 16px; white-space: nowrap; }
-.visit-cta::after { content: ""; position: absolute; inset: -4px 0; }
-@media (max-width: 400px) { .visit-foot { gap: 4px; padding-left: 0; } }
-.visit-cta.button.telemed { background: var(--background-level-telemed-tint-normal); color: var(--content-telemed-strong); }
+
+/* ---- ТЗ, семь правок 2026-12-23: biomarker page, conclusion ---- */
+.clinical-note { display: flex; gap: 8px; width: 100%; padding: 12px; border-radius: 16px; background: var(--background-level-base-tint-normal); }
+.clinical-note > .icon { flex: none; margin-top: 1px; color: var(--content-base-soft); }
+.clinical-note p { font-size: 13px; line-height: 18px; }
+.clinical-note b { color: var(--content-base-normal); }
+.clinical-note small { display: block; margin-top: 4px; font-size: 12px; line-height: 16px; }
+.clinical-note a, .faq-sources a { text-decoration: underline; text-underline-offset: 2px; }
+.ai-line { display: flex; gap: 10px; }
+.ai-line > .icon { flex: none; color: var(--content-telemed-normal); }
+.ai-line > div { min-width: 0; }
+.ai-line p { font-size: 14px; line-height: 20px; }
+.ai-line small { display: block; margin-top: 2px; color: var(--content-base-soft); font-size: 12px; line-height: 16px; }
+.ai-line .ai-links { margin: 4px 0 -8px; }
+.marker-faq { display: grid; }
+.marker-faq > p, .marker-faq details p { color: var(--content-base-soft); font-size: 14px; line-height: 20px; }
+.marker-faq > p { margin: 8px 0 12px; }
+.marker-faq details { border-top: 1px solid var(--border-base-normal); }
+.marker-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; font-size: 14px; line-height: 18px; font-weight: 600; cursor: pointer; list-style: none; }
+.marker-faq summary::-webkit-details-marker { display: none; }
+.marker-faq summary .icon { flex: none; color: var(--content-base-soft); transition: rotate .2s ease; }
+.marker-faq details[open] summary .icon { rotate: 180deg; }
+.marker-faq details p { padding-bottom: 14px; }
+.marker-faq h3 { padding-top: 14px; border-top: 1px solid var(--border-base-normal); font-size: 14px; line-height: 18px; }
+.marker-faq ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.faq-article { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 6px 0; color: var(--content-brand-normal); font-size: 14px; line-height: 18px; font-weight: 500; }
+.faq-article .icon { flex: none; }
+.faq-sources { margin-top: 8px; color: var(--content-base-soft); font-size: 12px; line-height: 16px; }
+@media (prefers-reduced-motion: reduce) { .marker-faq summary .icon { transition: none; } }
+.conclusion-tests { padding-bottom: 4px; }
+.source-link { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 16px; background: var(--background-level-base-tint-normal); font-weight: 600; }
+.source-link span { flex: 1; }
+.source-link > .icon:first-child { color: var(--content-brand-normal); }

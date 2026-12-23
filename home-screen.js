@@ -200,7 +200,28 @@ export function homeScreen() {
             <div class="paper-home-layer-89">
               <h2 class="paper-home-layer-90">Инструменты здоровья</h2>
               <div class="paper-home-layer-91">
+                <!-- ТЗ, ОС 1.1 и 1.2: Медкарта и Анализы первыми в «Инструментах здоровья», опросники в «Еще сервисы». demo2/ убирает эту пару по классу обёртки. -->
+                <div class="paper-rail paper-rail-tools" tabindex="0" role="region" aria-label="Инструменты здоровья">
                 <div class="paper-tool-tiles">
+                  <div class="paper-home-medcard-tile">
+                  <a class="paper-home-layer-92" href="#/medcard">
+                    <div class="paper-home-layer-93"><div class="paper-home-layer-94"><div class="paper-home-layer-medcard"></div></div></div>
+                    <div class="paper-home-layer-97">Медкарта</div>
+                  </a>
+                  <a class="paper-home-layer-92" href="#/labs">
+                    <div class="paper-home-layer-93"><div class="paper-home-layer-94"><div class="paper-home-labs-art"></div></div></div>
+                    <div class="paper-home-layer-97">Анализы</div>
+                  </a>
+                  </div>
+                  <div class="paper-home-layer-92">
+                    <div class="paper-home-layer-93">
+                      <div class="paper-home-layer-94">
+                        <div class="paper-home-layer-104"></div>
+                        <svg class="paper-home-layer-105" aria-hidden="true" viewBox="0 0 18.54 18.54" width="18.54" height="18.54" xmlns="http://www.w3.org/2000/svg" overflow="visible"><defs><filter id="_4XX-0__bsen390" x="-50%" y="-50%" width="200%" height="200%" colorInterpolationFilters="sRGB"><feDropShadow in="SourceGraphic" dx="1.247" dy="1.247" stdDeviation="0.623" floodColor="#8037fc" floodOpacity="0.2" result="s0"></feDropShadow></filter></defs><g transform="matrix(1 0 0 1 2.493 2.493)" filter="url(#_4XX-0__bsen390)"><path transform="matrix(-1 0 0 -1 10.164 10.729)" d="M2.891 3.388C1.927 4.235 0.000 4.235 0.000 5.082C0.000 5.929 1.927 5.929 2.891 6.776C3.855 7.623 3.855 10.164 4.819 10.164C5.782 10.164 5.782 7.623 6.746 6.776C7.710 5.929 9.035 5.929 9.035 5.082C9.035 4.235 7.710 4.235 6.746 3.388C5.782 2.541 5.782 0.000 4.819 0.000C3.855 0.000 3.855 2.541 2.891 3.388Z" fill-rule="nonzero" fill="#8037FC"></path><path transform="matrix(-0.999 0.05 -0.05 -0.999 12.826 12.992)" d="M1.305 1.886C0.870 2.358 0.000 2.358 0.000 2.829C0.000 3.301 0.870 3.301 1.305 3.772C1.740 4.244 1.740 5.658 2.175 5.658C2.609 5.658 2.609 4.244 3.044 3.772C3.479 3.301 4.077 3.301 4.077 2.829C4.077 2.358 3.479 2.358 3.044 1.886C2.609 1.415 2.609 0.000 2.175 0.000C1.740 0.000 1.740 1.415 1.305 1.886Z" fill-rule="nonzero" fill="#9A5FFD"></path></g></svg>
+                      </div>
+                    </div>
+                    <div class="paper-home-layer-97">ИИ-врач</div>
+                  </div>
                   <div class="paper-home-layer-92">
                     <div class="paper-home-layer-93">
                       <div class="paper-home-layer-94">
@@ -221,27 +242,7 @@ export function homeScreen() {
                       <div class="paper-home-layer-103">онлайн</div>
                     </div>
                   </div>
-                  <div class="paper-home-layer-92">
-                    <div class="paper-home-layer-93">
-                      <div class="paper-home-layer-94">
-                        <div class="paper-home-layer-104"></div>
-                        <svg class="paper-home-layer-105" aria-hidden="true" viewBox="0 0 18.54 18.54" width="18.54" height="18.54" xmlns="http://www.w3.org/2000/svg" overflow="visible"><defs><filter id="_4XX-0__bsen390" x="-50%" y="-50%" width="200%" height="200%" colorInterpolationFilters="sRGB"><feDropShadow in="SourceGraphic" dx="1.247" dy="1.247" stdDeviation="0.623" floodColor="#8037fc" floodOpacity="0.2" result="s0"></feDropShadow></filter></defs><g transform="matrix(1 0 0 1 2.493 2.493)" filter="url(#_4XX-0__bsen390)"><path transform="matrix(-1 0 0 -1 10.164 10.729)" d="M2.891 3.388C1.927 4.235 0.000 4.235 0.000 5.082C0.000 5.929 1.927 5.929 2.891 6.776C3.855 7.623 3.855 10.164 4.819 10.164C5.782 10.164 5.782 7.623 6.746 6.776C7.710 5.929 9.035 5.929 9.035 5.082C9.035 4.235 7.710 4.235 6.746 3.388C5.782 2.541 5.782 0.000 4.819 0.000C3.855 0.000 3.855 2.541 2.891 3.388Z" fill-rule="nonzero" fill="#8037FC"></path><path transform="matrix(-0.999 0.05 -0.05 -0.999 12.826 12.992)" d="M1.305 1.886C0.870 2.358 0.000 2.358 0.000 2.829C0.000 3.301 0.870 3.301 1.305 3.772C1.740 4.244 1.740 5.658 2.175 5.658C2.609 5.658 2.609 4.244 3.044 3.772C3.479 3.301 4.077 3.301 4.077 2.829C4.077 2.358 3.479 2.358 3.044 1.886C2.609 1.415 2.609 0.000 2.175 0.000C1.740 0.000 1.740 1.415 1.305 1.886Z" fill-rule="nonzero" fill="#9A5FFD"></path></g></svg>
-                      </div>
-                    </div>
-                    <div class="paper-home-layer-97">ИИ-врач</div>
-                  </div>
-                  <div class="paper-home-layer-92">
-                    <div class="paper-home-layer-106">
-                      <div class="paper-home-layer-107"></div>
-                      <div class="paper-home-layer-108">
-                        <div class="paper-home-layer-109">
-                          <div class="paper-home-layer-110"></div>
-                          <svg class="paper-home-layer-111" aria-hidden="true" viewBox="0 0 8.52 11.41" width="8.52" height="11.41" xmlns="http://www.w3.org/2000/svg" overflow="visible"><path d="M0.000 3.404C0.000 3.404 5.129 10.282 5.129 10.282C5.620 10.940 6.508 11.158 7.248 10.803C7.248 10.803 7.248 10.803 7.248 10.803C7.584 10.642 7.841 10.352 7.962 10.000C8.082 9.647 8.056 9.261 7.890 8.928C7.890 8.928 4.017 1.182 4.017 1.182C3.861 0.871 3.587 0.635 3.255 0.527C2.924 0.420 2.563 0.450 2.254 0.611C2.254 0.611 2.254 0.611 2.254 0.611C1.598 0.954 1.326 1.751 1.636 2.423C1.636 2.423 2.343 3.953 2.343 3.953" vector-effect="non-scaling-stroke" fill="none" stroke="#66D6E4" stroke-width="1.5"></path></svg>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="paper-home-layer-112">Медицинские опросники</div>
-                  </div>
+                </div>
                 </div>
               </div>
             </div>
@@ -254,12 +255,18 @@ export function homeScreen() {
                       <div class="paper-home-layer-116">
                         <div class="paper-rail paper-rail-more" tabindex="0" role="region" aria-label="Ещё сервисы">
                         <div class="paper-more-tiles paper-home-layer-5">
-                          <a class="paper-home-layer-92 paper-home-medcard-tile" href="#/medcard">
-                            <div class="paper-home-layer-117">
-                              <div class="paper-home-layer-medcard"></div>
-                            </div>
-                            <div class="paper-home-layer-121">Медкарта</div>
-                          </a>
+                  <div class="paper-home-layer-92">
+                    <div class="paper-home-layer-106">
+                      <div class="paper-home-layer-107"></div>
+                      <div class="paper-home-layer-108">
+                        <div class="paper-home-layer-109">
+                          <div class="paper-home-layer-110"></div>
+                          <svg class="paper-home-layer-111" aria-hidden="true" viewBox="0 0 8.52 11.41" width="8.52" height="11.41" xmlns="http://www.w3.org/2000/svg" overflow="visible"><path d="M0.000 3.404C0.000 3.404 5.129 10.282 5.129 10.282C5.620 10.940 6.508 11.158 7.248 10.803C7.248 10.803 7.248 10.803 7.248 10.803C7.584 10.642 7.841 10.352 7.962 10.000C8.082 9.647 8.056 9.261 7.890 8.928C7.890 8.928 4.017 1.182 4.017 1.182C3.861 0.871 3.587 0.635 3.255 0.527C2.924 0.420 2.563 0.450 2.254 0.611C2.254 0.611 2.254 0.611 2.254 0.611C1.598 0.954 1.326 1.751 1.636 2.423C1.636 2.423 2.343 3.953 2.343 3.953" vector-effect="non-scaling-stroke" fill="none" stroke="#66D6E4" stroke-width="1.5"></path></svg>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="paper-home-layer-112">Медицинские опросники</div>
+                  </div>
                           <div class="paper-home-layer-92">
                             <div class="paper-home-layer-117">
                               <div class="paper-home-layer-120"></div>

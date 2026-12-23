@@ -339,7 +339,7 @@ const tagIcon = (name) => name === 'flask' ? flaskIcon(16) : name === 'filter' ?
 function filterTag(name, key, label, glyph, pressed) {
   return `<button type="button" class="filter-tag" data-action="${name}" data-value="${key}" aria-pressed="${pressed}"><span class="tag-lead">${tagIcon(glyph)}</span>${label}${pressed ? `<span class="tag-trail">${tagIcon('close')}</span>` : ''}</button>`;
 }
-// A scope narrows only «История»: a filter must never hide a visit the patient still has to attend.
+// A scope narrows only past visits: a filter must never hide a visit the patient still has to attend.
 const recordScopes = { own: 'Через НаПоправку', online: 'С онлайн-записью' };
 const inScope = (item) => !state.recordScope || item.group !== 'history' || (state.recordScope === 'own' ? !item.external : item.bookable !== false);
 // «Фильтры» closes the row (Artem 2026-12-23). Types have their own tags, so its counter covers patients only.
@@ -360,17 +360,12 @@ function records() {
   const list = appointments.map((item) => findOrder(item.id)).filter((item) => !item.listHidden && matches(item) &&
     (!recordPatients.length || recordPatients.includes(item.patient)) &&
     (!recordKinds.length || recordKinds.includes(item.type)) && inScope(item));
-  // «Заявки» holds one card: the newest request still waiting for the clinic.
+  // One feed without group headings (Artem 2026-12-23): the newest request still waiting for the clinic, upcoming visits, then past ones.
   const requests = list.filter((item) => item.group === 'requests').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 1);
-  const groups = [
-    ['requests', 'Заявки', requests], ['upcoming', 'Предстоящие'], ['history', 'История'],
-  ].map(([key, title, items]) => ({ key, title, items: items || list.filter((item) => item.group === key) })).filter(({ items }) => items.length);
-  const timeline = groups.map(({ key, title, items }) => `<section class="record-group" aria-labelledby="records-${key}">
-      <h2 id="records-${key}">${title}</h2>
-      <ol class="record-days" role="list">${recordDays(items, key !== 'upcoming')}</ol>
-    </section>`).join('');
-  const list_ = timeline
-    ? `<div class="record-timeline">${timeline}</div>`
+  const inGroup = (group) => list.filter((item) => item.group === group);
+  const feed = recordDays(requests) + recordDays(inGroup('upcoming')) + recordDays(inGroup('history'), true);
+  const list_ = feed
+    ? `<h2 class="sr-only">Список записей</h2><ol class="record-days" role="list">${feed}</ol>`
     : query ? empty('Ничего не нашли', `По запросу «${escape(state.recordQuery.trim())}» записей нет. Попробуйте фамилию врача или название клиники.`, 'search') : empty('Записей пока нет', 'Выберите другой фильтр или пациента.', 'calendar');
   if (records.listOnly) return list_;
   return `${mainHead('records')}<div class="content records">${recordsView() === 'folders' && !query ? folderPreview() : ''}<div id="record-list">${list_}</div></div>`;

@@ -120,9 +120,7 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .medical-history .history-row { padding-inline: 0; }
 .medical-history > .section-head { padding-bottom: 8px; }
 .content.records { gap: 8px; padding-top: 12px; }
-.record-timeline, .record-group, .record-days, .record-day { display: grid; min-width: 0; }
-.record-timeline { gap: 36px; }
-.record-group { gap: 16px; }
+.record-days, .record-day { display: grid; min-width: 0; }
 .record-days { gap: 24px; margin: 0; padding: 0; list-style: none; }
 .record-day { gap: 8px; }
 .record-date {

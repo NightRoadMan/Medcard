@@ -3,40 +3,92 @@ export const profiles = {
   child: { name: 'Миша', full: 'Михаил', subtitle: 'Ребёнок', avatar: 'child-boy.png' },
 };
 
+// Record statuses, ТЗ 4574445575 «Мои записи + Медкарта». stage says what the record still is:
+// request = waiting for the clinic, record = confirmed or not answered, failed = never became a record, cancelled = was a record.
+export const recordStatuses = {
+  'Заявка отправлена': { stage: 'request', tone: 'progress', glyph: 'send', note: 'Клиника перезвонит, чтобы подтвердить время' },
+  'Клиника дозванивается': { stage: 'request', tone: 'progress', glyph: 'phone', note: 'Ответьте на звонок, чтобы подтвердить запись' },
+  'В процессе обработки': { stage: 'request', tone: 'progress', glyph: 'clock', note: 'Уточняем итог вашего разговора с клиникой' },
+  'Подтверждена': { stage: 'record', label: 'Запись подтверждена', tone: 'good', glyph: 'check' },
+  'Нет подтверждения': { stage: 'record', tone: 'pending', glyph: 'info', note: 'Клиника не ответила. Уточните запись по телефону' },
+  'Недозвон': { stage: 'failed', tone: 'negative', glyph: 'close', note: 'Клиника не смогла до вас дозвониться' },
+  'Запись не состоялась': { stage: 'failed', tone: 'negative', glyph: 'close', note: 'По телефону записаться не получилось' },
+  'Ошибка записи': { stage: 'failed', tone: 'negative', glyph: 'close', note: 'Клиника не приняла запись. Выберите другое время' },
+  'Отменена': { stage: 'cancelled', tone: 'negative', glyph: 'close', note: 'Вы отменили запись' },
+  'Вне НаПоправку': { stage: 'outside', tone: 'neutral', glyph: 'info' },
+  // Телемед
+  'Чат не начат': { stage: 'online', tone: 'progress', glyph: 'clock', note: 'Ответьте на вопросы, чтобы врач подключился быстрее', cta: ['open-chat', 'Начать опрос'] },
+  'Идёт опрос': { stage: 'online', tone: 'progress', glyph: 'clock', note: 'Ответьте на вопросы, чтобы врач подключился быстрее', cta: ['open-chat', 'Вернуться в чат'] },
+  'Подбираем врача': { stage: 'online', tone: 'progress', glyph: 'search', cta: ['open-chat', 'Вернуться в чат'] },
+  'Ждём врача': { stage: 'online', tone: 'good', glyph: 'clock', cta: ['open-chat', 'Вернуться в чат'] },
+  'Идёт консультация': { stage: 'online', tone: 'good', glyph: 'check', cta: ['open-chat', 'Вернуться в чат'] },
+  'Медзаключение готовится': { stage: 'online', tone: 'progress', glyph: 'clock', cta: ['open-chat', 'Открыть переписку'] },
+  'Медзаключение готово': { stage: 'online', tone: 'good', glyph: 'check', cta: ['open-conclusion', 'Посмотреть медзаключение'] },
+  'Консультация завершена': { stage: 'online', tone: 'neutral', glyph: 'check', cta: ['open-chat', 'Открыть переписку'] },
+  // Заказы анализов
+  'Оформляем заказ': { stage: 'lab', tone: 'progress', glyph: 'clock', note: 'Дождитесь подтверждения лаборатории перед визитом' },
+  'Ожидает сдачи': { stage: 'lab', tone: 'good', glyph: 'check' },
+  'Анализы в работе': { stage: 'lab', tone: 'progress', glyph: 'clock' },
+  'Часть результатов готова': { stage: 'lab', tone: 'progress', glyph: 'clock', results: true },
+  'Результаты готовы': { stage: 'lab', tone: 'good', glyph: 'check', results: true, again: true },
+  'Заказ выполнен частично': { stage: 'lab', tone: 'pending', glyph: 'info', results: true, again: true },
+  'Срок сдачи истёк': { stage: 'lab', tone: 'negative', glyph: 'close', again: true },
+  'Отменяем заказ': { stage: 'lab', tone: 'progress', glyph: 'clock', note: 'Ждём подтверждения от лаборатории' },
+  'Заказ отменён': { stage: 'lab', tone: 'negative', glyph: 'close', again: true },
+  'Лаборатория не приняла заказ': { stage: 'lab', tone: 'negative', glyph: 'close', again: true },
+  'Бланк не передан': { stage: 'lab', tone: 'neutral', glyph: 'info', again: true, note: 'Лаборатория не передала бланк. Его можно добавить вручную' },
+};
+
+// `date` is the visit day, for a lab order the last day to give samples. `changed` is the day of the last status change.
+// `extra` records show the rarer statuses and appear only with «Все статусы» in the scenario panel.
+const north = { place: 'Клиника «Север»', address: 'Примерный проспект, 8', landmark: 'Северная · 250 м', phone: '+7 (000) 000-00-00' };
+const city = { place: 'Лаборатория «Город»', address: 'Примерный проспект, 12', landmark: 'Северная · 1,3 км', collectionUntil: '19:30' };
+const sokolova = { doctor: 'Марина Владимировна Соколова', specialty: 'Терапевт', portrait: true, rating: '4,8', reviews: 164 };
+const tartina = { doctor: 'Анна Анатольевна Тартина', specialty: 'Дерматолог', portrait: true, photo: 'doctor-tartina.png', rating: '4,9', reviews: 212 };
 export const appointments = [
+  { id: 'telemed', patient: 'self', type: 'online', title: 'Онлайн-консультация', place: 'НаПоправку', ...tartina, date: '2026-12-04', time: '23:30', status: 'Ждём врача', price: 1290, created: '3 декабря 2026, 15:30' },
+  { id: 'checkup', patient: 'self', type: 'lab', title: 'Заказ анализов', ...city, date: '2026-12-06', ordered: '2026-12-03', status: 'Ожидает сдачи', price: 1870, tests: ['Общий анализ крови', 'ТТГ', 'Свободный Т4'], created: '3 декабря 2026, 18:20' },
+  { id: 'child-doctor', patient: 'child', type: 'doctor', title: 'Приём у педиатра', ...north, specialty: 'Педиатр', date: '2026-12-07', time: '15:30', status: 'Подтверждена', method: 'По телефону', price: 2300, created: '2 декабря 2026, 11:05' },
+  // The request this visit grew from: one appeal is one card, so the feed never shows both.
+  { id: 'child-request', mergedInto: 'child-doctor', patient: 'child', type: 'doctor', title: 'Приём у педиатра', ...north, specialty: 'Педиатр', date: '2026-12-07', time: '15:30', status: 'Заявка отправлена' },
+  { id: 'clinic-request', patient: 'self', type: 'doctor', title: 'Консультация врача', ...north, ...sokolova, date: '2026-12-08', time: '18:30', status: 'Заявка отправлена', price: 2500, created: '4 декабря 2026, 09:40' },
+
+  { id: 'dec-doctor', patient: 'self', type: 'doctor', title: 'Приём у терапевта', ...north, ...sokolova, date: '2026-12-02', time: '17:45', status: 'Подтверждена', price: 2500, reward: 100, promo: true, created: '30 ноября 2026, 10:14' },
+  { id: 'partial-lab', patient: 'self', type: 'lab', title: 'Заказ анализов', ...city, date: '2026-12-01', ordered: '2026-11-29', status: 'Часть результатов готова', doc: 'partial', ready: 1, price: 2140, tests: ['Ферритин', 'Витамин D', 'Витамин B12'], created: '29 ноября 2026, 13:30' },
   {
-    id: 'clinic-request', patient: 'self', group: 'requests', type: 'doctor', title: 'Консультация врача', place: 'Клиника «Север»', date: '2026-12-08', time: '18:30', status: 'Отправлена в клинику', method: 'По телефону',
-    doctor: 'Марина Владимировна Соколова', specialty: 'Терапевт', portrait: true, price: 2500, address: 'Примерный проспект, 8', landmark: 'Северная · 250 м', phone: '+7 (000) 000-00-00',
-  },
-  {
-    id: 'checkup', patient: 'self', group: 'upcoming', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-12-06', time: '09:10', status: 'Подтверждена', method: 'РТЗ', pending: true,
-    address: 'Примерный проспект, 12', landmark: 'Северная · 1,3 км', collectionUntil: '19:30', tests: ['Общий анализ крови', 'ТТГ', 'Свободный Т4'],
-  },
-  {
-    id: 'telemed', patient: 'self', group: 'upcoming', type: 'online', title: 'Онлайн-консультация', specialty: 'Дерматолог', place: 'НаПоправку', date: '2026-12-04', time: '23:30', status: 'Подтверждена', method: 'Онлайн',
-    listTitle: 'Консультация дерматолога', unread: 2, photo: 'doctor-tartina.png',
-    doctor: 'Анна Анатольевна Тартина', portrait: true, price: 1290, created: '3 декабря 2026, 15:30',
-  },
-  {
-    id: 'nov-lab', patient: 'self', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-11-28', time: '08:40', status: 'Результаты готовы', doc: 'nov',
-    address: 'Примерный проспект, 12', landmark: 'Северная · 1,3 км', collectionUntil: '19:30', price: 4585, originalPrice: 5085, pointsUsed: 500, reward: 200,
+    id: 'nov-lab', patient: 'self', type: 'lab', title: 'Заказ анализов', ...city, date: '2026-11-28', ordered: '2026-11-26', status: 'Результаты готовы', doc: 'nov', price: 4585, originalPrice: 5085, pointsUsed: 500, reward: 200,
     tests: ['Клинический анализ крови с лейкоформулой', 'Ферритин', 'Тиреотропный гормон (ТТГ)'], created: '26 ноября 2026, 09:12', reference: 'ДЕМО-62044',
   },
-  { id: 'partial-lab', patient: 'self', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-12-01', time: '08:30', status: 'Часть результатов готова', doc: 'partial', labState: 'partial' },
-  { id: 'no-doc-lab', patient: 'self', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-11-08', time: '10:15', status: 'Бланк не передан', labState: 'withheld' },
-  {
-    id: 'oct-doctor', patient: 'self', group: 'history', type: 'doctor', title: 'Приём у терапевта', place: 'Клиника «Север»', date: '2026-10-16', time: '17:45', status: 'Завершена', conclusion: true,
-    doctor: 'Марина Владимировна Соколова', specialty: 'Терапевт', portrait: true, price: 2500, address: 'Примерный проспект, 8', landmark: 'Северная · 250 м', phone: '+7 (000) 000-00-00', reward: 100, created: '14 октября 2026, 09:12',
-  },
-  {
-    id: 'telemed-past', patient: 'self', group: 'history', type: 'online', title: 'Онлайн-консультация', specialty: 'Терапевт', place: 'НаПоправку', date: '2026-11-18', time: '20:00', status: 'Завершена', method: 'Онлайн',
-    listTitle: 'Консультация терапевта', doctor: 'Марина Владимировна Соколова', portrait: true, conclusion: 'conclusion-telemed', price: 1290, created: '17 ноября 2026, 12:05',
-  },
-  // A visit the patient made outside НаПоправку, to a clinic we cannot book: gives «Через НаПоправку» and «С онлайн-записью» something to hide.
-  { id: 'external-eye', external: true, bookable: false, patient: 'self', group: 'history', type: 'doctor', title: 'Приём у офтальмолога', place: 'Городская поликлиника', date: '2026-11-24', time: '11:00', status: 'Вне НаПоправку', specialty: 'Офтальмолог' },
-  { id: 'cancelled', listHidden: true, patient: 'self', group: 'history', type: 'doctor', title: 'Приём у эндокринолога', place: 'Клиника «Север»', date: '2026-09-08', time: '16:00', status: 'Отменена' },
-  { id: 'child-lab', listHidden: true, patient: 'child', group: 'history', type: 'lab', title: 'Заказ анализов', place: 'Лаборатория «Город»', date: '2026-11-24', time: '09:00', status: 'Результаты готовы', doc: 'child-test' },
-  { id: 'child-doctor', patient: 'child', group: 'upcoming', type: 'doctor', title: 'Приём у педиатра', place: 'Клиника «Север»', date: '2026-12-07', time: '15:30', status: 'Подтверждена', method: 'По телефону', specialty: 'Педиатр', landmark: 'Северная · 250 м' },
+  // Visits made outside НаПоправку: added by hand or found in a chat. The doctor or the clinic may stay unknown.
+  { id: 'external-eye', external: 'Добавлено вручную', bookable: false, patient: 'self', type: 'doctor', title: 'Приём у офтальмолога', place: 'Городская поликлиника', date: '2026-11-24', time: '11:00', status: 'Вне НаПоправку', specialty: 'Офтальмолог' },
+  { id: 'missed-request', patient: 'self', type: 'doctor', title: 'Приём у невролога', ...north, specialty: 'Невролог', date: '2026-11-21', time: '12:00', changed: '2026-11-19', status: 'Недозвон', created: '18 ноября 2026, 19:02' },
+  { id: 'telemed-past', patient: 'self', type: 'online', title: 'Онлайн-консультация', place: 'НаПоправку', ...sokolova, date: '2026-11-18', time: '20:00', status: 'Медзаключение готово', conclusion: 'conclusion-telemed', price: 1290, created: '17 ноября 2026, 12:05' },
+  { id: 'external-ultrasound', external: 'Из чата с врачом', bookable: true, patient: 'self', type: 'doctor', title: 'УЗИ щитовидной железы', place: 'Клиника «Север»', address: north.address, landmark: north.landmark, phone: north.phone, date: '2026-11-12', status: 'Вне НаПоправку', attachment: true },
+  { id: 'no-doc-lab', patient: 'self', type: 'lab', title: 'Заказ анализов', ...city, date: '2026-11-08', ordered: '2026-11-06', status: 'Бланк не передан', price: 690, tests: ['Общий анализ крови'], created: '6 ноября 2026, 16:48' },
+  // A failed request older than 30 days: kept here to show that the feed drops it.
+  { id: 'old-request', patient: 'self', type: 'doctor', title: 'Приём у ЛОРа', ...north, specialty: 'ЛОР', date: '2026-10-28', time: '10:00', changed: '2026-10-27', status: 'Запись не состоялась', created: '26 октября 2026, 12:10' },
+  { id: 'oct-doctor', patient: 'self', type: 'doctor', title: 'Приём у терапевта', ...north, ...sokolova, date: '2026-10-16', time: '17:45', status: 'Подтверждена', conclusion: true, price: 2500, reward: 100, created: '14 октября 2026, 09:12' },
+  { id: 'cancelled', patient: 'self', type: 'doctor', title: 'Приём у эндокринолога', ...north, specialty: 'Эндокринолог', date: '2026-09-08', time: '16:00', changed: '2026-09-07', status: 'Отменена', created: '1 сентября 2026, 14:20' },
+
+  { id: 'unknown-doctor', extra: true, patient: 'self', type: 'doctor', title: 'Приём у кардиолога', ...north, specialty: 'Кардиолог', date: '2026-12-09', time: '09:00', status: 'Нет подтверждения', price: 2700, created: '3 декабря 2026, 20:11' },
+  { id: 'calling-request', extra: true, patient: 'self', type: 'doctor', title: 'Приём у гинеколога', ...north, specialty: 'Гинеколог', date: '2026-12-10', time: '13:00', status: 'Клиника дозванивается', created: '4 декабря 2026, 08:55' },
+  { id: 'processing-request', extra: true, patient: 'child', type: 'doctor', title: 'Приём у аллерголога', ...north, specialty: 'Аллерголог', date: '2026-12-11', time: '10:30', status: 'В процессе обработки', created: '4 декабря 2026, 09:05' },
+  { id: 'mis-error', extra: true, patient: 'self', type: 'doctor', title: 'Приём у стоматолога', ...north, specialty: 'Стоматолог', date: '2026-12-12', time: '19:00', changed: '2026-12-03', status: 'Ошибка записи', created: '3 декабря 2026, 21:30' },
+  { id: 'telemed-new', extra: true, patient: 'self', type: 'online', title: 'Онлайн-консультация', place: 'НаПоправку', ...sokolova, date: '2026-12-04', time: '21:00', status: 'Чат не начат', price: 1290, created: '4 декабря 2026, 09:58' },
+  { id: 'telemed-survey', extra: true, patient: 'self', type: 'online', title: 'Онлайн-консультация', place: 'НаПоправку', date: '2026-12-04', status: 'Идёт опрос', unread: 1, price: 1290, created: '4 декабря 2026, 10:01' },
+  { id: 'telemed-match', extra: true, patient: 'self', type: 'online', title: 'Онлайн-консультация невролога', place: 'НаПоправку', forecast: 'Врач подключится в течение 15 минут', date: '2026-12-04', status: 'Подбираем врача', price: 1290, created: '4 декабря 2026, 10:05' },
+  { id: 'telemed-active', extra: true, patient: 'child', type: 'online', title: 'Онлайн-консультация', place: 'НаПоправку', ...tartina, date: '2026-12-04', time: '10:00', status: 'Идёт консультация', unread: 2, price: 1290, created: '4 декабря 2026, 09:45' },
+  { id: 'telemed-pending', extra: true, patient: 'self', type: 'online', title: 'Онлайн-консультация', place: 'НаПоправку', ...tartina, date: '2026-12-03', time: '19:00', status: 'Медзаключение готовится', price: 1290, created: '3 декабря 2026, 18:40' },
+  { id: 'telemed-closed', extra: true, patient: 'self', type: 'online', title: 'Онлайн-консультация', place: 'НаПоправку', ...tartina, date: '2026-10-22', time: '18:15', status: 'Консультация завершена', price: 1290, created: '22 октября 2026, 17:50' },
+  { id: 'lab-placing', extra: true, patient: 'self', type: 'lab', title: 'Заказ анализов', ...city, date: '2026-12-13', ordered: '2026-12-04', status: 'Оформляем заказ', price: 1540, tests: ['Глюкоза', 'Гликированный гемоглобин'] },
+  { id: 'lab-working', extra: true, patient: 'self', type: 'lab', title: 'Заказ анализов', ...city, date: '2026-12-03', ordered: '2026-12-02', status: 'Анализы в работе', price: 980, tests: ['Общий анализ мочи'] },
+  { id: 'lab-cancelling', extra: true, patient: 'self', type: 'lab', title: 'Заказ анализов', ...city, date: '2026-12-14', ordered: '2026-12-03', status: 'Отменяем заказ', price: 760, tests: ['Витамин D'] },
+  { id: 'lab-partial-done', extra: true, patient: 'self', type: 'lab', title: 'Заказ анализов', ...city, date: '2026-08-12', ordered: '2026-08-10', status: 'Заказ выполнен частично', doc: 'aug', ready: 1, refund: 'Возврат 850 ₽ оформлен', price: 1490, tests: ['ТТГ', 'Инсулин'] },
+  { id: 'lab-expired', extra: true, patient: 'self', type: 'lab', title: 'Заказ анализов', ...city, date: '2026-10-05', ordered: '2026-09-21', status: 'Срок сдачи истёк', price: 690, tests: ['Общий анализ крови'] },
+  { id: 'lab-cancelled', extra: true, patient: 'self', type: 'lab', title: 'Заказ анализов', ...city, date: '2026-09-20', ordered: '2026-09-15', status: 'Заказ отменён', refund: 'Деньги возвращены', price: 1200, tests: ['Холестерин общий'] },
+  { id: 'lab-rejected', extra: true, patient: 'self', type: 'lab', title: 'Заказ анализов', ...city, date: '2026-09-12', ordered: '2026-09-10', status: 'Лаборатория не приняла заказ', refund: 'Деньги возвращены', price: 1450, tests: ['Кортизол'] },
+  { id: 'external-unknown', extra: true, external: 'Из чата с врачом', bookable: false, patient: 'self', type: 'doctor', title: 'Приём у гастроэнтеролога', specialty: 'Гастроэнтеролог', date: '2026-10-02', status: 'Вне НаПоправку', attachment: true },
+  { id: 'child-lab', extra: true, patient: 'child', type: 'lab', title: 'Заказ анализов', ...city, date: '2026-11-24', ordered: '2026-11-22', status: 'Результаты готовы', doc: 'child-test', price: 690, tests: ['Общий анализ крови'] },
 ];
 
 export const markers = {

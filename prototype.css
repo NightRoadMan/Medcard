@@ -91,8 +91,6 @@ h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
 .status-bar { height: 44px; display: flex; padding: 0 23px 0 28px; align-items: center; justify-content: space-between; background: var(--background-surface-base); font: 650 14px/1 -apple-system, BlinkMacSystemFont, sans-serif; }
 .device-status { background: url('./assets/status-right.svg') center right / contain no-repeat; width: 66px; height: 12px; }
 .main-head { background: var(--background-surface-base); padding: 4px 0 0; }
-.family-head { padding-bottom: 8px; border-radius: 0 0 24px 24px; }
-.family-head:has(> .patient-chips) { padding-bottom: 16px; }
 .outside-head { padding: 10px var(--screen-gutter) 20px; }
 .section-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 4px var(--screen-gutter) 0; border-radius: 16px; background: var(--background-wrapper-base-tint-default); }
 .section-switch a { display: grid; place-items: center; min-height: 36px; padding: 8px 12px; border: 1px solid transparent; border-radius: 16px; color: var(--content-base-normal); font-size: 14px; font-weight: 600; line-height: 16px; font-feature-settings: "liga" 0; }
@@ -477,8 +475,6 @@ button.file-row { width: 100%; border: 0; background: none; font: inherit; color
 .order-cta.brand { background: var(--background-wrapper-brand-accent-default); }
 .order-cta.telemed { background: var(--background-level-telemed-accent-normal); }
 
-
-
 /* iPhone mockup (iPhone 16 Pro: 402×874 pt screen). Desktop only; on a phone the prototype fills the screen. */
 @media (min-width: 560px) and (min-height: 700px) {
   :root { --device-frame-width: 426px; --device-bezel: 12px; --device-radius: 67px; --device-vertical-inset: max(var(--device-gutter), calc((100dvh - 898px - var(--theme-picker-row)) / 2)); }
@@ -586,29 +582,25 @@ a.order-cta { display: flex; align-items: center; justify-content: center; }
 /* Record card v2: photo row and one context line */
 .order-card .order-title { margin-top: 12px; align-items: center; }
 .order-card .order-title h3 { min-width: 0; }
-.order-patient { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--content-base-soft); font-size: 13px; line-height: 16px; font-weight: 500; }
-.order-patient .avatar { width: 20px; height: 20px; border-radius: 50%; }
 .order-who { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
 .order-photo { flex: none; width: 40px; height: 40px; border-radius: 12px; object-fit: cover; background: #f1ebff; }
 .order-who span { display: grid; min-width: 0; }
 .order-who strong { font-size: 14px; line-height: 18px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .order-who small { color: var(--content-base-soft); font-size: 13px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.order-context { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--background-level-base-tint-normal); color: var(--content-base-normal); font-size: 14px; line-height: 18px; font-weight: 600; }
-.order-context > .icon { flex: none; color: var(--content-base-soft); }
+.order-context { display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--background-level-base-tint-normal); color: var(--content-base-normal); font-size: 14px; line-height: 18px; font-weight: 600; }
+.order-context > div { display: flex; align-items: flex-start; gap: 8px; }
+.order-context > div + div { color: var(--content-base-soft); font-size: 13px; font-weight: 500; }
+.order-context .icon { flex: none; margin-top: 1px; color: var(--content-base-soft); }
 .order-unread { margin-left: auto; padding: 2px 8px; border-radius: 10px; background: var(--background-level-telemed-accent-normal); color: #fff; font-size: 12px; line-height: 16px; font-weight: 600; }
 .order-card .order-state { border-radius: 16px; padding: 6px 12px; font-size: 13px; }
 .order-card .order-attention { margin-top: 12px; }
-.order-context > span { flex: 1 1 auto; min-width: 0; }
+.order-context > div > span { flex: 1 1 auto; min-width: 0; }
 :root:not([data-theme="dark"]) .order-attention { color: #226a70; }
 /* Record card spacing (Artem): one 12px rhythm inside, meta under the CTA like «Запись в МП» 15061:9316 */
 .order-card-link { gap: 12px; }
 .order-card .order-title, .order-card .order-who, .order-card .order-context, .order-card .order-attention { margin-top: 0; }
 .order-card .order-title h3 { margin: 0; }
 .order-card-cta > .order-cta { margin-top: 4px; }
-.order-card-meta { display: grid; gap: 2px; padding: 12px 16px 0; color: var(--content-base-hint, #929297); font-size: 12px; line-height: 18px; }
-:root:not([data-theme="dark"]) .order-card-meta { color: #6e6f74; }
-.order-card-meta b { font-weight: 600; }
-.order-card-meta > div { display: flex; align-items: center; gap: 4px; }
 .order-copy { display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -6px 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 
 /* Bottom sheet motion (iOS-like curves). The clip keeps the sliding sheet inside the device screen. */
@@ -698,54 +690,7 @@ a.order-cta { display: flex; align-items: center; justify-content: center; }
 .pinned-head .topbar { position: static; }
 .pinned-head .patient-chips { padding-top: 4px; }
 
-/* ---- «Мои записи» view switch + family folders (ported from navigation-study/folder.css, scoped to .records-folders) ---- */
-.folder-page-title, .folder-medcard-head { padding: 2px var(--screen-gutter) 14px; }
-.folder-page-title h1, .folder-medcard-head h1 { margin: 0; color: var(--content-base-normal); font-size: 27px; line-height: 34px; font-weight: 750; letter-spacing: -.045em; }
-.folder-medcard-head .patient-chips { padding-inline: 0; }
-.folder-back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; color: var(--content-brand-strong); font-size: 14px; font-weight: 600; }
-.folder-back .icon { margin-left: -6px; }
-.records-folders .content.records { gap: 16px; padding-top: 10px; grid-template-columns: minmax(0, 1fr); }
-.family-cards { min-width: 0; background: var(--background-surface-base); border-radius: 0 0 22px 22px; margin: -10px calc(-1 * var(--screen-gutter)) 0; padding: 6px 0 2px var(--screen-gutter); }
-.family-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: var(--screen-gutter); }
-.family-heading h2 { font-size: 19px; letter-spacing: -.04em; }
-.folder-controls { display: flex; gap: 2px; }
-.folder-step { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--content-base-normal); background: var(--background-surface-canvas); }
-.folder-step:disabled { opacity: .35; cursor: default; }
-.folder-rail { display: flex; position: relative; align-items: stretch; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; list-style: none; margin: 0; padding: 6px 0 3px; }
-.folder-rail::-webkit-scrollbar { display: none; }
-@media (prefers-reduced-motion: no-preference) { .glass-folder, .folder-add { transition: transform .15s; } .glass-folder:active, .folder-add:active { transform: scale(.975); } }
-.folder-item { flex: 0 0 calc((100% - 20px) / 2.5); min-width: 0; scroll-snap-align: start; }
-.folder-item:last-child { margin-right: var(--screen-gutter); }
-.glass-folder { position: relative; display: block; border-radius: 12px; }
-.glass-folder:focus-visible { outline-offset: -2px; }
-family-glass-folder { display: block; position: relative; isolation: isolate; width: 100%; aspect-ratio: 1.12; }
-.folder-badge { position: absolute; z-index: 40; top: 2px; right: 2px; padding: 2px 7px; border-radius: 10px; background: var(--content-brand-strong); color: #fff; font-size: 10px; line-height: 14px; font-weight: 700; white-space: nowrap; }
-.folder-badge.neutral { background: var(--background-surface-base); color: var(--content-base-normal); box-shadow: 0 0 0 1px var(--border-base-normal); }
-.folder-add-item { flex-basis: calc((100% - 20px) / 3.4); }
-.folder-add { display: grid; place-content: center; justify-items: center; gap: 6px; width: 100%; height: calc(100% - 9px); margin-top: 6px; border: 1.5px dashed var(--border-base-strong); border-radius: 18px; color: var(--content-brand-strong); font-size: 12px; line-height: 15px; font-weight: 600; text-align: center; }
-.folder-page-title { display: grid; gap: 12px; }
-.record-search { margin: 0; }
-.folder-last { display: block; margin: 2px 4px 0; overflow: hidden; color: var(--content-base-light); font-size: 11px; line-height: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-:root:not([data-theme="dark"]) .folder-last { color: #6e6f74; }
-/* Variant B islands (Artem): pinned «Мои записи» header island with a 24px bottom radius; «Медкарты семьи» is its own 24px island 8px below and scrolls with the content. */
-.folder-page-title, .folder-medcard-head { border-radius: 0 0 24px 24px; padding-bottom: 16px; }
-.family-cards { margin: 8px calc(-1 * var(--screen-gutter)) 0; padding: 16px 0 12px var(--screen-gutter); border-radius: 24px; }
-.records-folders .content.records { padding-top: 0; }
-.folder-add { border: 0; background: none; gap: 8px; }
-.folder-add-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--background-level-brand-tint-normal); }
-
-/* Carousel arrows in the app's circle style (white + stroke); disabled stays muted. */
-.folder-step:not(:disabled) { background: var(--background-surface-base); box-shadow: inset 0 0 0 1px var(--border-base-normal); color: var(--content-base-normal); }
-/* Folder reads as one object: the widget's shadow box sat 4px below the front panel and showed a white strip; one drop shadow on the whole folder instead. */
-/* (no filter on the host: it breaks the front panel's backdrop blur in dark theme) */
-family-glass-folder > div > div:nth-child(2) { transform: translateY(-4px); }
-.folder-rail { margin-left: -8px; padding: 6px 0 12px 8px; scroll-padding-left: 8px; }
-.family-cards { padding-bottom: 4px; }
-
 /* Folder status: small glass chip in the top-right corner (variant C). */
-.folder-badge, .folder-badge.neutral { top: 22px; right: 8px; display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px 3px 5px; border-radius: 12px; background: rgb(255 255 255 / .72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px rgb(255 255 255 / .9), 0 2px 6px rgb(22 39 66 / .12); color: #226a70; font-size: 11px; line-height: 14px; font-weight: 700; }
-.folder-badge .icon { stroke-width: 2.6; }
-:root[data-theme="dark"] .folder-badge { background: rgb(30 30 34 / .6); box-shadow: 0 0 0 1px rgb(255 255 255 / .18); color: var(--content-brand-strong); }
 
 /* Demo panel on phones / narrow windows: «Сценарии» button + bottom sheet. */
 .demo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
@@ -766,20 +711,8 @@ family-glass-folder > div > div:nth-child(2) { transform: translateY(-4px); }
 @media print { .demo-open { display: none; } }
 
 /* Folder caption rendered by us (name + count + arrow), placed where the widget draws its own; the widget's label layer is hidden. */
-.glass-folder { container-type: inline-size; }
-family-glass-folder > div > div:last-child > div:last-child { visibility: hidden; }
-.folder-caption { position: absolute; z-index: 35; left: 8.3cqw; right: 8.3cqw; bottom: calc(10px + 4.9cqw); display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; pointer-events: none; }
-.folder-caption > span { display: grid; min-width: 0; }
-.folder-caption b { overflow: hidden; color: #111113; font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; text-overflow: ellipsis; }
-.folder-caption small { margin-top: 2px; color: rgb(17 17 19 / .52); font-size: 11px; line-height: 14px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.folder-caption i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #111113; color: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / .25); }
-:root[data-theme="dark"] .folder-caption b { color: #f4f4f1; }
-:root[data-theme="dark"] .folder-caption small { color: rgb(244 244 241 / .56); }
-:root[data-theme="dark"] .folder-caption i { background: rgb(255 255 255 / .92); color: #111113; }
 
 /* Folder badge: green counter of new items (Artem 2026-12-05) */
-.folder-badge, .folder-badge.neutral { top: 20px; right: 8px; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #4e9b4d; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 2px #fff, 0 2px 6px rgb(22 39 66 / .18); color: #fff; font-size: 12px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
-:root[data-theme="dark"] .folder-badge { background: #4e9b4d; box-shadow: 0 0 0 2px #1b1b1f, 0 2px 6px rgb(0 0 0 / .4); color: #fff; }
 
 /* Status tags (audit 2026-12-05): one shape for every status = Tags · Small · Secondary (APP UI Kit):
    24px pill, 8px side padding, 4px gap, 13/16 SemiBold. Colour by meaning:
@@ -806,8 +739,6 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 .file-row > .badge { flex-shrink: 0; align-self: center; }
 .row-text .nowrap { white-space: nowrap; }
 
-/* Folder counter must stay under the pinned header when the list scrolls: keep folder z-indexes inside the island. */
-.family-cards { isolation: isolate; }
 /* Status text in DS content colours (Tags · Secondary: Content/<colour>/normal), Artem 2026-12-05: contrast is acceptable. */
 :root { --content-negative-normal: #e66161; }
 :root[data-theme="dark"] { --content-negative-normal: #ff8f8f; }
@@ -920,14 +851,6 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 .tag-lead, .tag-trail { display: grid; flex: none; width: 16px; height: 16px; }
 .tag-lead { color: var(--content-commercial-normal); }
 .tag-trail { color: var(--content-base-light); }
-/* «Вкладки»: the switch keeps its white island, tags lie on the canvas below it. */
-.records-head { padding: 0; background: var(--background-surface-canvas); }
-.head-island { padding: 4px 0 16px; border-radius: 0 0 24px 24px; background: var(--background-surface-base); }
-.records-head + .content.records { padding-top: 4px; }
-/* «Папки»: tags lie on the white «Мои записи» header, so they are outlined like the quick filters of «Витрина Анализов» (Figma 515:31898, selected 5496:90728). */
-.folder-page-title .rec-tools { min-width: 0; margin: -6px calc(-1 * var(--screen-gutter)) -6px; padding-block: 6px; }
-.folder-page-title .filter-tag { box-shadow: inset 0 0 0 1px var(--border-base-normal); }
-.folder-page-title .filter-tag[aria-pressed="true"], .folder-page-title .filter-tag.on { box-shadow: inset 0 0 0 2px var(--border-commercial-normal); }
 
 /* ---- Медкарта: «Дневники» ---- */
 .diary-block { display: grid; gap: 4px; }
@@ -972,3 +895,50 @@ family-glass-folder > div > div:last-child > div:last-child { visibility: hidden
 .source-link { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 16px; background: var(--background-level-base-tint-normal); font-weight: 600; }
 .source-link span { flex: 1; }
 .source-link > .icon:first-child { color: var(--content-brand-normal); }
+
+/* ---- «Медкарта» = one screen with two tabs (sync 23 December). Only the tabs are pinned. ---- */
+.hub-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 4px var(--screen-gutter); background: var(--background-surface-base); }
+.hub-title h1 { margin: 0; color: var(--content-base-normal); font-size: 27px; line-height: 34px; font-weight: 750; letter-spacing: -.045em; }
+.hub-add { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px 0 10px; border-radius: 20px; background: var(--background-wrapper-brand-tint-default); color: var(--content-brand-strong); font-size: 14px; line-height: 16px; font-weight: 600; }
+.hub-tabs { position: sticky; top: var(--status-bar-height); z-index: 5; padding: 4px 0 8px; background: var(--background-surface-base); }
+.hub-tabs .section-switch { grid-template-columns: 1.25fr 1fr; margin-top: 0; }
+.hub-tabs .section-switch a { padding-inline: 4px; white-space: nowrap; }
+.hub-tabs.pinned { border-radius: 0 0 24px 24px; padding-bottom: 12px; margin-bottom: -4px; box-shadow: 0 6px 12px -6px #3f40451f; }
+.hub-tabs:not(:has(+ .hub-patients)) { border-radius: 0 0 24px 24px; padding-bottom: 16px; margin-bottom: 0; }
+.hub-patients { padding-bottom: 16px; border-radius: 0 0 24px 24px; background: var(--background-surface-base); }
+.hub-patients .patient-chips { padding-top: 8px; }
+.patient-chip.patient-all, .patient-chip.patient-all:not([aria-pressed="true"]) { justify-content: center; width: auto; min-width: 48px; padding: 0 14px; }
+.rec-tools + .content.records { padding-top: 4px; }
+
+/* ---- Record card by status ---- */
+.order-marks { display: flex; flex: none; align-items: center; gap: 8px; color: var(--content-base-soft); }
+.order-top > .badge.order-state { min-width: 0; height: auto; min-height: 24px; padding-block: 4px; white-space: normal; }
+.order-marks > .ui-icon { margin-left: -4px; }
+.order-docs, .order-patient { display: grid; place-items: center; }
+.order-patient .avatar { width: 24px; height: 24px; border-radius: 50%; }
+.order-context .order-unread { flex: none; margin-block: -1px; }
+.order-card .order-title > span { font-size: 14px; line-height: 20px; }
+.order-tests { margin: 0; color: var(--content-base-soft); font-size: 13px; line-height: 18px; }
+.order-card .order-tests { margin-top: -8px; }
+.order-photo-empty { display: grid; place-items: center; color: var(--content-telemed-strong); }
+:root[data-theme="dark"] .order-photo-empty { background: var(--background-level-base-tint-normal); }
+.order-who small { white-space: normal; }
+.order-who small > .order-rating { display: inline; white-space: nowrap; }
+.order-rating .icon { display: inline-block; vertical-align: -1px; color: var(--content-commercial-normal); }
+.match-spinner { width: 20px; height: 20px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) { .match-spinner { animation: match-spin 1s linear infinite; } @keyframes match-spin { to { rotate: 360deg; } } }
+.order-quick { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 12px; }
+.order-quick-button { display: inline-flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px; border-radius: 16px; background: var(--background-level-base-tint-normal); color: var(--content-base-normal); font-size: 14px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+.order-quick-button .icon { flex: none; color: var(--content-base-soft); }
+.order-card-cta > .order-cta { margin-top: 0; }
+.order-card-cta > .order-cta + .order-cta { margin-top: 8px; }
+.order-card-cta > .order-quick:last-child { padding-bottom: 0; }
+.cta-points { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; line-height: 16px; font-weight: 600; opacity: .9; }
+.cta-points .icon { width: 16px; height: 16px; }
+
+/* ---- Detail page: same fields for every status ---- */
+.order-none { color: var(--content-base-soft); font-weight: 500; }
+.order-status.pending { background: var(--background-level-commercial-tint-normal); color: var(--content-base-normal); }
+.order-status.pending > .icon { color: var(--content-commercial-strong); }
+.order-button.telemed { background: var(--background-level-telemed-accent-normal); color: #fff; }
+.lab-order-details .order-title .order-tests { margin-top: 4px; }

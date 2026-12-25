@@ -1,5 +1,7 @@
 'use strict';
 
+const showcaseArt = new URLSearchParams(location.search).get('icons') === 'matte'
+  ? 'art/vitrina' : 'art/vitrina/satin';
 const variants = ['Витрина', 'Сводка', 'Галерея'];
 const sections = {
   labs: 'Анализы', conclusion: 'Заключения', diary: 'Дневники',
@@ -115,7 +117,7 @@ function createExample(variant, name) {
   document.querySelector('#examples').append(frame);
   const $ = sel => frame.querySelector(sel);
   const people = patients();
-  const art = variant === 1 ? 'art/vitrina' : 'art';
+  const art = variant === 1 ? showcaseArt : 'art';
   const picture = key => `<img class="object" src="${art}/${key}.webp" alt="" draggable="false">`;
   let active = 0;
   let records = false;

@@ -70,7 +70,6 @@ const paths = {
 function icon(key, size = 20) {
   return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
 }
-const picture = key => `<img class="object" src="art/${key}.webp" alt="" draggable="false">`;
 const avatar = p => p.avatar ? `<img class="face" alt="" src="../assets/np-avatars/${p.avatar}">` : `<span class="face">${p.name[0]}</span>`;
 const plus = '<img src="art/plus.svg" alt="">';
 const glass = '<img src="art/search.svg" alt="">';
@@ -116,6 +115,8 @@ function createExample(variant, name) {
   document.querySelector('#examples').append(frame);
   const $ = sel => frame.querySelector(sel);
   const people = patients();
+  const art = variant === 1 ? 'art/vitrina' : 'art';
+  const picture = key => `<img class="object" src="${art}/${key}.webp" alt="" draggable="false">`;
   let active = 0;
   let records = false;
   let expanded = false;
@@ -338,9 +339,12 @@ function layout() {
   const single = Number(location.hash.slice(1));
   const search = examples[1].querySelector('.search input');
   if (search) search.placeholder = searchHint(2);
-  const selected = examples[single-1] ? single : width < 960 ? 1 : 0;
+  const compare = location.hash === '#all' && width >= 960;
+  const selected = compare ? 0 : examples[single-1] ? single : 1;
   document.body.classList.toggle('compare', !selected);
-  const scale = Math.min(1, (width - 72) / (402 * 3), (window.innerHeight - 80) / 875);
+  const scale = compare
+    ? Math.min(1, (width - 72) / (402 * 3), (window.innerHeight - 80) / 875)
+    : Math.min(1, (window.innerHeight - 98) / 875);
   document.documentElement.style.setProperty('--scale', Math.max(.68, scale));
   examples.forEach((frame,i) => { frame.hidden = selected !== 0 && selected !== i+1; });
   document.querySelectorAll('.selector a').forEach((a,i) => a.setAttribute('aria-current', i === selected ? 'page' : 'false'));

@@ -57,6 +57,10 @@ h2 { font-size: 19px; line-height: 1.18; letter-spacing: -.03em; }
 .enlarge svg { margin-left: auto; color: #556673; }
 .enlarge:hover { color: #147481; }
 .compare .phone { width: 402px; height: 875px; transform-origin: 0 0; transform: scale(var(--scale)); }
+@media (min-width: 501px) and (min-height: 693px) {
+  body:not(.compare) .example { width: calc(402px * var(--scale)); height: calc(875px * var(--scale)); }
+  body:not(.compare) .phone { height: 875px; transform-origin: 0 0; transform: scale(var(--scale)); }
+}
 @media (max-width: 959px) { .selector a:first-child { display: none; } }
 
 /* Phone viewport and shared mobile controls */
@@ -156,12 +160,18 @@ header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin
   color: #142532;
 }
 [data-variant="1"] .tile small { color: #495762; }
-[data-variant="1"] .tile .object { position: absolute; z-index: -1; width: 73%; height: 73%; right: -3%; bottom: -11%; filter: drop-shadow(0 6px 7px #39404d1c); }
-[data-variant="1"] .tile.conclusion .object { width: 69%; height: 76%; bottom: -14%; right: 0; }
-[data-variant="1"] .tile.diary .object { width: 78%; height: 70%; bottom: -10%; right: -5%; }
-[data-variant="1"] .tile.exam .object { height: 71%; bottom: -10%; }
-[data-variant="1"] .tile.about .object { width: 79%; height: 65%; bottom: -8%; right: -8%; }
-[data-variant="1"] .tile.document .object { width: 70%; height: 65%; right: -2%; bottom: -7%; }
+[data-variant="1"] .tile .object {
+  position: absolute;
+  width: 63%;
+  height: 52%;
+  right: 9%;
+  bottom: 7%;
+  object-position: right center;
+}
+[data-variant="1"] .tile:is(.labs, .conclusion, .diary) .object { right: 10%; }
+[data-variant="1"] .tile.exam .object { height: 49%; bottom: 8%; }
+[data-variant="1"] .tile.about .object { height: 47%; bottom: 9%; }
+[data-variant="1"] .tile.document .object { height: 48%; bottom: 8%; }
 
 /* 02. Personal dashboard */
 [data-variant="2"] .phone { --canvas: #f0f3f6; --ink: #162135; --accent: #162738; --radius: 22px; }

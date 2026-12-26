@@ -11,7 +11,7 @@
 
   const state = (c) => `<div class="card-state">${status(c.status)}<span class="card-marks">${
     c.docs ? `<span class="docs" aria-label="Документов: ${c.docs}">${icon('paperclip')}${c.docs}</span>` : ''
-  }${icon('chevron-24', 'card-chevron')}</span></div>`;
+  }${c.details === false ? '' : icon('chevron-24', 'card-chevron')}</span></div>`;
 
   const price = (p) => `<div class="price price--${p.type || 'plain'}"><span class="price-now">${esc(p.now)}</span>${
     p.old ? `<s class="price-old">${esc(p.old)}</s>` : ''
@@ -121,12 +121,13 @@
   const SURVEY = { label: 'Пройдите опрос, чтобы начать', kind: 'telemed' };
   const HISTORY = { label: 'Открыть историю чата', kind: 'telemed' };
   const SOON = 'Подключится через 40–50 минут';
+  // Деталька есть только у завершённых консультаций, у остальных нет и шеврона
   const TELEMED = {
-    slot: { status: ['clock', null, 'purple'], doctor: true, note: 'Чтобы врач подключился в выбранное время, пройдите опрос по здоровью', buttons: [SURVEY] },
-    survey: { status: ['clock', 'Прохождение опроса', 'purple'], text: 'Врач подключится после завершения опроса', buttons: [{ ...CHAT, unread: 2 }] },
-    searching: { status: ['clock', SOON, 'purple'], searching: 'Подбираем подходящего врача…', buttons: [CHAT] },
-    waiting: { status: ['clock', SOON, 'purple'], doctor: true, buttons: [CHAT] },
-    active: { status: ['chat', 'Идёт консультация', 'green'], doctor: true, dated: true, buttons: [{ ...CHAT, unread: 2 }] },
+    slot: { details: false, status: ['clock', null, 'purple'], doctor: true, note: 'Чтобы врач подключился в выбранное время, пройдите опрос по здоровью', buttons: [SURVEY] },
+    survey: { details: false, status: ['clock', 'Прохождение опроса', 'purple'], text: 'Врач подключится после завершения опроса', buttons: [{ ...CHAT, unread: 2 }] },
+    searching: { details: false, status: ['clock', SOON, 'purple'], searching: 'Подбираем подходящего врача…', buttons: [CHAT] },
+    waiting: { details: false, status: ['clock', SOON, 'purple'], doctor: true, buttons: [CHAT] },
+    active: { details: false, status: ['chat', 'Идёт консультация', 'green'], doctor: true, dated: true, buttons: [{ ...CHAT, unread: 2 }] },
     preparing: { status: ['clock', 'Медзаключение готовится', 'green'], doctor: true, dated: true, buttons: [HISTORY] },
     ready: { status: ['check', 'Консультация завершена', 'grey'], doctor: true, dated: true, docs: 1, buttons: [{ label: 'Посмотреть медзаключение', kind: 'telemed' }] },
     done: { status: ['check', 'Консультация завершена', 'grey'], doctor: true, dated: true, buttons: [HISTORY] },

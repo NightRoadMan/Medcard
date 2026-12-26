@@ -83,9 +83,19 @@
     older: (now) => `${(parseInt(now.replace(/\D/g, ''), 10) + 500).toString().replace(/\B(?=(\d{3})+$)/g, ' ')} ₽`,
 
     patients: [
-      { id: 'alexandra', name: 'Александра', avatar: './assets/avatars/alexandra.svg' },
+      { id: 'alexandra', name: 'Александра (Я)', avatar: './assets/avatars/alexandra.svg' },
       { id: 'misha', name: 'Миша', avatar: './assets/avatars/boy.svg' },
       { id: 'elena', name: 'Елена', avatar: './assets/avatars/unisex.svg' },
+    ],
+
+    // Плитки медданных: картинка, название и подпись для каждого пациента
+    data: [
+      ['labs', 'Анализы', { alexandra: '5 биомаркеров', misha: '12 биомаркеров', elena: '8 биомаркеров' }],
+      ['conclusions', 'Заключения', { alexandra: '3 заключения', misha: '1 заключение', elena: '5 заключений' }],
+      ['diaries', 'Дневники', { alexandra: '0 дневников', misha: '1 дневник', elena: '2 дневника' }],
+      ['exams', 'Обследования', { alexandra: '1 результат', misha: '0 результатов', elena: '4 результата' }],
+      ['patient', 'О пациенте', { alexandra: 'Заполнено 4 из 9', misha: 'Заполнено 6 из 9', elena: 'Заполнено 2 из 9' }],
+      ['documents', 'Другие документы', { alexandra: '1 документ', misha: '2 документа', elena: '0 документов' }],
     ],
 
     // Лента: группа, фильтр, пациент, карточка

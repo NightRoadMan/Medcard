@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#ffffff">
   <title>Мои записи — прототип НаПоправку</title>
   <link rel="preload" href="./assets/montserrat-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=1">
+  <link rel="stylesheet" href="./styles.css?v=2">
 </head>
 <body data-view="phone">
   <aside class="panel">
@@ -16,7 +16,14 @@
       <button type="button" data-view="phone" aria-pressed="true">Телефон</button>
       <button type="button" data-view="cards" aria-pressed="false">Карточки</button>
     </div>
-    <fieldset class="options"><legend></legend><div class="options-list"></div></fieldset>
+    <fieldset class="options" id="variants">
+      <legend>Вид экрана Медкарты</legend>
+      <div class="options-list">
+        <label><input type="radio" name="variant" value="1"><span>Вариант 1</span></label>
+        <label><input type="radio" name="variant" value="2"><span>Вариант 2</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="options" id="options"><legend></legend><div class="options-list"></div></fieldset>
   </aside>
 
   <main>
@@ -26,24 +33,26 @@
           <header class="screen-head">
             <div class="statusbar" aria-hidden="true"><b>10:10</b><img src="./assets/status-right.svg" alt="" width="67" height="12"></div>
             <h2 class="screen-title">Медкарта</h2>
-            <div class="segment" role="group" aria-label="Раздел медкарты">
-              <button type="button" aria-pressed="true">Мои записи</button>
-              <button type="button" aria-pressed="false">Медданные</button>
+            <div class="sections segment" role="group" aria-label="Раздел медкарты">
+              <button type="button" data-section="feed" aria-pressed="true">Мои записи</button>
+              <button type="button" data-section="data" aria-pressed="false">Медданные</button>
             </div>
-            <div class="patients" role="group" aria-label="Чьи записи"></div>
+            <div class="patients" role="group" aria-label="Пациент"></div>
           </header>
           <div class="filters" role="group" aria-label="Тип записи"><div class="filters-row"></div></div>
           <div class="feed"></div>
+          <div class="data" hidden></div>
         </div>
+        <button type="button" class="fab" aria-label="Добавить медданные" hidden></button>
         <div class="tabbar"><nav aria-label="Разделы приложения"></nav></div>
       </div>
     </div>
     <div class="board"></div>
   </main>
 
-  <script src="./icons.js?v=1"></script>
-  <script src="./content.js?v=1"></script>
-  <script src="./cards.js?v=1"></script>
-  <script src="./app.js?v=1"></script>
+  <script src="./icons.js?v=2"></script>
+  <script src="./content.js?v=2"></script>
+  <script src="./cards.js?v=2"></script>
+  <script src="./app.js?v=2"></script>
 </body>
 </html>

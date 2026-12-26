@@ -55,7 +55,8 @@
     }<div class="informer-points informer-points--${i.type}"><p>${esc(text)}</p>${coins(i.points)}</div></div>`;
   };
 
-  const button = (b) => `<button type="button" class="button button--${b.kind || 'primary'}"><span class="button-label">${esc(b.label)}</span>${
+  // Перенос не продвигаем: вместо кнопки чёрная ссылка с шевроном
+  const button = (b) => b.kind === 'text' ? `<button type="button" class="button-text"><span class="link-text">${esc(b.label)}${icon('chevron-20')}</span></button>` : `<button type="button" class="button button--${b.kind || 'primary'}"><span class="button-label">${esc(b.label)}</span>${
     b.points ? `<span class="button-points">${icon('coin-20')}+${b.points}</span>` : ''
   }${b.unread ? `<span class="unread">${b.unread}</span>` : ''}</button>`;
 
@@ -75,12 +76,11 @@
 
   // ——— Состояния ———
   const AGAIN = { label: 'Записаться ещё раз', points: 100 };
-  const AGAIN_SOFT = { ...AGAIN, kind: 'secondary' };
-  const MOVE = { label: 'Перенести запись' };
+  const MOVE = { label: 'Перенести запись', kind: 'text' };
   const REVIEW = { label: 'Оставить отзыв', points: 50, kind: 'secondary' };
 
   const VISIT = {
-    confirmed: { status: ['check', 'Запись подтверждена', 'green'], full: true, price: true, buttons: [MOVE, AGAIN_SOFT] },
+    confirmed: { status: ['check', 'Запись подтверждена', 'green'], full: true, price: true, buttons: [AGAIN, MOVE] },
     visited: { status: ['check', 'Запись подтверждена', 'grey'], price: true, docs: 2, informer: { type: 'given', points: 200 }, buttons: [AGAIN, REVIEW] },
     pending: { status: ['clock', 'Нет подтверждения', 'yellow'], full: true, price: true, buttons: [AGAIN] },
     unconfirmed: { status: ['clock', 'Нет подтверждения', 'grey'], price: true, buttons: [AGAIN] },

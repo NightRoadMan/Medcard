@@ -63,9 +63,7 @@
       visited: extra.needDocument ? { type: 'soon', points: 100, needDocument: true } : { type: 'given', points: extra.points || 200 },
     }[state];
     const buttons = state === 'visited' ? [AGAIN, extra.reviewed ? '' : REVIEW] : [AGAIN];
-    // С врачом ссылка стоит над кнопкой, у услуги под ней: так в макетах
-    const actions = state !== 'confirmed' ? `<div class="stack">${buttons.join('')}</div>`
-      : who.name ? `<div class="stack">${MOVE}${AGAIN}</div>` : `<div class="stack stack--link">${AGAIN}${MOVE}</div>`;
+    if (state === 'confirmed') buttons.unshift(MOVE);
     const made = created(date);
     const visitDay = parse(date);
     const files = outside ? [['узи.jpg', say(shift(visitDay, 0, 620))], ['заключение.jpg', say(shift(visitDay, 0, 621))]]
@@ -78,8 +76,8 @@
           state === 'error' && what('Клиника не приняла запись', 'Приезжать не нужно. Выберите другое время или позвоните в клинику'),
           who.name && `<button type="button" class="doctor-open">${doctor({ photo: who.photo, name: who.name })}${icon('chevron-24', 'card-chevron')}</button>`,
           points && informer(points),
-          !outside && actions,
-        ], state === 'confirmed' ? 'island--links' : ''),
+          !outside && `<div class="stack">${buttons.join('')}</div>`,
+        ]),
         !outside && island([contacts(clinic, link({ phone: clinic.phone })), (before || after) && map(clinic)], 'island--links island--place'),
         (before || after || outside) && documents(files),
         services(),

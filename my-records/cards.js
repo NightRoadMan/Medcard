@@ -80,7 +80,7 @@
   const REVIEW = { label: 'Оставить отзыв', points: 50, kind: 'secondary' };
 
   const VISIT = {
-    confirmed: { status: ['check', 'Запись подтверждена', 'green'], full: true, price: true, buttons: [AGAIN, MOVE] },
+    confirmed: { status: ['check', 'Запись подтверждена', 'green'], full: true, price: true, buttons: [MOVE, AGAIN] },
     visited: { status: ['check', 'Запись подтверждена', 'grey'], price: true, docs: 2, informer: { type: 'given', points: 200 }, buttons: [AGAIN, REVIEW] },
     pending: { status: ['clock', 'Нет подтверждения', 'yellow'], full: true, price: true, buttons: [AGAIN] },
     unconfirmed: { status: ['clock', 'Нет подтверждения', 'grey'], price: true, buttons: [AGAIN] },

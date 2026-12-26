@@ -106,7 +106,7 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .button-points { display: flex; align-items: center; gap: 6px; height: 24px; padding-left: 14px; line-height: 20px; box-shadow: inset 1px 0 #399fae; }
 .button--secondary { color: var(--brand-text); background: var(--brand-tint); }
 .button--secondary .button-points { box-shadow: inset 1px 0 #b8dce2; }
-.button-text { display: flex; align-items: flex-end; justify-content: center; height: 36px; margin-top: -8px; font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap; }
+.button-text { display: flex; align-items: flex-start; align-self: flex-start; height: 36px; margin-bottom: -8px; font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap; }
 .button--telemed { background: var(--telemed); }
 .unread { position: absolute; top: -8px; right: -8px; min-width: 24px; height: 24px; padding: 3px 6px; border: 1px solid #fff; border-radius: 12px; font-size: 14px; line-height: 16px; text-align: center; background: #f77; }
 
@@ -206,7 +206,6 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .details .links { align-items: stretch; }
 .details .links--dark .link > .icon, .details .contacts .link:not(:has(.link-phone)) > .icon { color: var(--text-soft); }
 .stack { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.stack--link { align-items: center; gap: 0; }
 .button--large { height: 56px; padding: 16px; border-radius: 20px; }
 
 .island--place { gap: 8px; }

@@ -8,28 +8,39 @@
   const SCREENS = [['all', 'Все записи'], ['clinic', 'В клинику'], ['labs', 'Анализы'], ['online', 'Онлайн-консультации'], ['single', 'Один пациент'], ['data', 'Медданные']];
   const TYPES = [['visits', 'Очные записи'], ['requests', 'Заявки'], ['telemed', 'Онлайн-консультации'], ['labs', 'Анализы']];
   const FILTERS = [['clinic', 'В клинику', 'service'], ['labs', 'Анализы', 'flask'], ['online', 'Онлайн-консультации', 'chat-filter']];
-  const VIEWS = { phone: SCREENS, cards: TYPES };
+  const DETAILS = window.DETAILS;
+  const DETAIL_TYPES = [['visits', 'Очные записи'], ['telemed', 'Онлайн-консультации'], ['labs', 'Анализы']];
+  const VIEWS = { phone: SCREENS, cards: TYPES, details: DETAIL_TYPES };
 
-  // Адрес хранит вид, экран и вариант Медкарты: #phone/labs, #phone/data/2, #cards/telemed
+  // Адрес хранит вид, экран и вариант Медкарты: #phone/labs, #phone/data/2, #cards/telemed.
+  // Открытая деталька: #phone/all/1/2 (вторая карточка ленты), состояние в «Детальках»: #details/labs/3
   const readHash = () => {
-    const [view, option, variant] = location.hash.slice(1).split('/');
+    const [view, option, third, opened] = location.hash.slice(1).split('/');
     const v = VIEWS[view] ? view : 'phone';
-    return [v, VIEWS[v].some(([id]) => id === option) ? option : VIEWS[v][0][0], variant === '2' ? '2' : '1'];
+    return [v, VIEWS[v].some(([id]) => id === option) ? option : VIEWS[v][0][0], third, Number(opened)];
   };
 
-  const state = { view: 'phone', variant: '1', section: 'feed', cards: 'visits', filter: null, single: false, patient: null };
+  const state = { view: 'phone', variant: '1', section: 'feed', cards: 'visits', filter: null, single: false, patient: null, details: 'visits', shown: 0, open: null };
   const screenId = () => (state.section === 'data' ? 'data' : state.single ? 'single' : state.filter || 'all');
-  const option = () => (state.view === 'phone' ? screenId() : state.cards);
+  const option = () => (state.view === 'phone' ? screenId() : state[state.view]);
   const choose = (id) => {
     if (state.view === 'cards') state.cards = id;
+    else if (state.view === 'details') Object.assign(state, { details: id, shown: 0 });
     else if (id === 'data') Object.assign(state, { section: 'data', single: false });
     else Object.assign(state, { section: 'feed', single: id === 'single', filter: id === 'all' || id === 'single' ? null : id, patient: null });
   };
 
   const openHash = () => {
-    const [view, id, variant] = readHash();
-    state.view = view; choose(id);
-    if (view === 'phone') state.variant = variant;
+    const [view, id, third, opened] = readHash();
+    state.view = view; state.open = null;
+    // Возврат из детальки не сбрасывает выбранного пациента
+    if (option() !== id) choose(id);
+    if (view === 'phone') {
+      state.variant = third === '2' ? '2' : '1';
+      const item = feed[opened - 1];
+      if (item && item[3].source) state.open = opened;
+    }
+    if (view === 'details') state.shown = DETAILS.sets[id][third - 1] ? third - 1 : 0;
   };
 
   const drawControls = () => {
@@ -40,7 +51,7 @@
     const box = $('#options');
     if (box.dataset.for !== state.view) {
       box.dataset.for = state.view;
-      $('legend', box).textContent = state.view === 'phone' ? 'Экран' : 'Тип карточки';
+      $('legend', box).textContent = { phone: 'Экран', cards: 'Тип карточки', details: 'Тип детальки' }[state.view];
       $('.options-list', box).innerHTML = VIEWS[state.view].map(([id, name]) => `<label><input type="radio" name="option" value="${id}"><span>${name}</span></label>`).join('');
     }
     $(`#options input[value="${option()}"]`).checked = true;
@@ -83,7 +94,7 @@
     const items = feed.filter(([, type, who]) => (!state.filter || type === state.filter) && (!state.patient || who === state.patient));
     $('.feed').innerHTML = [['now', 'Актуальное'], ['past', 'История']].map(([group, title]) => {
       const cards = items.filter(([g]) => g === group);
-      return cards.length ? `<section><h2>${title}</h2>${cards.map((i) => render(i[3])).join('')}</section>` : '';
+      return cards.length ? `<section><h2>${title}</h2>${cards.map((i) => render({ ...i[3], open: i[3].source && i[3].details !== false ? feed.indexOf(i) + 1 : null })).join('')}</section>` : '';
     }).join('') || '<p class="feed-empty">Таких записей нет</p>';
   };
 
@@ -91,6 +102,30 @@
     $('.data').innerHTML = `<button type="button" class="search">${icon('search')}<span>Поиск по медданным</span></button><div class="tiles">${
       C.data.map(([img, title, notes]) => `<button type="button" class="tile"><img src="./assets/meddata/${img}.webp" alt="" width="56" height="56"><span class="tile-title">${title}</span><span class="tile-note">${notes[patientId()]}</span></button>`).join('')
     }</div>`;
+  };
+
+  const drawOpened = () => {
+    const box = $('.stage .details');
+    box.hidden = !state.open;
+    if (!state.open) { box.innerHTML = ''; return; }
+    const [, , who, card] = feed[state.open - 1];
+    box.innerHTML = DETAILS.render(card, C.people[who], { points: card.informer && card.informer.points, docs: card.docs, reviewed: card.buttons && card.buttons.length < 2 });
+  };
+
+  const drawDetails = () => {
+    const list = DETAILS.sets[state.details];
+    $('.board').innerHTML = `<div class="state-picker" role="group" aria-label="Состояние">${list.map(([name], i) => `<button type="button" data-shown="${i}" aria-pressed="${i === state.shown}">${name}</button>`).join('')}</div>
+      <section><h2>${DETAIL_TYPES.find(([id]) => id === state.details)[1]}</h2><div class="board-grid">${
+        list.map(([name, card, extra], i) => `<figure${i === state.shown ? ' data-on' : ''}><figcaption>${name}</figcaption><article class="details">${DETAILS.render(card, C.people.alexandra, extra)}</article></figure>`).join('')
+      }</div></section>`;
+    const on = $('.state-picker [aria-pressed="true"]');
+    on.parentNode.scrollLeft = on.offsetLeft - (innerWidth - on.offsetWidth) / 2;
+  };
+
+  // На широком экране видны все состояния сразу: чип прокручивает к нужному
+  const toShown = () => {
+    if (state.view !== 'details' || matchMedia('(max-width: 899px)').matches) return;
+    scrollTo(0, state.shown ? $('.board [data-on]').getBoundingClientRect().top + scrollY - $('.state-picker').offsetHeight - 8 : 0);
   };
 
   const drawCards = () => {
@@ -102,21 +137,26 @@
   const toTop = () => { $('.screen-scroll').scrollTop = 0; if (matchMedia('(max-width: 899px)').matches && state.view === 'phone') return; scrollTo(0, 0); };
   const draw = () => {
     drawControls();
+    $('.board').classList.toggle('board--details', state.view === 'details');
     if (state.view === 'cards') drawCards();
+    else if (state.view === 'details') drawDetails();
     else {
       drawSections(); drawPatients();
       if (state.section === 'data') drawData(); else { drawFilters(); drawFeed(); }
+      drawOpened();
     }
-    const hash = `#${state.view}/${option()}${state.view === 'phone' && state.variant === '2' ? '/2' : ''}`;
+    const tail = state.view === 'details' ? (state.shown ? `/${state.shown + 1}` : '')
+      : state.view === 'phone' ? (state.open ? `/${state.variant}/${state.open}` : state.variant === '2' ? '/2' : '') : '';
+    const hash = `#${state.view}/${option()}${tail}`;
     if (location.hash !== hash) history.replaceState(null, '', hash);
   };
 
   $('.view-switch').addEventListener('click', (e) => {
     const b = e.target.closest('button');
-    if (b) { state.view = b.dataset.view; draw(); toTop(); }
+    if (b) { state.view = b.dataset.view; state.open = null; draw(); toTop(); }
   });
-  $('#variants').addEventListener('change', (e) => { state.variant = e.target.value; draw(); toTop(); });
-  $('#options').addEventListener('change', (e) => { choose(e.target.value); draw(); toTop(); });
+  $('#variants').addEventListener('change', (e) => { state.variant = e.target.value; state.open = null; draw(); toTop(); });
+  $('#options').addEventListener('change', (e) => { state.open = null; choose(e.target.value); draw(); toTop(); });
   $('.sections').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -133,11 +173,41 @@
     const b = e.target.closest('[data-patient]');
     if (b && !state.single) { state.patient = b.dataset.patient || null; draw(); }
   });
-  addEventListener('hashchange', () => { openHash(); draw(); });
+  // Деталька открывается поверх ленты. Кнопка «Назад» в браузере и в экране ведут в то же место ленты
+  let back = null;
+  const scroller = () => $('.screen-scroll');
+  $('.feed').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-open]');
+    if (!b) return;
+    back = { top: scroller().scrollTop, page: scrollY, open: b.dataset.open };
+    state.open = Number(b.dataset.open);
+    history.pushState(null, '', `#phone/${screenId()}/${state.variant}/${state.open}`);
+    draw();
+    scroller().scrollTop = 0;
+    if (scrollY > $('.stage').offsetTop) scrollTo(0, $('.stage').offsetTop);
+    $('.stage .back').focus({ preventScroll: true });
+  });
+  $('.stage .details').addEventListener('click', (e) => {
+    if (!e.target.closest('.back')) return;
+    if (back) history.back(); else { state.open = null; draw(); toTop(); }
+  });
+  $('.board').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-shown]');
+    if (b) { state.shown = Number(b.dataset.shown); draw(); toShown(); }
+  });
+  addEventListener('popstate', () => {
+    const was = state.open;
+    openHash(); draw(); toShown();
+    if (!was || state.open || !back) return;
+    scroller().scrollTop = back.top; scrollTo(0, back.page);
+    const b = $(`[data-open="${back.open}"]`);
+    if (b) b.focus({ preventScroll: true });
+    back = null;
+  });
 
   $('.tabbar nav').innerHTML = [['home', 'Главная'], ['records', 'Мои записи'], ['chat', 'Онлайн-<br>консультации'], ['tracker', 'Трекер<br>здоровья'], ['profile', 'Профиль']]
     .map(([id, name]) => `<button type="button" class="tab tab--${id}"${id === 'records' ? ' aria-current="page"' : ''}>${icon(`tab-${id}`)}<span>${name}</span></button>`).join('');
 
   $('.fab').innerHTML = icon('plus-24');
-  openHash(); draw();
+  openHash(); draw(); toShown();
 })();

@@ -11,7 +11,7 @@
 
   const state = (c) => `<div class="card-state">${status(c.status)}<span class="card-marks">${
     c.docs ? `<span class="docs" aria-label="Документов: ${c.docs}">${icon('paperclip')}${c.docs}</span>` : ''
-  }${c.details === false ? '' : icon('chevron-24', 'card-chevron')}</span></div>`;
+  }${c.details === false ? '' : c.open ? `<button type="button" class="card-open" data-open="${c.open}" aria-label="Открыть детали">${icon('chevron-24', 'card-chevron')}</button>` : icon('chevron-24', 'card-chevron')}</span></div>`;
 
   const price = (p) => `<div class="price price--${p.type || 'plain'}"><span class="price-now">${esc(p.now)}</span>${
     p.old ? `<s class="price-old">${esc(p.old)}</s>` : ''
@@ -56,7 +56,7 @@
   };
 
   // Перенос не продвигаем: вместо кнопки чёрная ссылка с шевроном
-  const button = (b) => b.kind === 'text' ? `<button type="button" class="button-text"><span class="link-text">${esc(b.label)}${icon('chevron-20')}</span></button>` : `<button type="button" class="button button--${b.kind || 'primary'}"><span class="button-label">${esc(b.label)}</span>${
+  const button = (b) => b.kind === 'text' ? `<button type="button" class="button-text"><span class="link-text">${esc(b.label)}${icon('chevron-20')}</span></button>` : `<button type="button" class="button button--${b.kind || 'primary'}${b.large ? ' button--large' : ''}"><span class="button-label">${esc(b.label)}</span>${
     b.points ? `<span class="button-points">${icon('coin-20')}+${b.points}</span>` : ''
   }${b.unread ? `<span class="unread">${b.unread}</span>` : ''}</button>`;
 
@@ -111,7 +111,8 @@
     if (phone) card.links = [{ phone: clinic.phone }];
     return { ...card, ...extra };
   };
-  const visit = (state, who, clinic, date, extra) => booking(VISIT[state], who, clinic, date, extra);
+  // source — из чего собрана карточка: по нему же собирается деталька
+  const visit = (state, who, clinic, date, extra) => ({ ...booking(VISIT[state], who, clinic, date, extra), source: { type: 'visits', state, who, clinic, date } });
   const request = (state, who, clinic, date, extra) => booking(
     { ...REQUEST[state], buttons: [AGAIN] }, who, clinic, date,
     { ...(REQUEST[state].full ? { datePrefix: 'Предварительно:' } : {}), ...extra },
@@ -138,24 +139,24 @@
     if (state === 'slot') card.status = ['clock', when, 'purple'];
     if (dated) card.date = when;
     if (hasDoctor) card.doctor = doc;
-    return { ...card, ...extra };
+    return { ...card, ...extra, ...(dated ? { source: { type: 'telemed', state, who: doc, date: when } } : {}) };
   };
 
-  const REPEAT = { label: 'Повторить заказ' };
+  const REPEAT = { label: 'Заказать ещё раз' };
   const REPEAT_SOFT = { ...REPEAT, kind: 'secondary' };
   const RESULTS = { label: 'Посмотреть результаты' };
   const LAB = {
-    creating: { status: ['clock', 'Оформляем заказ', 'teal'], text: 'Оплата прошла. Дождитесь подтверждения лаборатории перед визитом' },
+    creating: { status: ['clock', 'Оформляем заказ', 'yellow'], text: 'Оплата прошла. Дождитесь подтверждения лаборатории перед визитом' },
     waiting: { status: ['check', 'Ожидает сдачи', 'green'], full: true },
-    working: { status: ['clock', 'Анализы в работе', 'teal'] },
-    partial: { status: ['clock', 'Часть результатов готова', 'teal'], docs: 2, strong: () => 'Готово 2 из 3 · ещё 1 в работе', buttons: [RESULTS] },
-    ready: { status: ['check', 'Результаты готовы', 'green'], docs: 3, buttons: [RESULTS, REPEAT_SOFT] },
-    done: { status: ['check', 'Заказ выполнен', 'green'], text: 'Результаты можно получить в лаборатории', links: ['how', 'support'], buttons: [REPEAT] },
-    incomplete: { status: ['check', 'Заказ выполнен частично', 'yellow'], docs: 2, strong: () => 'Выполнено 2 из 3 · Возврат начат', buttons: [RESULTS, REPEAT_SOFT] },
-    expired: { status: ['block', 'Срок сдачи истёк', 'red'], strong: (o) => `Возврат начат · ${o.price} на карту •• 4417`, buttons: [REPEAT] },
-    cancelling: { status: ['clock', 'Отменяем заказ', 'teal'], refund: true },
-    cancelled: { status: ['block', 'Заказ отменён', 'grey'], strong: (o) => `Возврат начат · ${o.price} на карту •• 4417`, buttons: [REPEAT] },
-    rejected: { status: ['block', 'Лаборатория не приняла заказ', 'red'], strong: (o) => `Возврат начат · ${o.price} на карту •• 4417`, buttons: [REPEAT] },
+    working: { status: ['clock', 'Анализы в работе', 'green'] },
+    partial: { status: ['clock', 'Часть результатов готова', 'green'], docs: 2, strong: () => 'Готово 2 из 3 · ещё 1 в работе', buttons: [RESULTS] },
+    ready: { status: ['check', 'Результаты готовы', 'grey'], docs: 3, buttons: [RESULTS, REPEAT_SOFT] },
+    done: { status: ['check', 'Заказ выполнен', 'grey'], text: 'Результаты можно получить в лаборатории', links: ['how', 'support'], buttons: [REPEAT] },
+    incomplete: { status: ['check', 'Заказ выполнен частично', 'grey'], docs: 2, strong: (o) => `Выполнено 2 из 3 · вернули ${o.last}`, buttons: [RESULTS, REPEAT_SOFT] },
+    expired: { status: ['block', 'Срок сдачи истёк', 'grey'], strong: (o) => `Вернули ${o.price} на карту •• 4417`, buttons: [REPEAT] },
+    cancelling: { status: ['clock', 'Отменяем заказ', 'yellow'], refund: true },
+    cancelled: { status: ['block', 'Заказ отменён', 'grey'], strong: (o) => `Вернули ${o.price} на карту •• 4417`, buttons: [REPEAT] },
+    rejected: { status: ['block', 'Лаборатория не приняла заказ', 'red'], strong: (o) => `Вернули ${o.price} на карту •• 4417`, buttons: [REPEAT] },
   };
   // extra.strong заменяет чёрную строку под датой, extra.returned добавляет строку с монетой
   const lab = (state, order, office, date, extra = {}) => {
@@ -171,7 +172,7 @@
       card.links = null;
       card.place = { name: office.name, address: office.address, links: [{ hours: office.hours }, 'map', 'prep', 'support'] };
     }
-    return { ...card, ...rest };
+    return { ...card, ...rest, source: { type: 'labs', state, who: order, clinic: office, date } };
   };
 
   // ——— Все карточки по типам. Содержание берётся из content.js по кругу ———
@@ -249,7 +250,7 @@
         ['Все состояния', Object.entries(telemedNames).map(([s, name]) => [name, telemed(s, tele(), s === 'slot' ? C.slot : C.online, s === 'searching' ? { title: 'Онлайн-консультация дерматолога' } : {})])],
         ['Частные случаи', [
           ['Куплена без слота, прогноз', telemed('slot', tele(), SOON, { note: 'Врач подключится после завершения опроса' })],
-          ['Слот заняли, нужно выбрать время', telemed('slot', tele(), 'На смене завтра с 08:00', { note: 'Начните опрос и выберите новое удобное время подключения врача' })],
+          ['Слот заняли, нужно выбрать время', telemed('slot', tele(), 'На смене завтра с 08:00', { status: ['clock', 'На смене завтра с 08:00', 'red'], note: 'Начните опрос и выберите новое удобное время подключения врача' })],
           ['Врач выбран на слот', telemed('slot', tele(), C.slot, { note: null, buttons: [CHAT] })],
         ]],
       ],
@@ -260,7 +261,7 @@
           ['Списаны баллы', labCard('working', (o) => ({ price: discount(o.price, 'points') }))],
           ['Начислены баллы за заказ', labCard('ready', { informer: { type: 'given', text: 'За этот заказ вам начислены баллы', points: 150 } })],
           ['Длинный список анализов', labCard('ready', {}, C.longOrder)],
-          ['Нет данных по каждому анализу', labCard('incomplete', { strong: 'Возврат начат' })],
+          ['Нет данных по каждому анализу', labCard('incomplete', (o) => ({ strong: `Вернули ${o.last} на карту •• 4417` }))],
           ['Возврат ещё не запущен', labCard('expired', { strong: null })],
           ['Вернули деньги и баллы', labCard('cancelled', (o) => ({ strong: `Вернули ${o.price} на карту •• 4417`, returned: '500 баллов вернулись на баланс', price: discount(o.price, 'points') }))],
         ]],
@@ -268,5 +269,5 @@
     };
   };
 
-  window.CARDS = { render, icon, visit, request, telemed, lab, sets, buttons: { AGAIN, REVIEW } };
+  window.CARDS = { render, icon, parts: { esc, status, price, doctor, link, informer, button }, states: { VISIT, TELEMED, LAB }, visit, request, telemed, lab, sets, buttons: { AGAIN, REVIEW } };
 })();

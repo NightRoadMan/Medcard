@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#ffffff">
   <title>Мои записи — прототип НаПоправку</title>
   <link rel="preload" href="./assets/montserrat-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=4">
+  <link rel="stylesheet" href="./styles.css?v=5">
 </head>
 <body data-view="phone">
   <aside class="panel">
@@ -15,6 +15,7 @@
     <div class="view-switch segment" role="group" aria-label="Вид прототипа">
       <button type="button" data-view="phone" aria-pressed="true">Телефон</button>
       <button type="button" data-view="cards" aria-pressed="false">Карточки</button>
+      <button type="button" data-view="details" aria-pressed="false">Детальки</button>
     </div>
     <fieldset class="options" id="variants">
       <legend>Вид экрана Медкарты</legend>
@@ -42,6 +43,7 @@
           <div class="filters" role="group" aria-label="Тип записи"><div class="filters-row"></div></div>
           <div class="feed"></div>
           <div class="data" hidden></div>
+          <article class="details" hidden></article>
         </div>
         <button type="button" class="fab" aria-label="Добавить медданные" hidden></button>
         <div class="tabbar"><nav aria-label="Разделы приложения"></nav></div>
@@ -50,9 +52,10 @@
     <div class="board"></div>
   </main>
 
-  <script src="./icons.js?v=4"></script>
-  <script src="./content.js?v=4"></script>
-  <script src="./cards.js?v=4"></script>
-  <script src="./app.js?v=4"></script>
+  <script src="./icons.js?v=5"></script>
+  <script src="./content.js?v=5"></script>
+  <script src="./cards.js?v=5"></script>
+  <script src="./details.js?v=5"></script>
+  <script src="./app.js?v=5"></script>
 </body>
 </html>

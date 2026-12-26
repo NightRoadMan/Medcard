@@ -141,7 +141,6 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 [data-variant="2"] .sections { gap: 16px; border-radius: 0; background: none; }
 [data-variant="2"] .sections button { flex: none; height: 28px; border-radius: 0; font-size: 22px; font-weight: 700; line-height: 28px; white-space: nowrap; color: var(--text-light); background: none; box-shadow: none; }
 [data-variant="2"] .sections button[aria-pressed="true"] { color: var(--text); }
-[data-variant="2"][data-section="feed"] .patients { margin-top: 16px; }
 
 .filters { overflow-x: auto; scrollbar-width: none; }
 .filters::-webkit-scrollbar { display: none; }

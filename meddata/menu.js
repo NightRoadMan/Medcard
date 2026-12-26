@@ -72,7 +72,7 @@ const paths = {
 function icon(key, size = 20) {
   return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
 }
-const avatar = p => p.avatar ? `<img class="face" alt="" src="../assets/np-avatars/${p.avatar}">` : `<span class="face">${p.name[0]}</span>`;
+const avatar = p => p.avatar ? `<img class="face" alt="" src="../archive/assets/np-avatars/${p.avatar}">` : `<span class="face">${p.name[0]}</span>`;
 const plus = '<img src="art/plus.svg" alt="">';
 const glass = '<img src="art/search.svg" alt="">';
 
@@ -107,10 +107,10 @@ function createExample(variant, name) {
   frame.innerHTML = `
     <a class="enlarge" href="#${variant}" title="Открыть отдельно"><span>0${variant}</span>${name}${icon('expand',18)}</a>
     <div class="phone">
-      <div class="status" aria-hidden="true"><b>10:10</b><img src="../assets/status-right.svg" alt=""></div>
+      <div class="status" aria-hidden="true"><b>10:10</b><img src="../archive/assets/status-right.svg" alt=""></div>
       <div class="scroll"><header></header><div class="body"></div></div>
       <nav class="dock" aria-label="Главные разделы">${Object.entries(labels).map(([id,title]) =>
-        `<button data-nav="${id}" ${id === 'records' ? 'aria-current="page"' : ''}><img alt="" src="../assets/tab-${id}.svg"><span>${title}</span></button>`).join('')}</nav>
+        `<button data-nav="${id}" ${id === 'records' ? 'aria-current="page"' : ''}><img alt="" src="../archive/assets/tab-${id}.svg"><span>${title}</span></button>`).join('')}</nav>
       <div class="shade" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="heading-${variant}"></div></div>
       <div class="notice" role="status" hidden></div>
     </div>`;

@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Варианты шапки «Моих записей» — НаПоправку</title>
-  <link rel="stylesheet" href="./semantic-colors.css">
+  <link rel="stylesheet" href="./archive/semantic-colors.css">
   <style>
     @font-face {
       font-family: Montserrat;
-      src: url("./assets/montserrat-cyrillic.woff2") format("woff2");
+      src: url("./archive/assets/montserrat-cyrillic.woff2") format("woff2");
       font-weight: 100 900;
       font-display: swap;
       unicode-range: U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
     }
     @font-face {
       font-family: Montserrat;
-      src: url("./assets/montserrat-latin.woff2") format("woff2");
+      src: url("./archive/assets/montserrat-latin.woff2") format("woff2");
       font-weight: 100 900;
       font-display: swap;
       unicode-range: U+0000-00FF,U+2000-206F,U+20BD,U+2190-21FF;
@@ -338,7 +338,7 @@
       { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]
     ));
     const icon = (name) => `<svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#${name}"></use></svg>`;
-    const avatar = (profile) => `<img class="avatar" src="./assets/np-avatars/${profile.avatar}" alt="">`;
+    const avatar = (profile) => `<img class="avatar" src="./archive/assets/np-avatars/${profile.avatar}" alt="">`;
     const button = (action, label, attributes = '') => `<button type="button" data-action="${action}" ${attributes}>${label}</button>`;
 
     class HeaderDemo {
@@ -353,11 +353,11 @@
 
         device.innerHTML = `
           <div class="device-frame">
-            <div class="status-bar" aria-hidden="true"><span>10:10</span><img src="./assets/status-right.svg" alt=""></div>
+            <div class="status-bar" aria-hidden="true"><span>10:10</span><img src="./archive/assets/status-right.svg" alt=""></div>
             <div class="phone-scroll"></div>
             <div class="phone-nav" aria-hidden="true">
               ${[['home', 'Главная'], ['records', 'Мои записи'], ['chat', 'Онлайн-<br>консультации'], ['tracker', 'Трекер<br>здоровья'], ['profile', 'Профиль']]
-                .map(([key, label]) => `<div class="phone-nav-item${key === 'records' ? ' active' : ''}"><img src="./assets/tab-${key}.svg" alt=""><span>${label}</span></div>`).join('')}
+                .map(([key, label]) => `<div class="phone-nav-item${key === 'records' ? ' active' : ''}"><img src="./archive/assets/tab-${key}.svg" alt=""><span>${label}</span></div>`).join('')}
             </div>
           </div>
           <div class="overlay" data-action="close" hidden></div>

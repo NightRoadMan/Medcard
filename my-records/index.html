@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffffff">
+  <title>Мои записи — прототип НаПоправку</title>
+  <link rel="preload" href="./assets/montserrat-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css?v=1">
+</head>
+<body data-view="phone">
+  <aside class="panel">
+    <h1>Мои записи</h1>
+    <div class="view-switch segment" role="group" aria-label="Вид прототипа">
+      <button type="button" data-view="phone" aria-pressed="true">Телефон</button>
+      <button type="button" data-view="cards" aria-pressed="false">Карточки</button>
+    </div>
+    <fieldset class="options"><legend></legend><div class="options-list"></div></fieldset>
+  </aside>
+
+  <main>
+    <div class="stage">
+      <div class="screen">
+        <div class="screen-scroll">
+          <header class="screen-head">
+            <div class="statusbar" aria-hidden="true"><b>10:10</b><img src="./assets/status-right.svg" alt="" width="67" height="12"></div>
+            <h2 class="screen-title">Медкарта</h2>
+            <div class="segment" role="group" aria-label="Раздел медкарты">
+              <button type="button" aria-pressed="true">Мои записи</button>
+              <button type="button" aria-pressed="false">Медданные</button>
+            </div>
+            <div class="patients" role="group" aria-label="Чьи записи"></div>
+          </header>
+          <div class="filters" role="group" aria-label="Тип записи"><div class="filters-row"></div></div>
+          <div class="feed"></div>
+        </div>
+        <div class="tabbar"><nav aria-label="Разделы приложения"></nav></div>
+      </div>
+    </div>
+    <div class="board"></div>
+  </main>
+
+  <script src="./icons.js?v=1"></script>
+  <script src="./content.js?v=1"></script>
+  <script src="./cards.js?v=1"></script>
+  <script src="./app.js?v=1"></script>
+</body>
+</html>

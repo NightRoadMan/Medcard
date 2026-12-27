@@ -315,6 +315,10 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
   .screen, .board .details { border-radius: 44px; box-shadow: 0 0 0 10px #0d0d0d; }
   .board--details .board-grid { gap: 48px 44px; padding: 0 10px 10px; }
   .board--details figcaption { margin: 0 -10px 18px; }
+  /* Одна деталька стоит по центру, её тип и состояние уже выбраны в панели и на чипе */
+  .board--details.board--one .board-grid { grid-template-columns: 402px; justify-content: center; }
+  .board--details.board--one figcaption { text-align: center; }
+  .board--details.board--one > section > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
 @media (max-width: 899px) {

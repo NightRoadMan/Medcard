@@ -154,7 +154,7 @@
     if (state.profile) { box.innerHTML = PATIENT.screens[state.profile](patientId()); return; }
     if (!state.open) { box.innerHTML = ''; return; }
     const [, , who, card] = feed[state.open - 1];
-    box.innerHTML = DETAILS.render(card, C.people[owner(who)], { points: card.informer && card.informer.points, docs: card.docs, reviewed: card.buttons && card.buttons.length < 2 });
+    box.innerHTML = DETAILS.render(card, C.people[owner(who)], { points: card.informer && card.informer.points, reviewed: card.buttons && card.buttons.length < 2 });
   };
 
   const drawDetails = () => {

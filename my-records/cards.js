@@ -125,7 +125,7 @@
   const SURVEY = { label: 'Пройдите опрос, чтобы начать', kind: 'telemed' };
   const HISTORY = { label: 'Открыть историю чата', kind: 'telemed' };
   const SOON = 'Подключится через 40–50 минут';
-  // Деталька есть только у завершённых консультаций, у остальных нет и шеврона
+  // Деталька есть только у завершённых консультаций, у остальных нет и шеврона. Документов у телемеда не бывает, скрепки тоже
   const TELEMED = {
     slot: { details: false, status: ['clock', null, 'purple'], doctor: true, note: 'Чтобы врач подключился в выбранное время, пройдите опрос по здоровью', buttons: [SURVEY] },
     survey: { details: false, status: ['clock', 'Прохождение опроса', 'purple'], text: 'Врач подключится после завершения опроса', buttons: [{ ...CHAT, unread: 2 }] },
@@ -133,7 +133,7 @@
     waiting: { details: false, status: ['clock', SOON, 'purple'], doctor: true, buttons: [CHAT] },
     active: { details: false, status: ['chat', 'Идёт консультация', 'green'], doctor: true, dated: true, buttons: [{ ...CHAT, unread: 2 }] },
     preparing: { status: ['clock', 'Медзаключение готовится', 'green'], doctor: true, dated: true, buttons: [HISTORY] },
-    ready: { status: ['check', 'Консультация завершена', 'grey'], doctor: true, dated: true, docs: 1, buttons: [{ label: 'Посмотреть медзаключение', kind: 'telemed' }] },
+    ready: { status: ['check', 'Консультация завершена', 'grey'], doctor: true, dated: true, buttons: [{ label: 'Посмотреть медзаключение', kind: 'telemed' }] },
     done: { status: ['check', 'Консультация завершена', 'grey'], doctor: true, dated: true, buttons: [HISTORY] },
   };
   const telemed = (state, doc, when, extra = {}) => {
@@ -148,6 +148,7 @@
   const REPEAT = { label: 'Заказать ещё раз' };
   const REPEAT_SOFT = { ...REPEAT, kind: 'secondary' };
   const RESULTS = { label: 'Посмотреть результаты' };
+  // docs — сколько бланков пришло, по одному на готовый анализ: столько же файлов в детальке
   const LAB = {
     creating: { status: ['clock', 'Оформляем заказ', 'yellow'], text: 'Оплата прошла. Дождитесь подтверждения лаборатории перед визитом' },
     waiting: { status: ['check', 'Ожидает сдачи', 'green'], full: true },
@@ -263,7 +264,7 @@
           ['Последний день сдачи', labCard('waiting', { date: `Заказ от ${C.lastDayOrder}`, strong: 'Сдать можно сегодня' })],
           ['Списаны баллы', labCard('working', (o) => ({ price: discount(o.price, 'points') }))],
           ['Начислены баллы за заказ', labCard('ready', { informer: { type: 'given', text: 'За этот заказ вам начислены баллы', points: 150 } })],
-          ['Длинный список анализов', labCard('ready', {}, C.longOrder)],
+          ['Длинный список анализов', labCard('ready', { docs: 5 }, C.longOrder)],
           ['Нет данных по каждому анализу', labCard('incomplete', (o) => ({ strong: `Вернули ${o.last} на карту •• 4417` }))],
           ['Возврат ещё не запущен', labCard('expired', { strong: null })],
           ['Вернули деньги и баллы', labCard('cancelled', (o) => ({ strong: `Вернули ${o.price} на карту •• 4417`, returned: '500 баллов вернулись на баланс', price: discount(o.price, 'points') }))],

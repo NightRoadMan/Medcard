@@ -21,10 +21,16 @@
   const contacts = (p, links, extra = '') => `<div class="contacts"><button type="button" class="place-open"><span class="place-name">${esc(p.name)}</span>${icon('chevron-24', 'card-chevron')}</button><div class="place"><p>${esc(p.address)}</p><p class="metro${p.line === 1 ? ' metro--red' : ''}"><i></i>${esc(p.metro)}<span>${esc(p.distance)}</span></p></div>${links}${extra}</div>`;
   const map = (p) => `<div class="route"><img src="./assets/maps/${p.map}.webp" alt="Карта: ${esc(p.address)}" width="370" height="132" loading="lazy">${row('route', 'Построить маршрут')}</div>`;
 
-  const documents = (files) => island([
+  const files = (list, action) => `<ul class="files">${list.map(([name, date]) => `<li>${icon(name.endsWith('.pdf') ? 'file-pdf' : 'file-jpeg')}<div><p>${esc(name)}</p><p class="line">${esc(date)}</p></div>${action(name)}</li>`).join('')}</ul>`;
+  const documents = (list) => island([
     `<div class="docs-head"><h4>Документы</h4><p class="what-note">JPEG или PNG</p></div>`,
-    files.length ? `<ul class="files">${files.map(([name, date]) => `<li>${icon('file-jpeg')}<div><p>${esc(name)}</p><p class="line">${esc(date)}</p></div><button type="button" aria-label="Удалить ${esc(name)}">${icon('trash')}</button></li>`).join('')}</ul>` : '',
+    list.length ? files(list, (name) => `<button type="button" aria-label="Удалить ${esc(name)}">${icon('trash')}</button>`) : '',
     row(null, 'Добавить'),
+  ], 'island--links island--docs');
+  // Бланки присылает лаборатория: их можно открыть, но не добавить и не удалить
+  const forms = (list) => island([
+    `<div class="docs-head"><h4>Документы</h4><p class="what-note">Оригиналы бланков</p></div>`,
+    files(list, () => icon('chevron-24', 'card-chevron')),
   ], 'island--links island--docs');
 
   const services = () => island([
@@ -68,8 +74,8 @@
     if (state === 'confirmed') buttons.unshift(MOVE);
     const made = created(date);
     const visitDay = parse(date);
-    const files = outside ? [['узи.jpg', say(shift(visitDay, 0, 620))], ['заключение.jpg', say(shift(visitDay, 0, 621))]]
-      : state === 'visited' && !extra.needDocument ? [['заключение.jpg', say(shift(visitDay, 0, 65))], ['чек.jpg', say(shift(visitDay, 0, 67))]].slice(0, extra.docs || 2) : [];
+    const attached = (outside ? [['узи.jpg', say(shift(visitDay, 0, 620))], ['заключение.jpg', say(shift(visitDay, 0, 621))]]
+      : [['заключение.jpg', say(shift(visitDay, 0, 65))], ['чек.jpg', say(shift(visitDay, 0, 67))]]).slice(0, extra.docs);
     return {
       title: 'Детали записи', date,
       body: [
@@ -81,7 +87,7 @@
           !outside && `<div class="stack">${buttons.join('')}</div>`,
         ]),
         !outside && island([contacts(clinic, link({ phone: clinic.phone })), (before || after) && map(clinic)], 'island--links island--place'),
-        (before || after || outside) && documents(files),
+        (before || after || outside) && documents(attached),
         services(),
         about([['Пациент:', person], ...(outside ? [] : [['Запись:', `от ${say(made)}`], ['ID записи:', number(made), true]])]),
       ],
@@ -174,6 +180,7 @@
     const passport = `<p class="passport">${icon('info-16')}Не забудьте взять с собой паспорт<img src="./assets/details/passport.webp" alt="" width="47" height="59"></p>`;
     const place = island([contacts(clinic, link({ hours: clinic.hours }), before ? passport : ''), map(clinic)], `island--links island--place${before ? ' island--passport' : ''}`);
     const made = shift(parse(date), 0, (order.sum % 540) + 20);
+    const results = order.tests.slice(0, extra.docs).map(([name], i) => [`${name}.pdf`, say(shift(parse(date), i ? 2 : 1, i ? 95 : 370))]);
     return {
       title: 'Детали заказа', date: `Заказ от ${date.replace(/ \d{4}$/, '')}`,
       body: [
@@ -185,7 +192,7 @@
           S.again && REORDER,
         ], S.again ? '' : 'island--links'),
         before && `<button type="button" class="island prep"><img src="./assets/meddata/labs.webp" alt="" width="48" height="48"><span><b>Подготовка к анализам</b><small>Чтобы результаты были точными</small></span>${icon('chevron-24')}</button>`,
-        ...(before ? [place, composition] : [composition, place]),
+        ...(before ? [place, composition] : [composition, results.length && forms(results), place]),
         about([['Пациент:', person], ['Заказ:', `от ${say(made)}`], ['ID заказа:', number(made), true]]),
       ],
     };
@@ -193,9 +200,10 @@
 
   const KINDS = { visits, requests, telemed, labs };
   const header = (title, note) => `<header class="details-head"><div class="statusbar" aria-hidden="true"><b>10:10</b><img src="./assets/status-right.svg" alt="" width="67" height="12"></div><div class="toolbar"><button type="button" class="back" aria-label="Назад">${icon('chevron-left')}</button><div><h2>${title}</h2><p>${esc(note)}</p></div></div></header>`;
+  // Файлов в детальке столько же, сколько показывает скрепка на карточке.
   // extra — отличия экрана, person — полное имя пациента
   const render = (card, person, extra = {}) => {
-    const d = KINDS[card.source.type](card.source, person, extra);
+    const d = KINDS[card.source.type](card.source, person, { ...extra, docs: card.docs || 0 });
     return `${header(d.title, d.date)}${d.body.filter(Boolean).join('')}<div class="home-indicator" aria-hidden="true"></div>`;
   };
 

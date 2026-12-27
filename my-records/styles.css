@@ -282,12 +282,14 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .profile > div { flex: 1; min-width: 0; }
 .profile .what-note { margin-top: 4px; }
 .profile-edit { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: -10px; color: var(--brand-text); }
-.island--profile { gap: 4px; padding-bottom: 4px; }
-.profile-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 0; }
+.island--profile { gap: 4px; padding-block: 4px; }
+.profile-row { display: flex; align-items: center; gap: 12px; min-height: 52px; }
 .profile-row > .icon:first-child { color: var(--brand-text); }
-.profile-row > span { flex: 1; min-width: 0; }
+.profile-row > b { flex: 1; min-width: 0; }
+.profile-count { margin-right: -8px; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--negative); }
+.profile-count--full { color: #4e9b4d; }
 .profile-row b, .option b { display: block; font-size: 15px; font-weight: 500; line-height: 18px; }
-.profile-row small, .option small { display: block; margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--text-soft); }
+.option small { display: block; margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--text-soft); }
 .option-note { margin-top: 4px; }
 .option { display: flex; flex-direction: column; gap: 8px; }
 .option label { display: flex; align-items: flex-start; gap: 12px; min-height: 24px; cursor: pointer; }

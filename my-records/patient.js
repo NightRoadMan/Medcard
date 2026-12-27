@@ -5,31 +5,23 @@
   const { header } = window.DETAILS;
   const C = window.CONTENT;
 
-  const allergyText = (allergy) => {
-    const texts = C.allergens.filter(([id]) => id in allergy).map(([id, name]) => allergy[id] || name);
-    return texts.map((t, i) => (i ? t[0].toLowerCase() + t.slice(1) : t)).join(', ');
-  };
   const sections = (id) => {
     const p = C.profiles[id];
-    const answers = { ...p.answers, allergy: allergyText(p.allergy) };
-    return C.sections.filter(([key]) => !p.skip.includes(key)).map(([key, name, ic]) => ({ key, name, ic, answer: answers[key], partial: p.partial[key] }));
+    const filled = { ...p.filled, allergy: Object.keys(p.allergy).length ? 1 : 0 };
+    return C.sections.filter(([key]) => !p.skip.includes(key)).map(([key, name, ic, total]) => ({ key, name, ic, total, filled: filled[key] || 0 }));
   };
+  const isFull = (s) => s.filled === s.total;
   const note = (id) => {
     const list = sections(id);
-    return `Заполнено ${list.filter((s) => s.answer).length} из ${list.length}`;
+    return `Заполнено ${list.filter(isFull).length} из ${list.length}`;
   };
 
-  const row = (s) => {
-    const text = s.answer || s.partial;
-    return `<button type="button" class="profile-row"${s.key === 'allergy' ? ' data-profile="allergy"' : ''}>${icon(`p-${s.ic}`)}<span><b>${s.name}</b>${text ? `<small>${esc(text)}</small>` : ''}</span>${icon('chevron-24', 'card-chevron')}</button>`;
-  };
-  const group = (title, list) => (list.length ? `<section class="island island--profile"><h4>${title}</h4>${list.map(row).join('')}</section>` : '');
+  const row = (s) => `<button type="button" class="profile-row"${s.key === 'allergy' ? ' data-profile="allergy"' : ''}>${icon(`p-${s.ic}`)}<b>${s.name}</b><span class="profile-count${isFull(s) ? ' profile-count--full' : ''}" aria-label="Заполнено ${s.filled} из ${s.total}">${s.filled}/${s.total}</span>${icon('chevron-24', 'card-chevron')}</button>`;
 
   const overview = (id) => {
     const p = C.patients.find((x) => x.id === id);
-    const list = sections(id);
     return `${header('О пациенте', note(id))}<section class="island profile"><img src="${p.avatar}" alt="" width="56" height="56"><div><h4>${C.people[id]}</h4><p class="what-note">${C.profiles[id].age}</p></div><button type="button" class="profile-edit" aria-label="Редактировать профиль">${icon('p-edit')}</button></section>${
-      group('Заполнено', list.filter((s) => s.answer))}${group('Можно дополнить', list.filter((s) => !s.answer))}<div class="home-indicator" aria-hidden="true"></div>`;
+      `<section class="island island--profile">${sections(id).map(row).join('')}</section>`}<div class="home-indicator" aria-hidden="true"></div>`;
   };
 
   const allergy = (id) => {

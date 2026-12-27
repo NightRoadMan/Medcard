@@ -29,7 +29,7 @@
   ], 'island--links island--docs');
   // Бланки присылает лаборатория: их можно открыть, но не добавить и не удалить
   const forms = (list) => island([
-    `<div class="docs-head"><h4>Документы</h4><p class="what-note">Оригиналы бланков</p></div>`,
+    '<h4>Бланки результатов</h4>',
     files(list, () => icon('chevron-24', 'card-chevron')),
   ], 'island--links island--docs');
 

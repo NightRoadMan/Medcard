@@ -86,7 +86,7 @@
     $('.data').hidden = $('.fab').hidden = !data;
   };
 
-  // Медданные всегда чьи-то: без «Все», выбранный пациент подписан именем
+  // На Медданных нет «Все»: там всегда выбран один пациент. Выбранный чип в обоих разделах подписан именем
   const patientId = () => (state.section === 'data' && !state.patient ? C.patients[0].id : state.patient);
 
   const drawPatients = () => {
@@ -96,9 +96,14 @@
     const chosen = patientId();
     $('.patients').innerHTML = (data ? '' : `<button type="button" class="patient patient--all" data-patient="" aria-pressed="${!chosen}">Все</button>`)
       + patients().map((p) => `<button type="button" class="patient" data-patient="${p.id}" aria-pressed="${chosen === p.id}" aria-label="${p.name}">${
-        data && chosen === p.id ? `<img src="${p.avatar}" alt="" width="24" height="24"><span>${p.name}</span>` : `<img src="${p.avatar}" alt="" width="28" height="28">`
+        chosen === p.id ? `<img src="${p.avatar}" alt="" width="24" height="24"><span>${p.name}</span>` : `<img src="${p.avatar}" alt="" width="28" height="28">`
       }</button>`).join('')
       + `<button type="button" class="patient patient--add" aria-label="Добавить пациента">${icon('plus')}</button>`;
+    // Чип с именем шире: если он вышел за край, прокручиваем ряд, чтобы имя было видно целиком
+    const row = $('.patients').getBoundingClientRect();
+    const on = $('.patients [aria-pressed="true"]').getBoundingClientRect();
+    if (on.right > row.right - 16) $('.patients').scrollLeft += on.right - row.right + 16;
+    else if (on.left < row.left + 16) $('.patients').scrollLeft += on.left - row.left - 16;
   };
 
   const drawFilters = () => {
@@ -212,7 +217,7 @@
   });
   $('.patients').addEventListener('click', (e) => {
     const b = e.target.closest('[data-patient]');
-    if (b) { state.patient = b.dataset.patient || null; draw(); }
+    if (b) { state.patient = b.dataset.patient || null; draw(); $('.patients [aria-pressed="true"]').focus({ preventScroll: true }); }
   });
   // Деталька и «О пациенте» открываются поверх экрана. Кнопка «Назад» в браузере и на экране ведут в то же место.
   // depth — сколько экранов открыто нажатиями, trail помнит место на каждом из них

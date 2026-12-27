@@ -13,19 +13,19 @@
   const VIEWS = { phone: SCREENS, cards: TYPES, details: DETAIL_TYPES };
 
   // Адрес хранит вид, экран и вариант Медкарты: #phone/labs, #phone/data/2, #cards/telemed.
-  // Открытая деталька: #phone/all/1/2 (вторая карточка ленты), состояние в «Детальках»: #details/labs/3
+  // Открытая деталька: #phone/all/1/2 (вторая карточка ленты), «Детальки»: #details/labs — все состояния, #details/labs/3 — только третье
   const readHash = () => {
     const [view, option, third, opened] = location.hash.slice(1).split('/');
     const v = VIEWS[view] ? view : 'phone';
     return [v, VIEWS[v].some(([id]) => id === option) ? option : VIEWS[v][0][0], third, Number(opened)];
   };
 
-  const state = { view: 'phone', variant: '1', section: 'feed', cards: 'visits', filter: null, single: false, patient: null, details: 'visits', shown: 0, open: null };
+  const state = { view: 'phone', variant: '1', section: 'feed', cards: 'visits', filter: null, single: false, patient: null, details: 'visits', shown: null, open: null };
   const screenId = () => (state.section === 'data' ? 'data' : state.single ? 'single' : state.filter || 'all');
   const option = () => (state.view === 'phone' ? screenId() : state[state.view]);
   const choose = (id) => {
     if (state.view === 'cards') state.cards = id;
-    else if (state.view === 'details') Object.assign(state, { details: id, shown: 0 });
+    else if (state.view === 'details') Object.assign(state, { details: id, shown: null });
     else if (id === 'data') Object.assign(state, { section: 'data', single: false });
     else Object.assign(state, { section: 'feed', single: id === 'single', filter: id === 'all' || id === 'single' ? null : id, patient: null });
   };
@@ -40,7 +40,7 @@
       const item = feed[opened - 1];
       if (item && item[3].source) state.open = opened;
     }
-    if (view === 'details') state.shown = DETAILS.sets[id][third - 1] ? third - 1 : 0;
+    if (view === 'details') state.shown = DETAILS.sets[id][third - 1] ? third - 1 : null;
   };
 
   const drawControls = () => {
@@ -114,18 +114,15 @@
 
   const drawDetails = () => {
     const list = DETAILS.sets[state.details];
-    $('.board').innerHTML = `<div class="state-picker" role="group" aria-label="Состояние">${list.map(([name], i) => `<button type="button" data-shown="${i}" aria-pressed="${i === state.shown}">${name}</button>`).join('')}</div>
+    const one = state.shown !== null;
+    const chip = (name, i) => `<button type="button" data-shown="${i === null ? '' : i}" aria-pressed="${i === state.shown}">${name}</button>`;
+    $('.board').classList.toggle('board--one', one);
+    $('.board').innerHTML = `<div class="state-picker" role="group" aria-label="Состояние">${chip('Все', null)}${list.map(([name], i) => chip(name, i)).join('')}</div>
       <section><h2>${DETAIL_TYPES.find(([id]) => id === state.details)[1]}</h2><div class="board-grid">${
-        list.map(([name, card, extra], i) => `<figure${i === state.shown ? ' data-on' : ''}><figcaption>${name}</figcaption><article class="details">${DETAILS.render(card, C.people.alexandra, extra)}</article></figure>`).join('')
+        (one ? [list[state.shown]] : list).map(([name, card, extra]) => `<figure><figcaption>${name}</figcaption><article class="details">${DETAILS.render(card, C.people.alexandra, extra)}</article></figure>`).join('')
       }</div></section>`;
     const on = $('.state-picker [aria-pressed="true"]');
     on.parentNode.scrollLeft = on.offsetLeft - (innerWidth - on.offsetWidth) / 2;
-  };
-
-  // На широком экране видны все состояния сразу: чип прокручивает к нужному
-  const toShown = () => {
-    if (state.view !== 'details' || matchMedia('(max-width: 899px)').matches) return;
-    scrollTo(0, state.shown ? $('.board [data-on]').getBoundingClientRect().top + scrollY - $('.state-picker').offsetHeight - 8 : 0);
   };
 
   const drawCards = () => {
@@ -145,7 +142,7 @@
       if (state.section === 'data') drawData(); else { drawFilters(); drawFeed(); }
       drawOpened();
     }
-    const tail = state.view === 'details' ? (state.shown ? `/${state.shown + 1}` : '')
+    const tail = state.view === 'details' ? (state.shown === null ? '' : `/${state.shown + 1}`)
       : state.view === 'phone' ? (state.open ? `/${state.variant}/${state.open}` : state.variant === '2' ? '/2' : '') : '';
     const hash = `#${state.view}/${option()}${tail}`;
     if (location.hash !== hash) history.replaceState(null, '', hash);
@@ -193,11 +190,16 @@
   });
   $('.board').addEventListener('click', (e) => {
     const b = e.target.closest('[data-shown]');
-    if (b) { state.shown = Number(b.dataset.shown); draw(); toShown(); }
+    if (!b) return;
+    state.shown = b.dataset.shown === '' ? null : Number(b.dataset.shown);
+    draw();
+    $('.state-picker [aria-pressed="true"]').focus({ preventScroll: true });
+    // Чипы закреплены сверху: новую детальку показываем с начала
+    if (scrollY > $('.board').offsetTop) scrollTo(0, $('.board').offsetTop);
   });
   addEventListener('popstate', () => {
     const was = state.open;
-    openHash(); draw(); toShown();
+    openHash(); draw();
     if (!was || state.open || !back) return;
     scroller().scrollTop = back.top; scrollTo(0, back.page);
     const b = $(`[data-open="${back.open}"]`);
@@ -209,5 +211,5 @@
     .map(([id, name]) => `<button type="button" class="tab tab--${id}"${id === 'records' ? ' aria-current="page"' : ''}>${icon(`tab-${id}`)}<span>${name}</span></button>`).join('');
 
   $('.fab').innerHTML = icon('plus-24');
-  openHash(); draw(); toShown();
+  openHash(); draw();
 })();

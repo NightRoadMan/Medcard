@@ -7,16 +7,18 @@
 
   const sections = (id) => {
     const p = C.profiles[id];
-    const filled = { ...p.filled, allergy: Object.keys(p.allergy).length ? 1 : 0 };
-    return C.sections.filter(([key]) => !p.skip.includes(key)).map(([key, name, ic, total]) => ({ key, name, ic, total, filled: filled[key] || 0 }));
+    const filled = { ...p.filled, allergy: (p.filled.allergy || 0) + (Object.keys(p.allergy).length ? 1 : 0) };
+    return C.forms[p.form].map(([key, name, ic, total]) => ({ key, name, ic, total, filled: filled[key] || 0 }));
   };
-  const isFull = (s) => s.filled === s.total;
+  // В списке заболеваний счётчика нет: он заполнен, если добавлено хотя бы одно
+  const isFull = (s) => (s.total ? s.filled === s.total : s.filled > 0);
   const note = (id) => {
     const list = sections(id);
     return `Заполнено ${list.filter(isFull).length} из ${list.length}`;
   };
 
-  const row = (s) => `<button type="button" class="profile-row"${s.key === 'allergy' ? ' data-profile="allergy"' : ''}>${icon(`p-${s.ic}`)}<b>${s.name}</b><span class="profile-count${isFull(s) ? ' profile-count--full' : ''}" aria-label="Заполнено ${s.filled} из ${s.total}">${s.filled}/${s.total}</span>${icon('chevron-24', 'card-chevron')}</button>`;
+  const row = (s) => `<button type="button" class="profile-row"${s.key === 'allergy' ? ' data-profile="allergy"' : ''}>${icon(`p-${s.ic}`)}<b>${s.name}</b>${
+    s.total ? `<span class="profile-count${isFull(s) ? ' profile-count--full' : ''}" aria-label="Заполнено ${s.filled} из ${s.total}">${s.filled}/${s.total}</span>` : ''}${icon('chevron-24', 'card-chevron')}</button>`;
 
   const overview = (id) => {
     const p = C.patients.find((x) => x.id === id);

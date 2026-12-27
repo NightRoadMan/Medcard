@@ -279,10 +279,10 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .profile > img { flex: none; border-radius: 50%; background: var(--brand-tint); }
 .profile > div { flex: 1; min-width: 0; }
 .profile .what-note { margin-top: 4px; }
-.profile-edit { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: -10px; color: var(--text-light); }
+.profile-edit { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: -10px; color: var(--brand-text); }
 .island--profile { gap: 4px; padding-bottom: 4px; }
 .profile-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 0; }
-.profile-row > .icon { color: var(--text-light); }
+.profile-row > .icon:first-child { color: var(--brand-text); }
 .profile-row > span { flex: 1; min-width: 0; }
 .profile-row b, .option b { display: block; font-size: 15px; font-weight: 500; line-height: 18px; }
 .profile-row small, .option small { display: block; margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--text-soft); }

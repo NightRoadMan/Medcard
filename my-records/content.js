@@ -56,6 +56,8 @@
 
   // Заказ: название для карточки, анализы с ценами для детальки. Взятие крови входит в сумму
   const rub = (n) => `${String(n).replace(/\B(?=(\d{3})+$)/g, ' ')} ₽`;
+  // Скидка 500 ₽: hot — горящая цена (LMB), brand — скидка НаПоправку, points — списаны баллы
+  const discount = (price, type) => ({ type, now: rub(parseInt(price.replace(/\D/g, ''), 10) - 500), old: price, ...(type === 'points' ? { points: '−500 баллов' } : {}) });
   const order = (title, tests) => {
     const sum = tests.reduce((s, [, p]) => s + p, 190);
     return { title, tests: tests.map(([name, p]) => [name, rub(p)]), draw: rub(190), sum, price: rub(sum), last: rub(tests[tests.length - 1][1]) };
@@ -83,8 +85,7 @@
     outsideDate: '5 ноября',
     slot: '28 декабря, 18:00–19:00',
     online: '25 декабря, 10:00',
-    // Цена до скидки: на 500 ₽ больше
-    older: (now) => `${(parseInt(now.replace(/\D/g, ''), 10) + 500).toString().replace(/\B(?=(\d{3})+$)/g, ' ')} ₽`,
+    discount,
 
     patients: [
       { id: 'alexandra', name: 'Александра (Я)', avatar: './assets/avatars/alexandra.svg' },
@@ -130,22 +131,22 @@
       const c = (name) => at(clinics, name), d = (name) => at(doctors, name);
       return {
         visits: [
-          ['До приёма', visit('confirmed', d('Лебедева'), c('Модерн'), '28 декабря, 18:30')],
-          ['До приёма, нет подтверждения', visit('pending', d('Рябинина'), c('Невская'), '30 декабря, 09:30')],
+          ['До приёма', visit('confirmed', d('Лебедева'), c('Модерн'), '28 декабря, 18:30', { price: discount(d('Лебедева').price, 'hot') })],
+          ['До приёма, нет подтверждения', visit('pending', d('Рябинина'), c('Невская'), '30 декабря, 09:30', { price: discount(d('Рябинина').price, 'brand') })],
           ['После приёма, подтвердить визит', visit('unconfirmed', d('Зимина'), c('Остров'), '24 декабря, 12:00')],
-          ['После приёма, баллы начислены', visit('visited', d('Орлова'), c('Меридиан'), '15 декабря, 12:20')],
+          ['После приёма, баллы начислены', visit('visited', d('Орлова'), c('Меридиан'), '15 декабря, 12:20', { price: discount(d('Орлова').price, 'points') })],
           ['После приёма, нужен документ', visit('visited', d('Виноградов'), c('Модерн'), '20 декабря, 17:45', { docs: 0 }), { needDocument: true }],
           ['Отменена пациентом', visit('cancelled', d('Федотов'), c('Невская'), '29 декабря, 13:00')],
           ['Ошибка записи', visit('error', d('Краснов'), c('Остров'), '29 декабря, 14:00')],
           ['Пациент не был на приёме', visit('missed', d('Тихонова'), c('Меридиан'), '8 декабря, 11:00')],
           ['Отменена модератором', visit('moderated', d('Руднев'), c('Модерн'), '12 марта 2025, 10:30')],
-          ['Услуга без врача', visit('confirmed', services[3], c('Меридиан'), '30 декабря, 10:30')],
+          ['Услуга без врача', visit('confirmed', services[3], c('Меридиан'), '30 декабря, 10:30', { price: discount(services[3].price, 'points') })],
           ['Вне НаПоправку', visit('outside', services[0], c('Невская'), '3 ноября')],
         ],
         requests: [
-          ['Заявка отправлена', request('sent', d('Орлова'), c('Модерн'), '30 декабря, 16:00')],
-          ['Клиника дозванивается', request('calling', d('Краснов'), c('Остров'), '29 декабря, 14:00')],
-          ['В процессе обработки', request('processing', d('Виноградов'), c('Меридиан'), '28 декабря, 17:45')],
+          ['Заявка отправлена', request('sent', d('Орлова'), c('Модерн'), '30 декабря, 16:00', { price: discount(d('Орлова').price, 'points') })],
+          ['Клиника дозванивается', request('calling', d('Краснов'), c('Остров'), '29 декабря, 14:00', { price: discount(d('Краснов').price, 'brand') })],
+          ['В процессе обработки', request('processing', d('Виноградов'), c('Меридиан'), '28 декабря, 17:45', { price: discount(d('Виноградов').price, 'hot') })],
           ['Услуга без врача', request('sent', services[3], c('Невская'), '30 декабря, 10:30')],
           ['Дата не указана', request('sent', d('Зимина'), c('Остров'), 'Дата не указана')],
           ['Недозвон', request('noAnswer', d('Рябинина'), c('Невская'), '28 декабря, 12:00')],
@@ -177,13 +178,13 @@
     // Лента: группа, фильтр, пациент, карточка
     feed: ({ visit, request, telemed: online, lab, buttons }) => [
       ['now', 'online', 'alexandra', online('waiting', at(telemed, 'Морозова'))],
-      ['now', 'clinic', 'alexandra', visit('confirmed', at(doctors, 'Лебедева'), at(clinics, 'Модерн'), '28 декабря, 18:30')],
-      ['now', 'clinic', 'elena', request('calling', at(doctors, 'Краснов'), at(clinics, 'Остров'), '29 декабря, 14:00')],
+      ['now', 'clinic', 'alexandra', visit('confirmed', at(doctors, 'Лебедева'), at(clinics, 'Модерн'), '28 декабря, 18:30', { price: discount(at(doctors, 'Лебедева').price, 'hot') })],
+      ['now', 'clinic', 'elena', request('calling', at(doctors, 'Краснов'), at(clinics, 'Остров'), '29 декабря, 14:00', { price: discount(at(doctors, 'Краснов').price, 'brand') })],
       ['now', 'clinic', 'misha', request('noAnswer', { title: 'УЗИ щитовидной железы', price: '1 900 ₽' }, at(clinics, 'Меридиан'), '30 декабря, 10:15')],
       ['now', 'labs', 'alexandra', lab('waiting', order('Ферритин, ТТГ, Витамин D', [['Ферритин', 690], ['ТТГ', 480], ['Витамин D', 1100]]), labs[0], '23 декабря 2026', { strong: 'До 31 декабря · осталось 5 дней' })],
       ['past', 'online', 'elena', online('ready', at(telemed, 'Шестаков'), '22 декабря, 19:30')],
       ['past', 'clinic', 'alexandra', visit('visited', { title: 'УЗИ брюшной полости', price: '2 300 ₽' }, at(clinics, 'Меридиан'), '19 декабря, 09:40', { docs: 1, informer: { type: 'given', points: 150 } })],
-      ['past', 'clinic', 'elena', visit('visited', at(doctors, 'Рябинина'), at(clinics, 'Модерн'), '15 декабря, 12:20')],
+      ['past', 'clinic', 'elena', visit('visited', at(doctors, 'Рябинина'), at(clinics, 'Модерн'), '15 декабря, 12:20', { price: discount(at(doctors, 'Рябинина').price, 'points') })],
       ['past', 'clinic', 'misha', visit('cancelled', at(doctors, 'Виноградов'), at(clinics, 'Три озера'), '11 декабря, 17:10')],
       ['past', 'labs', 'alexandra', lab('ready', order('Общий анализ крови, Глюкоза и ещё 2', [['Общий анализ крови', 690], ['Глюкоза', 320], ['Ферритин', 680], ['Витамин B12', 900]]), labs[1], '7 декабря 2026', { docs: 4 })],
       ['past', 'clinic', 'elena', visit('visited', { title: 'МРТ коленного сустава', price: '5 200 ₽' }, at(clinics, 'Остров'), '4 декабря, 20:15', { buttons: [buttons.AGAIN] })],

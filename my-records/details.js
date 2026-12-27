@@ -80,7 +80,7 @@
       title: 'Детали записи', date,
       body: [
         island([
-          head(def.status, who.title, def.price && { now: who.price }, outside ? `<p class="what-note head-note">${esc(clinic.name)}</p>` : ''),
+          head(def.status, who.title, def.price && extra.price, outside ? `<p class="what-note head-note">${esc(clinic.name)}</p>` : ''),
           state === 'error' && what('Клиника не приняла запись', 'Приезжать не нужно. Выберите другое время или позвоните в клинику'),
           who.name && doctorOpen(who),
           points && informer(points),
@@ -104,7 +104,7 @@
     self: ['Вы сами дозвонились в клинику', 'Обратный звонок отменили. Детали приёма можно уточнить в клинике'],
     moved: ['Обратный звонок перенесли на другой день', 'По этой заявке клиника не позвонит'],
   };
-  const requests = ({ state, who, clinic, date }, person) => {
+  const requests = ({ state, who, clinic, date }, person, extra) => {
     const def = states.REQUEST[state];
     const waiting = !!def.full;
     const dated = /\d/.test(date);
@@ -114,7 +114,7 @@
       title: 'Детали заявки', date: waiting && dated ? `Предварительно: ${date}` : date,
       body: [
         island([
-          head(def.status, who.title, def.price && { now: who.price }),
+          head(def.status, who.title, def.price && extra.price),
           what(...text),
           who.name && doctorOpen(who),
           waiting && informer({ type: 'soon', text: 'Баллы будут начислены после подтверждения записи', points: 200 }),
@@ -203,7 +203,7 @@
   // Файлов в детальке столько же, сколько показывает скрепка на карточке.
   // extra — отличия экрана, person — полное имя пациента
   const render = (card, person, extra = {}) => {
-    const d = KINDS[card.source.type](card.source, person, { ...extra, docs: card.docs || 0 });
+    const d = KINDS[card.source.type](card.source, person, { ...extra, docs: card.docs || 0, price: card.price });
     return `${header(d.title, d.date)}${d.body.filter(Boolean).join('')}<div class="home-indicator" aria-hidden="true"></div>`;
   };
 

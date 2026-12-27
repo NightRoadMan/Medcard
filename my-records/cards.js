@@ -185,7 +185,7 @@
     const doc = from(C.doctors), srv = from(C.services), tele = from(C.telemed), order = from(C.orders), office = from(C.labs);
     const future = from(C.future), past = from(C.past), ordered = from(C.ordered);
     let k = 0; const clinic = () => C.clinics[k++ % C.clinics.length];
-    const discount = (now, type) => ({ now, old: C.older(now), type, ...(type === 'points' ? { points: '−500 баллов' } : {}) });
+    const { discount } = C;
 
     const visitNames = {
       confirmed: 'Подтверждена, до приёма', visited: 'Подтверждена, после приёма', pending: 'Нет подтверждения, до приёма',
@@ -267,7 +267,7 @@
           ['Длинный список анализов', labCard('ready', { docs: 5 }, C.longOrder)],
           ['Нет данных по каждому анализу', labCard('incomplete', (o) => ({ strong: `Вернули ${o.last} на карту •• 4417` }))],
           ['Возврат ещё не запущен', labCard('expired', { strong: null })],
-          ['Вернули деньги и баллы', labCard('cancelled', (o) => ({ strong: `Вернули ${o.price} на карту •• 4417`, returned: '500 баллов вернулись на баланс', price: discount(o.price, 'points') }))],
+          ['Вернули деньги и баллы', labCard('cancelled', (o) => ({ strong: `Вернули ${discount(o.price, 'points').now} на карту •• 4417`, returned: '500 баллов вернулись на баланс', price: discount(o.price, 'points') }))],
         ]],
       ],
     };

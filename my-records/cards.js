@@ -56,7 +56,7 @@
   };
 
   // Перенос не продвигаем: вместо кнопки чёрная ссылка с шевроном
-  const button = (b) => b.kind === 'text' ? `<button type="button" class="button-text"><span class="link-text">${esc(b.label)}${icon('chevron-20')}</span></button>` : `<button type="button" class="button button--${b.kind || 'primary'}${b.large ? ' button--large' : ''}"><span class="button-label">${esc(b.label)}</span>${
+  const button = (b) => b.kind === 'text' ? `<button type="button" class="button-text">${icon(b.icon)}<span class="link-text">${esc(b.label)}${icon('chevron-20')}</span></button>` : `<button type="button" class="button button--${b.kind || 'primary'}${b.large ? ' button--large' : ''}"><span class="button-label">${esc(b.label)}</span>${
     b.points ? `<span class="button-points">${icon('coin-20')}+${b.points}</span>` : ''
   }${b.unread ? `<span class="unread">${b.unread}</span>` : ''}</button>`;
 
@@ -76,7 +76,7 @@
 
   // ——— Состояния ———
   const AGAIN = { label: 'Записаться ещё раз', points: 100 };
-  const MOVE = { label: 'Перенести запись', kind: 'text' };
+  const MOVE = { label: 'Перенести запись', kind: 'text', icon: 'calendar-move' };
   const REVIEW = { label: 'Оставить отзыв', points: 50, kind: 'secondary' };
 
   const VISIT = {

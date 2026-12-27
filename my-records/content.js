@@ -166,9 +166,9 @@
           ['Вне НаПоправку', visit('outside', services[0], c('Невская'), '3 ноября')],
         ],
         requests: [
-          ['Заявка отправлена', request('sent', d('Орлова'), c('Модерн'), '30 декабря, 16:00', { price: discount(d('Орлова').price, 'points') })],
-          ['Клиника дозванивается', request('calling', d('Краснов'), c('Остров'), '29 декабря, 14:00', { price: discount(d('Краснов').price, 'brand') })],
-          ['В процессе обработки', request('processing', d('Виноградов'), c('Меридиан'), '28 декабря, 17:45', { price: discount(d('Виноградов').price, 'hot') })],
+          ['Заявка отправлена', request('sent', d('Орлова'), c('Модерн'), '30 декабря, 16:00')],
+          ['Клиника дозванивается', request('calling', d('Краснов'), c('Остров'), '29 декабря, 14:00')],
+          ['В процессе обработки', request('processing', d('Виноградов'), c('Меридиан'), '28 декабря, 17:45')],
           ['Услуга без врача', request('sent', services[3], c('Невская'), '30 декабря, 10:30')],
           ['Дата не указана', request('sent', d('Зимина'), c('Остров'), 'Дата не указана')],
           ['Недозвон', request('noAnswer', d('Рябинина'), c('Невская'), '28 декабря, 12:00')],
@@ -202,7 +202,7 @@
     feed: ({ visit, request, telemed: online, lab, buttons }) => [
       ['now', 'online', 'alexandra', online('waiting', at(telemed, 'Морозова'))],
       ['now', 'clinic', 'alexandra', visit('confirmed', at(doctors, 'Лебедева'), at(clinics, 'Модерн'), '28 декабря, 18:30', { price: discount(at(doctors, 'Лебедева').price, 'hot') })],
-      ['now', 'clinic', 'elena', request('calling', at(doctors, 'Краснов'), at(clinics, 'Остров'), '29 декабря, 14:00', { price: discount(at(doctors, 'Краснов').price, 'brand') })],
+      ['now', 'clinic', 'elena', request('calling', at(doctors, 'Краснов'), at(clinics, 'Остров'), '29 декабря, 14:00')],
       ['now', 'clinic', 'misha', request('noAnswer', { title: 'УЗИ щитовидной железы', price: '1 900 ₽' }, at(clinics, 'Меридиан'), '30 декабря, 10:15')],
       ['now', 'labs', 'alexandra', lab('waiting', order([['Ферритин', 690], ['ТТГ', 480], ['Витамин D', 1100]]), labs[0], '23 декабря 2026', { strong: 'До 31 декабря · осталось 5 дней' })],
       ['past', 'online', 'elena', online('ready', at(telemed, 'Шестаков'), '22 декабря, 19:30')],

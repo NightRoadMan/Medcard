@@ -256,12 +256,11 @@
         ['С врачом', requests(doc)],
         ['Услуга без врача', requests(srv)],
         ['Частные случаи', (() => {
-          const w = doc(), w2 = doc(), c1 = clinic(), c2 = clinic(), c3 = clinic(), c4 = clinic();
+          const who = doc(), c1 = clinic(), c2 = clinic(), c3 = clinic();
           return [
             ['Дата не указана', request('sent', srv(), c1, 'Дата не указана', { datePrefix: null })],
-            ['Скидка НаПоправку', request('calling', w, c2, future(), { price: discount(w.price, 'brand') })],
-            ['Длинное название, клиника без метро', request('processing', C.longService, { ...c3, metro: null }, future())],
-            ['Без адреса и карты', request('calling', w2, c4, future(), { place: { name: c4.name, links: [{ phone: c4.phone }] } })],
+            ['Длинное название, клиника без метро', request('processing', C.longService, { ...c2, metro: null }, future())],
+            ['Без адреса и карты', request('calling', who, c3, future(), { place: { name: c3.name, links: [{ phone: c3.phone }] } })],
           ];
         })()],
       ],

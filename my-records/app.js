@@ -5,7 +5,7 @@
   const sets = window.CARDS.sets(C);
   const $ = (s, root = document) => root.querySelector(s);
 
-  const SCREENS = [['all', 'Все записи'], ['clinic', 'В клинику'], ['labs', 'Анализы'], ['online', 'Онлайн-консультации'], ['single', 'Один пациент'], ['data', 'Медданные']];
+  const SCREENS = [['all', 'Все записи'], ['clinic', 'В клинику'], ['labs', 'Анализы'], ['online', 'Онлайн-консультации'], ['data', 'Медданные']];
   const TYPES = [['visits', 'Очные записи'], ['requests', 'Заявки'], ['telemed', 'Онлайн-консультации'], ['labs', 'Анализы']];
   const FILTERS = [['clinic', 'В клинику', 'service'], ['labs', 'Анализы', 'flask'], ['online', 'Онлайн-консультации', 'chat-filter']];
   const DETAILS = window.DETAILS;
@@ -13,29 +13,41 @@
   const VIEWS = { phone: SCREENS, cards: TYPES, details: DETAIL_TYPES };
 
   // Адрес хранит вид, экран и вариант Медкарты: #phone/labs, #phone/data/2, #cards/telemed.
+  // Две и больше медкарт — хвост m: #phone/all/m3, #phone/data/2/m2.
   // Открытая деталька: #phone/all/1/2 (вторая карточка ленты), «Детальки»: #details/labs — все состояния, #details/labs/3 — только третье
   const readHash = () => {
-    const [view, option, third, opened] = location.hash.slice(1).split('/');
+    const parts = location.hash.slice(1).split('/');
+    const count = parts.find((p) => /^m[1-3]$/.test(p));
+    const [view, option, third, opened] = parts.filter((p) => p !== count);
     const v = VIEWS[view] ? view : 'phone';
-    return [v, VIEWS[v].some(([id]) => id === option) ? option : VIEWS[v][0][0], third, Number(opened)];
+    return [v, VIEWS[v].some(([id]) => id === option) ? option : VIEWS[v][0][0], third, Number(opened), count ? Number(count[1]) : 1];
   };
 
-  const state = { view: 'phone', variant: '1', section: 'feed', cards: 'visits', filter: null, single: false, patient: null, details: 'visits', shown: null, open: null };
-  const screenId = () => (state.section === 'data' ? 'data' : state.single ? 'single' : state.filter || 'all');
+  const state = { view: 'phone', variant: '1', count: 1, section: 'feed', cards: 'visits', filter: null, patient: null, details: 'visits', shown: null, open: null };
+  const screenId = () => (state.section === 'data' ? 'data' : state.filter || 'all');
   const option = () => (state.view === 'phone' ? screenId() : state[state.view]);
   const choose = (id) => {
     if (state.view === 'cards') state.cards = id;
     else if (state.view === 'details') Object.assign(state, { details: id, shown: null });
-    else if (id === 'data') Object.assign(state, { section: 'data', single: false });
-    else Object.assign(state, { section: 'feed', single: id === 'single', filter: id === 'all' || id === 'single' ? null : id, patient: null });
+    else if (id === 'data') state.section = 'data';
+    else Object.assign(state, { section: 'feed', filter: id === 'all' ? null : id, patient: null });
+  };
+
+  // Первая медкарта — своя. Записи тех, чьей медкарты нет, считаем своими: лента не меняется, чужих записей в ней нет
+  const patients = () => C.patients.slice(0, state.count);
+  const owner = (who) => (patients().some((p) => p.id === who) ? who : C.patients[0].id);
+  const setCount = (n) => {
+    state.count = n;
+    if (!patients().some((p) => p.id === state.patient)) state.patient = null;
   };
 
   const openHash = () => {
-    const [view, id, third, opened] = readHash();
+    const [view, id, third, opened, count] = readHash();
     state.view = view; state.open = null;
     // Возврат из детальки не сбрасывает выбранного пациента
     if (option() !== id) choose(id);
     if (view === 'phone') {
+      setCount(count);
       state.variant = third === '2' ? '2' : '1';
       const item = feed[opened - 1];
       if (item && item[3].source) state.open = opened;
@@ -48,6 +60,7 @@
     document.querySelectorAll('.view-switch button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === state.view));
     document.body.dataset.variant = state.variant;
     $(`#variants input[value="${state.variant}"]`).checked = true;
+    $(`#count input[value="${state.count}"]`).checked = true;
     const box = $('#options');
     if (box.dataset.for !== state.view) {
       box.dataset.for = state.view;
@@ -66,14 +79,15 @@
   };
 
   // Медданные всегда чьи-то: без «Все», выбранный пациент подписан именем
-  const patientId = () => (state.single || (state.section === 'data' && !state.patient) ? C.patients[0].id : state.patient);
+  const patientId = () => (state.section === 'data' && !state.patient ? C.patients[0].id : state.patient);
 
   const drawPatients = () => {
     const data = state.section === 'data';
-    const list = state.single ? C.patients.slice(0, 1) : C.patients;
+    // В записях выбирать не из кого, пока медкарта одна. На Медданных чипы видны всегда
+    $('.patients').hidden = !data && state.count < 2;
     const chosen = patientId();
-    $('.patients').innerHTML = (state.single || data ? '' : `<button type="button" class="patient patient--all" data-patient="" aria-pressed="${!chosen}">Все</button>`)
-      + list.map((p) => `<button type="button" class="patient" data-patient="${p.id}" aria-pressed="${chosen === p.id}" aria-label="${p.name}">${
+    $('.patients').innerHTML = (data ? '' : `<button type="button" class="patient patient--all" data-patient="" aria-pressed="${!chosen}">Все</button>`)
+      + patients().map((p) => `<button type="button" class="patient" data-patient="${p.id}" aria-pressed="${chosen === p.id}" aria-label="${p.name}">${
         data && chosen === p.id ? `<img src="${p.avatar}" alt="" width="24" height="24"><span>${p.name}</span>` : `<img src="${p.avatar}" alt="" width="28" height="28">`
       }</button>`).join('')
       + `<button type="button" class="patient patient--add" aria-label="Добавить пациента">${icon('plus')}</button>`;
@@ -90,8 +104,7 @@
   };
 
   const drawFeed = () => {
-    // Один пациент — тот же набор записей, но без выбора «чьи»
-    const items = feed.filter(([, type, who]) => (!state.filter || type === state.filter) && (!state.patient || who === state.patient));
+    const items = feed.filter(([, type, who]) => (!state.filter || type === state.filter) && (!state.patient || owner(who) === state.patient));
     $('.feed').innerHTML = [['now', 'Актуальное'], ['past', 'История']].map(([group, title]) => {
       const cards = items.filter(([g]) => g === group);
       return cards.length ? `<section><h2>${title}</h2>${cards.map((i) => render({ ...i[3], open: i[3].source && i[3].details !== false ? feed.indexOf(i) + 1 : null })).join('')}</section>` : '';
@@ -109,7 +122,7 @@
     box.hidden = !state.open;
     if (!state.open) { box.innerHTML = ''; return; }
     const [, , who, card] = feed[state.open - 1];
-    box.innerHTML = DETAILS.render(card, C.people[who], { points: card.informer && card.informer.points, docs: card.docs, reviewed: card.buttons && card.buttons.length < 2 });
+    box.innerHTML = DETAILS.render(card, C.people[owner(who)], { points: card.informer && card.informer.points, docs: card.docs, reviewed: card.buttons && card.buttons.length < 2 });
   };
 
   const drawDetails = () => {
@@ -131,6 +144,7 @@
     }</div></section>`).join('');
   };
 
+  const countTail = () => (state.view === 'phone' && state.count > 1 ? `/m${state.count}` : '');
   const toTop = () => { $('.screen-scroll').scrollTop = 0; if (matchMedia('(max-width: 899px)').matches && state.view === 'phone') return; scrollTo(0, 0); };
   const draw = () => {
     drawControls();
@@ -144,7 +158,7 @@
     }
     const tail = state.view === 'details' ? (state.shown === null ? '' : `/${state.shown + 1}`)
       : state.view === 'phone' ? (state.open ? `/${state.variant}/${state.open}` : state.variant === '2' ? '/2' : '') : '';
-    const hash = `#${state.view}/${option()}${tail}`;
+    const hash = `#${state.view}/${option()}${tail}${countTail()}`;
     if (location.hash !== hash) history.replaceState(null, '', hash);
   };
 
@@ -153,6 +167,7 @@
     if (b) { state.view = b.dataset.view; state.open = null; draw(); toTop(); }
   });
   $('#variants').addEventListener('change', (e) => { state.variant = e.target.value; state.open = null; draw(); toTop(); });
+  $('#count').addEventListener('change', (e) => { state.open = null; setCount(Number(e.target.value)); draw(); toTop(); });
   $('#options').addEventListener('change', (e) => { state.open = null; choose(e.target.value); draw(); toTop(); });
   $('.sections').addEventListener('click', (e) => {
     const b = e.target.closest('button');
@@ -168,7 +183,7 @@
   });
   $('.patients').addEventListener('click', (e) => {
     const b = e.target.closest('[data-patient]');
-    if (b && !state.single) { state.patient = b.dataset.patient || null; draw(); }
+    if (b) { state.patient = b.dataset.patient || null; draw(); }
   });
   // Деталька открывается поверх ленты. Кнопка «Назад» в браузере и в экране ведут в то же место ленты
   let back = null;
@@ -178,7 +193,7 @@
     if (!b) return;
     back = { top: scroller().scrollTop, page: scrollY, open: b.dataset.open };
     state.open = Number(b.dataset.open);
-    history.pushState(null, '', `#phone/${screenId()}/${state.variant}/${state.open}`);
+    history.pushState(null, '', `#phone/${screenId()}/${state.variant}/${state.open}${countTail()}`);
     draw();
     scroller().scrollTop = 0;
     if (scrollY > $('.stage').offsetTop) scrollTo(0, $('.stage').offsetTop);

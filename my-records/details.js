@@ -19,7 +19,7 @@
   const head = (st, title, cost, after = '') => `<div class="island-head"><div class="card-state">${status(st)}</div><div class="card-head"><h3>${esc(title)}</h3>${cost ? price(cost) : ''}</div>${after}</div>`;
 
   const contacts = (p, links, extra = '') => `<div class="contacts"><button type="button" class="place-open"><span class="place-name">${esc(p.name)}</span>${icon('chevron-24', 'card-chevron')}</button><div class="place"><p>${esc(p.address)}</p><p class="metro${p.line === 1 ? ' metro--red' : ''}"><i></i>${esc(p.metro)}<span>${esc(p.distance)}</span></p></div>${links}${extra}</div>`;
-  const map = (p) => `<div class="route"><img src="./assets/maps/${p.map}.webp" alt="Карта: ${esc(p.address)}" width="370" height="132" loading="lazy">${row('route', 'Построить маршрут')}</div>`;
+  const map = (p) => `<div class="route">${p.map ? `<img src="./assets/maps/${p.map}.webp" alt="Карта: ${esc(p.address)}" width="370" height="132" loading="lazy">` : ''}${row('route', 'Построить маршрут')}</div>`;
 
   const files = (list, action) => `<ul class="files">${list.map(([name, date]) => `<li>${icon(name.endsWith('.pdf') ? 'file-pdf' : 'file-jpeg')}<div><p>${esc(name)}</p><p class="line">${esc(date)}</p></div>${action(name)}</li>`).join('')}</ul>`;
   const documents = (list) => island([
@@ -38,7 +38,7 @@
     `<div class="services">${C.recommended.map(([name, cost, ic]) => `<button type="button" class="service"><span class="service-top"><span>${esc(name)}</span>${icon(ic)}</span><span class="service-bottom"><span class="service-price">${esc(cost)}</span>${icon('chevron-double')}</span></button>`).join('')}</div>`,
   ], 'island--services');
 
-  const about = (rows) => `<div class="about">${rows.map(([name, value, copy]) => `<p><b>${name}</b> ${esc(value)}${copy ? `<button type="button" aria-label="Скопировать ${name.replace(':', '')}">${icon('copy')}</button>` : ''}</p>`).join('')}</div>`;
+  const about = (rows) => `<div class="about">${rows.map(([name, value, copy]) => `<p><b>${name}</b><span>${esc(value)}</span>${copy ? `<button type="button" aria-label="Скопировать ${name.replace(':', '')}">${icon('copy')}</button>` : ''}</p>`).join('')}</div>`;
 
   // ——— Дата создания и номер: выводятся из даты записи, чтобы не заводить их для каждой карточки ———
   const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -146,8 +146,9 @@
     const used = extra.points || 0;
     const paid = C.rub(order.sum - used);
     const count = order.tests.length;
+    const ready = extra.docs;
     const promise = { type: 'soon', text: 'Начислим по 50 баллов за каждый выполненный анализ', points: `до ${count * 50}` };
-    const partly = { type: 'soon', text: 'За выполненные анализы вам начислены баллы', points: (count - 1) * 50 };
+    const partly = { type: 'soon', text: 'За выполненные анализы вам начислены баллы', points: ready * 50 };
     const given = { type: 'given', text: 'За этот заказ вам начислены баллы', points: count * 50 };
     const OK = ['ok', 'В норме'], WARN = ['warn', 'Выше нормы'], WORK = ['work', 'В работе'], FAIL = ['fail', 'Не выполнен'];
     const MANY = ['warn', '2 показателя вне нормы'];
@@ -155,10 +156,10 @@
       creating: { what: ['Оплата прошла', 'Дождитесь подтверждения лаборатории перед визитом'], informer: promise },
       waiting: { what: [`Сдать ${C.deadline.replace('До', 'до')}`], informer: promise },
       working: { informer: promise, tests: () => WORK },
-      partial: { what: [`Готово ${count - 1} из ${count} · ещё 1 в работе`], informer: partly, tests: (i) => (i === count - 1 ? WORK : i ? OK : MANY) },
-      ready: { informer: given, again: true, tests: (i, name) => (name === 'Общий анализ крови' ? MANY : i === 1 ? WARN : OK) },
+      partial: { what: [`Готово ${ready} из ${count} · ещё ${count - ready} в работе`], informer: partly, tests: (i) => (i >= ready ? WORK : i ? OK : MANY) },
+      ready: { informer: given, again: true, tests: (i, name) => (extra.results ? extra.results[i] : name === 'Общий анализ крови' ? MANY : i === 1 ? WARN : OK) },
       done: { box: true, informer: given, again: true },
-      incomplete: { what: [`Выполнено ${count - 1} из ${count} · вернули ${order.last}`, `Вернули ${CARD} за анализ, который лаборатория не смогла выполнить. Деньги поступят ${BANK}`], informer: partly, again: true, tests: (i) => (i === count - 1 ? FAIL : OK), back: order.last },
+      incomplete: { what: [`Выполнено ${ready} из ${count} · вернули ${order.rest(ready)}`, `Вернули ${CARD} за анализ, который лаборатория не смогла выполнить. Деньги поступят ${BANK}`], informer: partly, again: true, tests: (i) => (i >= ready ? FAIL : OK), back: order.rest(ready) },
       expired: { what: [`Вернули ${paid} ${CARD}`, `Сдать анализы можно было до ${say(shift(parse(date), 8, 0), false).replace(/ \d{4}$/, '')}. Деньги поступят ${BANK}`], again: true, back: paid },
       cancelling: { what: ['Отправили запрос в лабораторию', `Когда лаборатория подтвердит отмену, вернём ${paid} ${CARD}`] },
       cancelled: { what: [`Вернули ${paid} ${CARD}`, `Поступят ${BANK}`], again: true, back: paid },
@@ -193,7 +194,7 @@
         ], S.again ? '' : 'island--links'),
         before && `<button type="button" class="island prep"><img src="./assets/meddata/labs.webp" alt="" width="48" height="48"><span><b>Подготовка к анализам</b><small>Чтобы результаты были точными</small></span>${icon('chevron-24')}</button>`,
         ...(before ? [place, composition] : [composition, results.length && forms(results), place]),
-        about([['Пациент:', person], ['Заказ:', `от ${say(made)}`], ['ID заказа:', number(made), true]]),
+        about([['Пациент:', extra.person || person], ['Заказ:', `от ${say(made)}`], ['ID заказа:', number(made), true]]),
       ],
     };
   };

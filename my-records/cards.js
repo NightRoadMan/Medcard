@@ -17,11 +17,26 @@
     p.old ? `<s class="price-old">${esc(p.old)}</s>` : ''
   }${p.points ? `<span class="price-points">${icon('coin-16')}${esc(p.points)}</span>` : ''}</div>`;
 
-  const line = (l) => `<p class="line${l.strong ? ' line--strong' : ''}">${l.coin ? icon('coin-16') : ''}${esc(l.text)}</p>`;
+  const line = (l) => `<p class="line${l.strong ? ' line--strong' : ''}${l.clip ? ' line--clip' : ''}">${l.coin ? icon('coin-16') : ''}${esc(l.text)}</p>`;
 
-  const main = (c) => `<div class="card-main"><div class="card-head"><div class="card-title"><h3>${esc(c.title)}</h3>${
+  const main = (c) => `<div class="card-main"><div class="card-head"><div class="card-title"><h3${c.tests ? ` data-tests="${esc(JSON.stringify(c.tests))}" aria-label="${esc(c.title)}"` : ''}>${esc(c.title)}</h3>${
     c.date ? `<p class="line">${c.datePrefix ? `<span>${esc(c.datePrefix)}</span> ` : ''}${esc(c.date)}</p>` : ''
   }${(c.lines || []).map(line).join('')}</div>${c.price ? price(c.price) : ''}</div>${c.sub ? `<p class="line">${esc(c.sub)}</p>` : ''}</div>`;
+
+  // Список анализов — не больше двух строк: целые названия и «и ещё N». Если и одно не помещается, режем его, а «и ещё N» оставляем.
+  // Ширину знает только готовая вёрстка, поэтому считаем после вывода и заново при её изменении
+  const fitTitle = (h) => {
+    const names = JSON.parse(h.dataset.tests);
+    const max = parseFloat(getComputedStyle(h).lineHeight) * 2 + 1;
+    const fits = (text) => { h.textContent = text; return h.offsetHeight <= max; };
+    const more = (n) => (n ? ` и\u00a0ещё\u00a0${n}` : '');
+    for (let n = names.length; n; n -= 1) if (fits(names.slice(0, n).join(', ') + more(names.length - n))) return;
+    let low = 0, high = names[0].length;
+    const cut = (n) => `${names[0].slice(0, n).trimEnd()}…${more(names.length - 1)}`;
+    while (high - low > 1) { const mid = (low + high) >> 1; if (fits(cut(mid))) low = mid; else high = mid; }
+    h.textContent = cut(low);
+  };
+  const fit = (root) => root.querySelectorAll('h3[data-tests]').forEach((h) => { if (h.offsetWidth) fitTitle(h); });
 
   const doctor = (d) => `<div class="doctor"><img src="${esc(d.photo)}" alt="" width="52" height="52"><div><p class="doctor-name">${esc(d.name)}</p>${
     d.clinic ? `<p class="line">${esc(d.clinic)}</p>` : ''
@@ -40,7 +55,7 @@
   };
   const links = (list) => `<div class="links">${list.map(link).join('')}</div>`;
 
-  const place = (p) => `<hr><div class="contacts"><p class="place-name">${esc(p.name)}</p>${
+  const place = (p) => `<hr><div class="contacts"><p class="place-name${p.clip ? ' place-name--clip' : ''}">${esc(p.name)}</p>${
     p.address ? `<div class="place"><p>${esc(p.address)}</p>${p.metro ? `<p class="metro"><i></i>${esc(p.metro)}<span>${esc(p.distance)}</span></p>` : ''}</div>` : ''
   }${links(p.links)}</div>`;
 
@@ -153,10 +168,10 @@
     creating: { status: ['clock', 'Оформляем заказ', 'yellow'], text: 'Оплата прошла. Дождитесь подтверждения лаборатории перед визитом' },
     waiting: { status: ['check', 'Ожидает сдачи', 'green'], full: true },
     working: { status: ['clock', 'Анализы в работе', 'green'] },
-    partial: { status: ['clock', 'Часть результатов готова', 'green'], docs: 2, strong: () => 'Готово 2 из 3 · ещё 1 в работе', buttons: [RESULTS] },
+    partial: { status: ['clock', 'Часть результатов готова', 'green'], docs: 2, strong: (o, ready) => `Готово ${ready} из ${o.tests.length} · ещё ${o.tests.length - ready} в работе`, buttons: [RESULTS] },
     ready: { status: ['check', 'Результаты готовы', 'grey'], docs: 3, buttons: [RESULTS, REPEAT_SOFT] },
     done: { status: ['check', 'Заказ выполнен', 'grey'], text: 'Результаты можно получить в лаборатории', links: ['how', 'support'], buttons: [REPEAT] },
-    incomplete: { status: ['check', 'Заказ выполнен частично', 'grey'], docs: 2, strong: (o) => `Выполнено 2 из 3 · вернули ${o.last}`, buttons: [RESULTS, REPEAT_SOFT] },
+    incomplete: { status: ['check', 'Заказ выполнен частично', 'grey'], docs: 2, strong: (o, ready) => `Выполнено ${ready} из ${o.tests.length} · вернули ${o.rest(ready)}`, buttons: [RESULTS, REPEAT_SOFT] },
     expired: { status: ['block', 'Срок сдачи истёк', 'grey'], strong: (o) => `Вернули ${o.price} на карту •• 4417`, buttons: [REPEAT] },
     cancelling: { status: ['clock', 'Отменяем заказ', 'yellow'], refund: true },
     cancelled: { status: ['block', 'Заказ отменён', 'grey'], strong: (o) => `Вернули ${o.price} на карту •• 4417`, buttons: [REPEAT] },
@@ -166,15 +181,15 @@
   const lab = (state, order, office, date, extra = {}) => {
     const { full, strong: strongDef, refund, ...base } = LAB[state];
     const { strong: strongExtra, returned, ...rest } = extra;
-    const strong = strongExtra !== undefined ? strongExtra : strongDef && strongDef(order);
-    const card = { links: ['support'], ...base, title: order.title, date: `Заказ от ${date}`, price: { now: order.price }, lines: [] };
-    if (!full) card.lines.push({ text: office.name });
+    const strong = strongExtra !== undefined ? strongExtra : strongDef && strongDef(order, extra.docs || base.docs);
+    const card = { links: ['support'], ...base, title: order.title, tests: order.tests.map(([name]) => name), date: `Заказ от ${date}`, price: { now: order.price }, lines: [] };
+    if (!full) card.lines.push({ text: office.name, clip: true });
     if (strong) card.lines.push({ text: strong, strong: true });
     if (returned) card.lines.push({ text: returned, strong: true, coin: true });
     if (refund) card.text = `Вернём ${order.price} на карту •• 4417, когда лаборатория подтвердит отмену`;
     if (full) {
       card.links = null;
-      card.place = { name: office.name, address: office.address, links: [{ hours: office.hours }, 'map', 'prep', 'support'] };
+      card.place = { name: office.name, clip: true, address: office.address, links: [{ hours: office.hours }, 'map', 'prep', 'support'] };
     }
     return { ...card, ...rest, source: { type: 'labs', state, who: order, clinic: office, date } };
   };
@@ -264,14 +279,15 @@
           ['Последний день сдачи', labCard('waiting', { date: `Заказ от ${C.lastDayOrder}`, strong: 'Сдать можно сегодня' })],
           ['Списаны баллы', labCard('working', (o) => ({ price: discount(o.price, 'points') }))],
           ['Начислены баллы за заказ', labCard('ready', { informer: { type: 'given', text: 'За этот заказ вам начислены баллы', points: 150 } })],
-          ['Длинный список анализов', labCard('ready', { docs: 5 }, C.longOrder)],
-          ['Нет данных по каждому анализу', labCard('incomplete', (o) => ({ strong: `Вернули ${o.last} на карту •• 4417` }))],
+                    ['Длинный список анализов', labCard('ready', { docs: 5 }, C.longLabs[2][2])],
+          ['Нет данных по каждому анализу', labCard('incomplete', (o) => ({ strong: `Вернули ${o.rest(2)} на карту •• 4417` }))],
           ['Возврат ещё не запущен', labCard('expired', { strong: null })],
-          ['Вернули деньги и баллы', labCard('cancelled', (o) => ({ strong: `Вернули ${discount(o.price, 'points').now} на карту •• 4417`, returned: '500 баллов вернулись на баланс', price: discount(o.price, 'points') }))],
+          ['Вернули деньги и баллы', labCard('cancelled', (o) => ({ strong: `Вернули ${discount(o.price, 'points').now} на карту •• 4417`, returned: '500 баллов вернулись на баланс', price: { ...discount(o.price, 'points'), points: null } }))],
         ]],
+        ['Длинные названия', C.longLabs.map(([name, state, o, place, extra]) => [name, lab(state, o, place, state === 'waiting' ? C.fresh : ordered(), extra)])],
       ],
     };
   };
 
-  window.CARDS = { render, icon, parts: { esc, status, price, doctor, link, informer, button }, states: { VISIT, REQUEST, TELEMED, LAB }, visit, request, telemed, lab, sets, buttons: { AGAIN, REVIEW } };
+  window.CARDS = { render, fit, icon, parts: { esc, status, price, doctor, link, informer, button }, states: { VISIT, REQUEST, TELEMED, LAB }, visit, request, telemed, lab, sets, buttons: { AGAIN, REVIEW } };
 })();

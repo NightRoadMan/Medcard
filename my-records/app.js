@@ -189,6 +189,7 @@
       if (state.section === 'data') drawData(); else { drawFilters(); drawFeed(); }
       drawOpened();
     }
+    CARDS.fit(document.body);
     const tail = state.view === 'details' ? (state.shown === null ? '' : `/${state.shown + 1}`)
       : state.view === 'phone' ? (opened() ? `/${state.variant}/${opened()}` : state.variant === '2' ? '/2' : '') : '';
     const hash = `#${state.view}/${option()}${tail}${settingsTail()}`;
@@ -281,4 +282,8 @@
 
   $('.fab').innerHTML = icon('plus-24');
   openHash(); draw();
+  // Названия анализов подогнаны под ширину карточки: считаем заново, когда меняется она или загрузился шрифт
+  let width = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; CARDS.fit(document.body); } });
+  document.fonts.ready.then(() => CARDS.fit(document.body));
 })();

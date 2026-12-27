@@ -13,7 +13,7 @@
   const AGAIN = big({ label: 'Записаться ещё раз', points: 100 });
   const REVIEW = big({ label: 'Оставить отзыв', points: 50, kind: 'secondary' });
   const REORDER = big({ label: 'Заказать ещё раз' });
-  const MOVE = row(null, 'Перенести или отменить');
+  const MOVE = row('calendar-move', 'Перенести или отменить');
 
   const what = (main, note, extra = '') => `<div class="what"><p class="what-main">${esc(main)}</p>${note ? `<p class="what-note">${esc(note)}</p>` : ''}${extra}</div>`;
   const head = (st, title, cost, after = '') => `<div class="island-head"><div class="card-state">${status(st)}</div><div class="card-head"><h3>${esc(title)}</h3>${cost ? price(cost) : ''}</div>${after}</div>`;
@@ -52,6 +52,8 @@
     return d < TODAY ? d : shift(TODAY, -(d.getDate() % 3), -(d.getMinutes() + 7));
   };
 
+  const doctorOpen = (who) => `<button type="button" class="doctor-open">${doctor({ photo: who.photo, name: who.name })}${icon('chevron-24', 'card-chevron')}</button>`;
+
   // ——— Очная запись ———
   const visits = ({ state, who, clinic, date }, person, extra) => {
     const def = states.VISIT[state];
@@ -74,7 +76,7 @@
         island([
           head(def.status, who.title, def.price && { now: who.price }, outside ? `<p class="what-note head-note">${esc(clinic.name)}</p>` : ''),
           state === 'error' && what('Клиника не приняла запись', 'Приезжать не нужно. Выберите другое время или позвоните в клинику'),
-          who.name && `<button type="button" class="doctor-open">${doctor({ photo: who.photo, name: who.name })}${icon('chevron-24', 'card-chevron')}</button>`,
+          who.name && doctorOpen(who),
           points && informer(points),
           !outside && `<div class="stack">${buttons.join('')}</div>`,
         ]),
@@ -82,6 +84,40 @@
         (before || after || outside) && documents(files),
         services(),
         about([['Пациент:', person], ...(outside ? [] : [['Запись:', `от ${say(made)}`], ['ID записи:', number(made), true]])]),
+      ],
+    };
+  };
+
+  // ——— Заявка: устроена как запись, но время ещё не подтверждено ———
+  const REQUEST_TEXT = {
+    sent: ['Клиника перезвонит, чтобы подтвердить время', 'До подтверждения приезжать не нужно'],
+    calling: ['Ответьте на звонок, чтобы подтвердить запись', 'Если пропустили звонок, перезвоните в клинику'],
+    processing: ['Уточняем результат звонка', 'Статус обновится в течение суток после звонка'],
+    noAnswer: ['Клиника не дозвонилась', 'Для подтверждения записи перезвоните в клинику'],
+    failed: ['По телефону записаться не получилось', 'Выберите другое время или позвоните в клинику'],
+    self: ['Вы сами дозвонились в клинику', 'Обратный звонок отменили. Детали приёма можно уточнить в клинике'],
+    moved: ['Обратный звонок перенесли на другой день', 'По этой заявке клиника не позвонит'],
+  };
+  const requests = ({ state, who, clinic, date }, person) => {
+    const def = states.REQUEST[state];
+    const waiting = !!def.full;
+    const dated = /\d/.test(date);
+    const made = dated ? created(date) : shift(TODAY, 0, -52);
+    const text = dated ? REQUEST_TEXT[state] : ['Клиника перезвонит, чтобы выбрать время', REQUEST_TEXT[state][1]];
+    return {
+      title: 'Детали заявки', date: waiting && dated ? `Предварительно: ${date}` : date,
+      body: [
+        island([
+          head(def.status, who.title, def.price && { now: who.price }),
+          what(...text),
+          who.name && doctorOpen(who),
+          waiting && informer({ type: 'soon', text: 'Баллы будут начислены после подтверждения записи', points: 200 }),
+          AGAIN,
+        ]),
+        island([contacts(clinic, link({ phone: clinic.phone })), waiting && map(clinic)], 'island--links island--place'),
+        waiting && documents([]),
+        services(),
+        about([['Пациент:', person], ['Заявка:', `от ${say(made)}`], ['ID заявки:', number(made), true]]),
       ],
     };
   };
@@ -155,12 +191,13 @@
     };
   };
 
-  const KINDS = { visits, telemed, labs };
+  const KINDS = { visits, requests, telemed, labs };
+  const header = (title, note) => `<header class="details-head"><div class="statusbar" aria-hidden="true"><b>10:10</b><img src="./assets/status-right.svg" alt="" width="67" height="12"></div><div class="toolbar"><button type="button" class="back" aria-label="Назад">${icon('chevron-left')}</button><div><h2>${title}</h2><p>${esc(note)}</p></div></div></header>`;
   // extra — отличия экрана, person — полное имя пациента
   const render = (card, person, extra = {}) => {
     const d = KINDS[card.source.type](card.source, person, extra);
-    return `<header class="details-head"><div class="statusbar" aria-hidden="true"><b>10:10</b><img src="./assets/status-right.svg" alt="" width="67" height="12"></div><div class="toolbar"><button type="button" class="back" aria-label="Назад">${icon('chevron-left')}</button><div><h2>${d.title}</h2><p>${esc(d.date)}</p></div></div></header>${d.body.filter(Boolean).join('')}<div class="home-indicator" aria-hidden="true"></div>`;
+    return `${header(d.title, d.date)}${d.body.filter(Boolean).join('')}<div class="home-indicator" aria-hidden="true"></div>`;
   };
 
-  window.DETAILS = { render, sets: C.details(window.CARDS) };
+  window.DETAILS = { render, header, sets: C.details(window.CARDS) };
 })();

@@ -113,10 +113,13 @@
   };
   // source — из чего собрана карточка: по нему же собирается деталька
   const visit = (state, who, clinic, date, extra) => ({ ...booking(VISIT[state], who, clinic, date, extra), source: { type: 'visits', state, who, clinic, date } });
-  const request = (state, who, clinic, date, extra) => booking(
-    { ...REQUEST[state], buttons: [AGAIN] }, who, clinic, date,
-    { ...(REQUEST[state].full ? { datePrefix: 'Предварительно:' } : {}), ...extra },
-  );
+  const request = (state, who, clinic, date, extra) => ({
+    ...booking(
+      { ...REQUEST[state], buttons: [AGAIN] }, who, clinic, date,
+      { ...(REQUEST[state].full ? { datePrefix: 'Предварительно:' } : {}), ...extra },
+    ),
+    source: { type: 'requests', state, who, clinic, date },
+  });
 
   const CHAT = { label: 'Вернуться в чат', kind: 'telemed' };
   const SURVEY = { label: 'Пройдите опрос, чтобы начать', kind: 'telemed' };
@@ -269,5 +272,5 @@
     };
   };
 
-  window.CARDS = { render, icon, parts: { esc, status, price, doctor, link, informer, button }, states: { VISIT, TELEMED, LAB }, visit, request, telemed, lab, sets, buttons: { AGAIN, REVIEW } };
+  window.CARDS = { render, icon, parts: { esc, status, price, doctor, link, informer, button }, states: { VISIT, REQUEST, TELEMED, LAB }, visit, request, telemed, lab, sets, buttons: { AGAIN, REVIEW } };
 })();

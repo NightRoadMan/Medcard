@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#ffffff">
   <title>Мои записи — прототип НаПоправку</title>
   <link rel="preload" href="./assets/montserrat-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=10">
+  <link rel="stylesheet" href="./styles.css?v=11">
 </head>
 <body data-view="phone">
   <aside class="panel">
@@ -17,6 +17,7 @@
       <button type="button" data-view="cards" aria-pressed="false">Карточки</button>
       <button type="button" data-view="details" aria-pressed="false">Детальки</button>
     </div>
+    <fieldset class="options" id="options"><legend></legend><div class="options-list"></div></fieldset>
     <fieldset class="options" id="variants">
       <legend>Вид экрана Медкарты</legend>
       <div class="options-list">
@@ -31,8 +32,18 @@
         <label><input type="radio" name="count" value="2"><span>2 медкарты</span></label>
         <label><input type="radio" name="count" value="3"><span>3 медкарты</span></label>
       </div>
+      <div class="hint">
+        <p>В «Моих записях» показываем фильтр по людям, если медкарт 2 и больше: 84% активных пользователей имеют 1 медкарту.</p>
+        <p>При этом в «Медданных» показываем чипсы с пользователями всегда: люди с медкартами заходят в 5 раз чаще в медкарты.</p>
+      </div>
     </fieldset>
-    <fieldset class="options" id="options"><legend></legend><div class="options-list"></div></fieldset>
+    <fieldset class="options" id="grouping">
+      <legend>Группировка записей</legend>
+      <div class="options-list">
+        <label><input type="radio" name="grouping" value="groups"><span>Актуальное и История</span></label>
+        <label><input type="radio" name="grouping" value="dates"><span>По датам</span></label>
+      </div>
+    </fieldset>
   </aside>
 
   <main>
@@ -60,10 +71,11 @@
     <div class="board"></div>
   </main>
 
-  <script src="./icons.js?v=10"></script>
-  <script src="./content.js?v=10"></script>
-  <script src="./cards.js?v=10"></script>
-  <script src="./details.js?v=10"></script>
-  <script src="./app.js?v=10"></script>
+  <script src="./icons.js?v=11"></script>
+  <script src="./content.js?v=11"></script>
+  <script src="./cards.js?v=11"></script>
+  <script src="./details.js?v=11"></script>
+  <script src="./patient.js?v=11"></script>
+  <script src="./app.js?v=11"></script>
 </body>
 </html>

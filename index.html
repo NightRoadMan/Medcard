@@ -7,16 +7,6 @@
   <meta name="theme-color" content="#ffffff">
   <title>Мои записи — прототип НаПоправку</title>
   <link rel="preload" href="./assets/montserrat-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <script>
-    // Раньше здесь был прежний прототип, его адреса начинаются с «#/». Теперь он в archive/
-    const toArchive = (e) => {
-      if (!location.hash.startsWith('#/')) return;
-      if (e) e.stopImmediatePropagation();
-      location.replace('./archive/' + location.search + location.hash);
-    };
-    toArchive();
-    addEventListener('popstate', toArchive);
-  </script>
   <link rel="stylesheet" href="./styles.css?v=23">
 </head>
 <body data-view="phone">

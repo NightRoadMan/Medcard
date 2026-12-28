@@ -12,6 +12,8 @@
   let app = null; // { route, patient, patients, go, back, replace, unwind, level, draw, setPatient }
   const state = { query: '', onlyOut: false, period: 'all', jobs: [], uploads: 0, fail: false };
   let sheet = null; // [имя, аргумент]
+  let before = []; // шторки, из которых перешли в текущую: к ним ведёт «Назад»
+  let keep = false; // шторка остаётся открытой, пока под ней меняется экран
   let picked = null; // выбранная точка графика
   let expanded = null; // биомаркер, у которого раскрыты все значения
 
@@ -402,15 +404,30 @@
     if (name === 'chat' && thinking !== chatKey(arg) && !(chatOf(arg) || {}).answered && !(chatOf(arg) || {}).end) reply(arg);
     return SCREENS[name](arg);
   };
-  const drawSheet = (focus = true) => {
+  // open — шторка выезжает, swap — та же шторка меняет содержимое, still — перерисовка без анимации
+  const drawSheet = (mode = 'open') => {
     const box = $('#sheet');
     box.hidden = !sheet;
     $('.screen-scroll').inert = $('.fab').inert = $('.tabbar').inert = !!sheet;
     if (!sheet) { box.innerHTML = ''; return; }
     const [name, arg] = sheet;
-    box.innerHTML = `<div class="sheet-shade" ${act('close')}></div><div class="sheet ${focus ? '' : 'is-still'}" role="dialog" aria-modal="true" tabindex="-1"><button type="button" class="sheet-grip" ${act('close')} aria-label="Закрыть"><i></i></button>${SHEETS[name](arg)}<div class="home-indicator"></div></div>`;
-    const title = $('h3', box); title.id = 'sheet-title'; $('.sheet', box).setAttribute('aria-labelledby', 'sheet-title');
-    if (focus) $('.sheet', box).focus({ preventScroll: true });
+    if (mode === 'open' || !$('.sheet', box)) box.innerHTML = `<div class="sheet-shade" ${act('close')}></div><div class="sheet" role="dialog" aria-modal="true" tabindex="-1"></div>`;
+    const panel = $('.sheet', box), was = panel.offsetHeight;
+    panel.innerHTML = `<button type="button" class="sheet-grip" ${act('close')} aria-label="Закрыть"><i></i></button>${SHEETS[name](arg)}<div class="home-indicator"></div>`;
+    if (before.length) {
+      const head = document.createElement('div'), h = $('h3', panel);
+      head.className = 'sheet-head'; h.replaceWith(head);
+      head.innerHTML = `<button type="button" class="back" ${act('previous')} aria-label="Назад">${icon('chevron-left')}</button>`; head.append(h);
+    }
+    if (mode === 'swap') {
+      panel.scrollTop = 0;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        panel.animate([{ height: `${was}px` }, { height: `${panel.offsetHeight}px` }], { duration: 220, easing: 'ease-out' });
+        [...panel.children].slice(1, -1).forEach((x) => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }));
+      }
+    }
+    $('h3', panel).id = 'sheet-title'; panel.setAttribute('aria-labelledby', 'sheet-title');
+    if (mode !== 'still') panel.focus({ preventScroll: true });
   };
 
   // Фокус возвращаем на кнопку, которая открыла шторку. Экран к этому моменту уже перерисован, поэтому ищем её заново
@@ -420,8 +437,8 @@
     if (!sheet) opener = name ? `.screen [data-act="${name}"][data-arg="${CSS.escape(arg)}"]` : '.fab';
   };
   const closeSheet = () => {
-    if (!sheet) return;
-    sheet = null; drawSheet();
+    if (!sheet || keep) return;
+    sheet = null; before = []; drawSheet();
     setTimeout(() => {
       if (sheet || document.activeElement !== document.body) return;
       const el = $(opener) || $('.stage .back');
@@ -477,7 +494,7 @@
       else toast('Бланк расшифрован', who() === j.patient && app.phone() ? ['Посмотреть', act('results')] : null);
     }
     if (!sheet || watching) refresh();
-    if (watching) drawSheet();
+    if (watching) drawSheet('swap');
   };
   // ——— Порядок карточек «Слежу» ———
   let drag = null; // { li, id, x, y, grab, on, timer }
@@ -552,8 +569,10 @@
   const ACTS = {
     note: (text) => { if (sheet) ACTS.close(); toast(text); },
     close: () => { closeSheet(); app.draw(); },
-    sheet: (arg) => { const [name, rest] = parse(arg); remember(); sheet = [name, rest]; drawSheet(); },
-    patient: (id) => { state.query = ''; app.setPatient(id); drawSheet(false); $(`.sheet [data-act="patient"][data-arg="${id}"]`).focus({ preventScroll: true }); },
+    sheet: (arg) => { const [name, rest] = parse(arg); remember(); const inside = !!sheet; if (inside) before.push(sheet); sheet = [name, rest]; drawSheet(inside ? 'swap' : 'open'); },
+    // «Назад» в шторке возвращает прежнее содержимое и фокус на строку, с которой ушли
+    previous: () => { const from = sheet; sheet = before.pop(); drawSheet('swap'); const b = $(`.sheet [data-act="sheet"][data-arg="${from[0]}"]`); if (b) b.focus({ preventScroll: true }); },
+    patient: (id) => { state.query = ''; app.setPatient(id); drawSheet('still'); $(`.sheet [data-act="patient"][data-arg="${id}"]`).focus({ preventScroll: true }); },
     // С экрана биомаркера показатель уже известен, поэтому выбор пропускаем
     entry: (key) => {
       // Из неудачной загрузки: форма могла быть уже открыта
@@ -605,8 +624,9 @@
     upload: () => {
       const job = { patient: who(), status: 'work' };
       state.jobs = [...state.jobs.filter((j) => j.patient !== job.patient || j.status === 'work'), job]; // неудачную попытку заменяем новой
-      toLabs();
-      app.settled(() => { if (job.status === 'work') { remember(); sheet = ['processing']; drawSheet(); } });
+      // Файл отправлен: вернуться к выбору уже нельзя, та же шторка показывает расшифровку, а под ней открывается список
+      before = []; sheet = ['processing']; drawSheet('swap');
+      keep = true; toLabs(); app.settled(() => { keep = false; });
       setTimeout(() => finish(job), 3500);
     },
     remove: (id) => {

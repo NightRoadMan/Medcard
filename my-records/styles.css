@@ -155,11 +155,12 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .filter[aria-pressed="true"] { padding-right: 8px; box-shadow: inset 0 0 0 2px #ffb700, 0 6px 8px -4px rgb(63 64 69 / .12), 0 0 2px rgb(63 64 69 / .14); }
 
 .feed { padding-bottom: 107px; }
-.feed section { display: flex; flex-direction: column; gap: 8px; }
-.feed h2 { padding: 8px 16px 4px; font-size: 22px; font-weight: 700; line-height: 28px; }
+.feed section { display: flex; flex-direction: column; gap: 16px; }
+.feed h2 { padding: 8px 16px 0; font-size: 22px; font-weight: 700; line-height: 28px; }
 .feed section + section { margin-top: 8px; }
 .feed section + section h2 { padding-top: 16px; }
 /* Лента по датам: день стоит над карточками, в карточке остаётся только время */
+.feed .day + .day { margin-top: 16px; }
 .feed .day h2 { padding: 8px 16px 0; font-size: 14px; font-weight: 600; line-height: 16px; color: var(--text-light); }
 .feed-empty { margin: 0; padding: 32px 16px; font-size: 16px; line-height: 22px; text-align: center; color: var(--text-soft); }
 

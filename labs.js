@@ -96,9 +96,15 @@
     return `<li><button type="button" class="fav" ${over(`marker-${key}`)} aria-label="${esc(`${m.name}: ${num(row.value)}${unit}, ${text.toLowerCase()}, ${day(row.date)}`)}"><span class="fav-name">${esc(m.name)}</span><span class="value fav-value fav-value--${tone}">${value(row)}</span><span class="fav-date">${shortDay(row.date)}</span>${m.text ? '' : miniChart(all)}</button></li>`;
   };
   const watched = () => { const keys = keysOf(); return D.favorites[who()].filter((k) => keys.includes(k)); };
-  const watchScreen = () => {
-    const keys = watched();
-    return `${header('Слежу', patientName())}${keys.length ? island(`<ul class="favs favs--grid">${keys.map(favCard).join('')}</ul>`) : island('<div class="empty"><h4>Здесь пока пусто</h4><p class="what-note">Откройте показатель и нажмите «Следить»</p></div>')}<div class="home-indicator"></div>`;
+  // Смена порядка: карточки дрожат, их можно перетащить или убрать. Показатель при этом не открывается
+  const favEdit = (key, i, keys) => {
+    const { name, text } = D.markers[key], all = historyOf(key), row = all[0], [tone] = VERDICT[assess(row)];
+    return `<li data-key="${key}"><button type="button" class="fav" aria-label="${esc(`${name}, место ${i + 1} из ${keys.length}. Порядок меняют стрелки`)}"><span class="fav-name">${esc(name)}</span><span class="value fav-value fav-value--${tone}">${value(row)}</span><span class="fav-date">${shortDay(row.date)}</span>${text ? '' : miniChart(all)}</button><button type="button" class="fav-remove" ${act('unwatch', key)} aria-label="${esc(`Убрать: ${name}`)}">${icon('trash')}</button></li>`;
+  };
+  const watchScreen = (mode) => {
+    const keys = watched(), edit = mode === 'edit';
+    const tool = !keys.length ? '' : edit ? round('check-24', 'Готово', act('arrange')) : round('p-edit', 'Изменить порядок', act('arrange', 'edit'));
+    return `${header('Слежу', patientName(), tool)}${keys.length ? island(`<ul class="favs favs--grid ${edit ? 'favs--edit' : ''}">${keys.map(edit ? favEdit : favCard).join('')}</ul>`) : island('<div class="empty"><h4>Здесь пока пусто</h4><p class="what-note">Откройте показатель и нажмите «Следить»</p></div>')}<div class="home-indicator"></div>`;
   };
   const listBody = () => {
     const keys = keysOf();
@@ -340,6 +346,7 @@
   const valid = (route) => {
     const [name, arg] = parse(route);
     if (!Object.hasOwn(SCREENS, name)) return false;
+    if (name === 'watch') return !arg || (arg === 'edit' && watched().length > 0);
     if (name === 'add') return Object.hasOwn(D.markers, arg) && !D.markers[arg].text;
     if (name === 'marker') return Object.hasOwn(D.markers, arg) && historyOf(arg).length > 0;
     if (name === 'report') return !!findReport(arg) && !findReport(arg).manual && findReport(arg).patient === who();
@@ -430,6 +437,7 @@
   // ——— Загрузка бланка ———
   // Перерисовываем только экраны с результатами: на остальных человек мог что-то вводить
   const refresh = () => {
+    if (drag) return;
     if (!app.phone() || !/^$|^(labs|watch|marker|report)/.test(current())) return;
     const field = document.activeElement, id = field && field.id === 'search' && field.selectionStart;
     app.draw();
@@ -452,6 +460,77 @@
     if (!sheet || watching) refresh();
     if (watching) drawSheet();
   };
+  // ——— Порядок карточек «Слежу» ———
+  let drag = null; // { li, id, x, y, grab, on, timer }
+  let undo = null; // возвращает последнюю убранную карточку
+  const saveOrder = () => {
+    const keys = [...document.querySelectorAll('.favs--edit li')].map((li) => li.dataset.key);
+    // Показатели без результатов на экране не видны, оставляем их в конце
+    D.favorites[who()] = [...keys, ...D.favorites[who()].filter((k) => !keys.includes(k))];
+    document.querySelectorAll('.favs--edit .fav').forEach((b, i) => b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/место \d+/, `место ${i + 1}`)));
+  };
+  // Переставляем карточку, остальные плавно переезжают на новые места
+  const moveTo = (li, to) => {
+    const all = [...li.parentNode.children], from = all.indexOf(li);
+    if (to < 0 || to >= all.length || to === from) return;
+    const was = new Map(all.map((x) => [x, [x.offsetLeft, x.offsetTop]]));
+    li.parentNode.insertBefore(li, to > from ? all[to].nextSibling : all[to]);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    all.forEach((x) => {
+      const [left, top] = was.get(x), dx = left - x.offsetLeft, dy = top - x.offsetTop;
+      if ((dx || dy) && !(drag && drag.li === x)) x.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
+    });
+  };
+  const follow = () => {
+    const { li, x, y, grab } = drag, list = li.parentNode, box = list.getBoundingClientRect();
+    const left = x - box.left - grab[0], topY = y - box.top - grab[1];
+    const cx = left + li.offsetWidth / 2, cy = topY + li.offsetHeight / 2;
+    const to = [...list.children].findIndex((c) => cx > c.offsetLeft - list.offsetLeft && cx < c.offsetLeft - list.offsetLeft + c.offsetWidth && cy > c.offsetTop - list.offsetTop && cy < c.offsetTop - list.offsetTop + c.offsetHeight);
+    if (to >= 0) moveTo(li, to);
+    li.style.transform = `translate(${left - (li.offsetLeft - list.offsetLeft)}px, ${topY - (li.offsetTop - list.offsetTop)}px)`;
+  };
+  // У края экрана список прокручивается сам
+  const edge = () => {
+    if (!drag || !drag.on) return;
+    const page = matchMedia('(max-width: 899px)').matches, view = page ? { top: 0, bottom: innerHeight } : $('.screen-scroll').getBoundingClientRect();
+    const by = drag.y < view.top + 110 ? -6 : drag.y > view.bottom - 60 ? 6 : 0;
+    if (by) { (page ? window : $('.screen-scroll')).scrollBy(0, by); follow(); }
+    requestAnimationFrame(edge);
+  };
+  const lift = () => { drag.on = true; drag.li.classList.add('is-lifted'); follow(); edge(); };
+  document.addEventListener('pointerdown', (e) => {
+    const card = e.target.closest('.favs--edit .fav');
+    if (!card || drag || e.button) return;
+    const li = card.parentNode, box = li.getBoundingClientRect();
+    drag = { li, id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, grab: [e.clientX - box.left, e.clientY - box.top], touch: e.pointerType === 'touch' };
+    // Пальцем карточку сначала придерживают, иначе не получилось бы прокрутить экран
+    if (drag.touch) drag.timer = setTimeout(lift, 140);
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.x = e.clientX; drag.y = e.clientY;
+    if (drag.on) follow();
+    else if (Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > 5) { if (drag.touch) drop(); else lift(); }
+  });
+  document.addEventListener('touchmove', (e) => { if (drag && drag.on) e.preventDefault(); }, { passive: false });
+  const drop = () => {
+    if (!drag) return;
+    const { li, on, timer } = drag; clearTimeout(timer); drag = null;
+    if (!on) return;
+    const from = li.style.transform; li.style.transform = ''; li.classList.remove('is-lifted');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) li.animate([{ transform: from }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+    saveOrder();
+  };
+  ['pointerup', 'pointercancel'].forEach((type) => document.addEventListener(type, (e) => { if (drag && e.pointerId === drag.id) drop(); }));
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest('.favs--edit')) e.preventDefault(); });
+  document.addEventListener('keydown', (e) => {
+    const card = e.target.closest('.favs--edit .fav'), by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -2, ArrowDown: 2 }[e.key];
+    if (!card || !by || drag) return;
+    e.preventDefault();
+    const li = card.parentNode;
+    moveTo(li, [...li.parentNode.children].indexOf(li) + by); saveOrder(); card.focus();
+  });
+
   const ACTS = {
     note: (text) => { if (sheet) ACTS.close(); toast(text); },
     close: () => { closeSheet(); app.draw(); },
@@ -476,6 +555,16 @@
       if (entry.picking) { entry.picking = false; app.back(); } else app.replace('pick');
     },
     favorite: (key) => { const list = D.favorites[who()], on = list.includes(key); D.favorites[who()] = on ? list.filter((k) => k !== key) : [...list, key]; app.draw(); toast(on ? 'Убрали из блока «Слежу»' : 'Добавили в блок «Слежу»'); $('.follow').focus({ preventScroll: true }); },
+    arrange: (mode) => { app.replace(mode ? 'watch-edit' : 'watch'); $('.stage .back--right').focus({ preventScroll: true }); },
+    unwatch: (key) => {
+      const id = who(), before = D.favorites[id];
+      D.favorites[id] = before.filter((k) => k !== key);
+      undo = () => { const list = D.favorites[id].filter((k) => k !== key); list.splice(before.indexOf(key), 0, key); D.favorites[id] = list; };
+      if (watched().length) app.draw(); else app.replace('watch');
+      const next = $('.stage .fav-remove') || $('.stage .back'); next.focus({ preventScroll: true });
+      toast('Убрали из блока «Слежу»', ['Вернуть', act('rewatch')]);
+    },
+    rewatch: () => { if (undo) undo(); undo = null; app.draw(); },
     period: (id) => { state.period = id; picked = null; app.draw(); $(`[data-act="period"][data-arg="${id}"]`).focus({ preventScroll: true }); },
     expand: (key) => { expanded = expanded === key ? null : key; app.draw(); $('.history-more').focus({ preventScroll: true }); },
     point: (id) => { if (picked === id) return; picked = id; app.draw(); $(`.point[data-arg="${id}"]`).focus({ preventScroll: true }); },

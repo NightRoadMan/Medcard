@@ -344,8 +344,8 @@
     },
     // Значение из заказа или бланка: сначала спрашиваем, что с ним сделать
     value: (arg) => {
-      const [id, key] = splitArg(arg), r = findReport(id), m = D.markers[key], row = r.rows.find((x) => x.key === key);
-      return `<h3>${day(r.date)}</h3><div>${r.upload ? menuRow('file-lines', 'Открыть бланк', `Ваш файл, ${r.lab}`, over(origin(r))) : menuRow('calendar', 'Перейти в запись', `Анализы, ${r.lab}`, over(origin(r)))}${menuRow('p-edit', 'Редактировать значение', `Сейчас ${num(row.value)}${typeof row.value === 'number' ? ` ${m.unit}` : ''}`, act('sheet', `edit-${arg}`))}</div>`;
+      const [id, key] = splitArg(arg), r = findReport(id), m = D.markers[key], row = r.rows.find((x) => x.key === key), where = `${r.lab} · ${day(r.date)}`;
+      return `<h3>${esc(m.name)}</h3><div>${r.upload ? menuRow('file-lines', 'Открыть бланк', where, over(origin(r))) : menuRow('calendar', 'Перейти в запись', where, over(origin(r)))}${menuRow('p-edit', 'Редактировать значение', `Сейчас ${num(row.value)}${typeof row.value === 'number' ? ` ${m.unit}` : ''}`, act('sheet', `edit-${arg}`))}</div>`;
     },
     edit: (arg) => {
       const [id, key] = splitArg(arg), r = findReport(id), row = r.rows.find((x) => x.key === key), m = D.markers[key];

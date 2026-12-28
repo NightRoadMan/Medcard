@@ -214,17 +214,17 @@
       };
     },
 
-    // Лента: группа, фильтр, пациент, карточка
+    // Лента: группа, фильтр, пациент, карточка. В «Актуальном» только запись и анализы, остальное — в истории
     feed: ({ visit, request, telemed: online, lab, buttons }) => [
-      ['now', 'online', 'alexandra', online('waiting', at(telemed, 'Морозова'))],
       ['now', 'clinic', 'alexandra', visit('confirmed', at(doctors, 'Лебедева'), at(clinics, 'Модерн'), '28 декабря, 18:30', { price: discount(at(doctors, 'Лебедева').price, 'hot') })],
-      ['now', 'clinic', 'elena', request('calling', at(doctors, 'Краснов'), at(clinics, 'Остров'), '29 декабря, 14:00')],
-      ['now', 'clinic', 'misha', request('noAnswer', { title: 'УЗИ щитовидной железы', price: '1 900 ₽' }, at(clinics, 'Меридиан'), '30 декабря, 10:15')],
       ['now', 'labs', 'alexandra', booked(lab, 'waiting', 'wait', { strong: 'До 31 декабря · осталось 5 дней' })],
-      ['now', 'labs', 'elena', booked(lab, 'working', 'sugar', PAID)],
-      ['now', 'labs', 'alexandra', booked(lab, 'partial', 'thyroid')],
+      ['past', 'online', 'alexandra', online('ready', at(telemed, 'Морозова'), '25 декабря, 10:00')],
+      ['past', 'clinic', 'elena', request('self', at(doctors, 'Краснов'), at(clinics, 'Остров'), '24 декабря, 14:00')],
+      ['past', 'clinic', 'misha', request('failed', { title: 'УЗИ щитовидной железы', price: '1 900 ₽' }, at(clinics, 'Меридиан'), '23 декабря, 10:30')],
       ['past', 'online', 'elena', online('ready', at(telemed, 'Шестаков'), '22 декабря, 19:30')],
+      ['past', 'labs', 'elena', booked(lab, 'done', 'sugar', PAID)],
       ['past', 'clinic', 'alexandra', visit('visited', { title: 'УЗИ брюшной полости', price: '2 300 ₽' }, at(clinics, 'Меридиан'), '19 декабря, 09:40', { docs: 1, informer: { type: 'given', points: 150 } })],
+      ['past', 'labs', 'alexandra', booked(lab, 'incomplete', 'thyroid')],
       ['past', 'clinic', 'elena', visit('visited', at(doctors, 'Рябинина'), at(clinics, 'Модерн'), '15 декабря, 12:20', { price: discount(at(doctors, 'Рябинина').price, 'points') })],
       ['past', 'labs', 'misha', booked(lab, 'incomplete', 'school')],
       ['past', 'clinic', 'misha', visit('cancelled', at(doctors, 'Виноградов'), at(clinics, 'Три озера'), '11 декабря, 17:10')],

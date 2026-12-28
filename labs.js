@@ -481,7 +481,6 @@
   };
   // ——— Порядок карточек «Слежу» ———
   let drag = null; // { li, id, x, y, grab, on, timer }
-  let undo = null; // возвращает последнюю убранную карточку
   const saveOrder = () => {
     const keys = [...document.querySelectorAll('.favs--edit li')].map((li) => li.dataset.key);
     // Показатели без результатов на экране не видны, оставляем их в конце
@@ -592,14 +591,10 @@
       if (changed) toast('Обновили блок «Слежу»');
     },
     unwatch: (key) => {
-      const id = who(), before = D.favorites[id];
-      D.favorites[id] = before.filter((k) => k !== key);
-      undo = () => { const list = D.favorites[id].filter((k) => k !== key); list.splice(before.indexOf(key), 0, key); D.favorites[id] = list; };
+      D.favorites[who()] = D.favorites[who()].filter((k) => k !== key);
       if (watched().length) app.draw(); else app.replace('watch');
       const next = $('.stage .fav-remove') || $('.stage .back'); next.focus({ preventScroll: true });
-      toast('Убрали из блока «Слежу»', ['Вернуть', act('rewatch')]);
     },
-    rewatch: () => { if (undo) undo(); undo = null; app.draw(); },
     period: (id) => { state.period = id; picked = null; app.draw(); $(`[data-act="period"][data-arg="${id}"]`).focus({ preventScroll: true }); },
     expand: (key) => { expanded = expanded === key ? null : key; app.draw(); $('.history-more').focus({ preventScroll: true }); },
     point: (id) => { if (picked === id) return; picked = id; app.draw(); $(`.point[data-arg="${id}"]`).focus({ preventScroll: true }); },

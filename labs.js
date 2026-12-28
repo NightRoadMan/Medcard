@@ -14,6 +14,7 @@
   let sheet = null; // [имя, аргумент]
   let before = []; // шторки, из которых перешли в текущую: к ним ведёт «Назад»
   let keep = false; // шторка остаётся открытой, пока под ней меняется экран
+  const cart = new Set(); // анализы в корзине витрины: «пациент:анализ», живут до перезагрузки
   let picked = null; // выбранная точка графика
   let expanded = null; // биомаркер, у которого раскрыты все значения
 
@@ -202,6 +203,10 @@
     const kid = isKid();
     return island(`<h3>Обсудить показатели с врачом</h3><div class="doctors">${online(kid).map((d) => `<article class="online"><div class="online-top"><img src="${d.photo}" alt="" width="64" height="64"><div><b>${d.name}</b><p>${icon('star')}${d.rating}<span>· ${plural(d.reviews, 'отзыв', 'отзыва', 'отзывов')}</span></p></div></div><p class="online-tags"><span>${kid ? 'Педиатр' : 'Терапевт'}</span><span>${kid ? 'Детский' : 'Взрослый'}</span></p><p class="online-when ${d.soon ? '' : 'is-later'}">${icon('flash')}${d.when}</p><div class="online-bottom"><p><b>1 990 ₽</b><small>за консультацию</small></p><button type="button" ${act('note', 'Здесь откроется онлайн-консультация, результат уже приложен')} aria-label="Обсудить: ${d.name}">Обсудить${icon('arrow-16')}</button></div></article>`).join('')}</div>`, 'island--services island--doctors');
   };
+  // В корзину кладём анализ целиком: у гемоглобина и эритроцитов это один общий анализ крови
+  const cartFooter = (test) => (cart.has(`${who()}:${test}`)
+    ? `<div class="in-cart"><button type="button" class="button button--large button--secondary button--check" ${act('cart', test)} aria-label="В корзине. Убрать «${esc(test)}»">${icon('check-line')}<span>В корзине</span></button><button type="button" class="basket" ${act('note', 'Здесь откроется корзина витрины анализов')} aria-label="Перейти в корзину, ${plural(cart.size, 'анализ', 'анализа', 'анализов')}">${icon('basket')}<b>${cart.size}</b></button></div>`
+    : button('Сдать ещё раз', act('cart', test)));
   const markerScreen = (key) => {
     const m = D.markers[key], all = historyOf(key), row = all[0], r = row.report;
     const fav = D.favorites[who()].includes(key), away = isOut(row);
@@ -216,7 +221,7 @@
       ${more.length ? island(`<h3>Что ещё сдать</h3><div class="services">${more.map(service).join('')}</div>`, 'island--services') : ''}
       ${away ? doctors() : ''}
       ${island(`<h3>О показателе</h3><p>${esc(m.about)}</p>${[['Почему бывает выше нормы', high], ['Почему бывает ниже нормы', low]].filter(([, x]) => x).map(([h, x]) => `<div><h4>${h}</h4><p class="about-text">${esc(x)}</p></div>`).join('')}`, 'island--about')}
-      <div class="save save--labs">${button('Сдать ещё раз', act('note', `Здесь откроется «${m.test}» в витрине анализов`))}<div class="home-indicator"></div></div>`;
+      <div class="save save--labs">${cartFooter(m.test)}<div class="home-indicator"></div></div>`;
   };
 
   // ——— Анализ из нескольких показателей ———
@@ -592,6 +597,7 @@
       if (entry.picking) { entry.picking = false; app.back(); } else app.replace('pick');
     },
     favorite: (key) => { const list = D.favorites[who()], on = list.includes(key); D.favorites[who()] = on ? list.filter((k) => k !== key) : [...list, key]; app.draw(); toast(on ? 'Убрали из блока «Слежу»' : 'Добавили в блок «Слежу»'); $('.follow').focus({ preventScroll: true }); },
+    cart: (test) => { const item = `${who()}:${test}`; if (!cart.delete(item)) cart.add(item); app.draw(); $('.save--labs .button').focus({ preventScroll: true }); },
     arrange: (mode) => { app.replace(mode ? 'watch-edit' : 'watch'); $('.stage .back--right').focus({ preventScroll: true }); },
     leave: leaveFollow,
     unpick: (key) => {

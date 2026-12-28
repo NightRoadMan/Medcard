@@ -15,7 +15,7 @@
   // Адрес хранит вид, экран и вариант Медкарты: #phone/labs, #phone/data/2, #cards/telemed.
   // Две и больше медкарт — хвост m: #phone/all/m3, #phone/data/2/m2.
   // Лента по датам — dates: #phone/all/dates. «О пациенте» и его раздел: #phone/data/1/patient, #phone/data/1/allergy.
-  // Открытая деталька: #phone/all/1/2 (вторая карточка ленты), «Детальки»: #details/labs — все состояния, #details/labs/3 — только третье
+  // Открытая деталька: #phone/all/1/2 (вторая карточка ленты). «Карточки» и «Детальки»: #details/labs — все состояния, #details/labs/3 — только третье
   const readHash = () => {
     const parts = location.hash.slice(1).split('/');
     const count = parts.find((p) => /^m[1-3]$/.test(p));
@@ -24,12 +24,11 @@
     return { view: v, id: VIEWS[v].some(([id]) => id === option) ? option : VIEWS[v][0][0], third, opened, count: count ? Number(count[1]) : 1, dates: parts.includes('dates') };
   };
 
-  const state = { view: 'phone', variant: '1', count: 1, section: 'feed', cards: 'visits', filter: null, patient: null, details: 'visits', shown: null, open: null, profile: null, dates: false };
+  const state = { view: 'phone', variant: '1', count: 1, section: 'feed', cards: 'visits', filter: null, patient: null, details: 'visits', shown: { cards: null, details: null }, open: null, profile: null, dates: false };
   const screenId = () => (state.section === 'data' ? 'data' : state.filter || 'all');
   const option = () => (state.view === 'phone' ? screenId() : state[state.view]);
   const choose = (id) => {
-    if (state.view === 'cards') state.cards = id;
-    else if (state.view === 'details') Object.assign(state, { details: id, shown: null });
+    if (state.view !== 'phone') { state[state.view] = id; state.shown[state.view] = null; }
     else if (id === 'data') state.section = 'data';
     else Object.assign(state, { section: 'feed', filter: id === 'all' ? null : id, patient: null });
   };
@@ -41,6 +40,11 @@
     state.count = n;
     if (!patients().some((p) => p.id === state.patient)) state.patient = null;
   };
+
+  // Чипы состояний в «Карточках» и «Детальках». У карточек одно состояние бывает в двух группах: с врачом и без
+  const cardNames = (id) => [...new Set(sets[id].flatMap(([, cards]) => cards.map(([name]) => name)))];
+  const names = () => (state.view === 'cards' ? cardNames(state.cards) : DETAILS.sets[state.details].map(([name]) => name));
+  const shown = () => state.shown[state.view];
 
   const canOpen = (card) => !!card.source && card.details !== false;
   // Что открыто поверх экрана: деталька или «О пациенте»
@@ -59,7 +63,7 @@
       if (id === 'data') state.profile = PATIENT.screens[opened] ? opened : null;
       else if (item && canOpen(item[3])) state.open = Number(opened);
     }
-    if (view === 'details') state.shown = DETAILS.sets[id][third - 1] ? third - 1 : null;
+    else state.shown[view] = names()[third - 1] ? third - 1 : null;
   };
 
   const drawControls = () => {
@@ -157,23 +161,27 @@
     box.innerHTML = DETAILS.render(card, C.people[owner(who)], { points: card.informer && card.informer.points, reviewed: card.buttons && card.buttons.length < 2 });
   };
 
+  const picker = () => {
+    const chip = (name, i) => `<button type="button" data-shown="${i === null ? '' : i}" aria-pressed="${i === shown()}">${name}</button>`;
+    return `<div class="state-picker" role="group" aria-label="Состояние">${chip('Все', null)}${names().map(chip).join('')}</div>`;
+  };
+
   const drawDetails = () => {
     const list = DETAILS.sets[state.details];
-    const one = state.shown !== null;
-    const chip = (name, i) => `<button type="button" data-shown="${i === null ? '' : i}" aria-pressed="${i === state.shown}">${name}</button>`;
-    $('.board').classList.toggle('board--one', one);
-    $('.board').innerHTML = `<div class="state-picker" role="group" aria-label="Состояние">${chip('Все', null)}${list.map(([name], i) => chip(name, i)).join('')}</div>
+    $('.board').innerHTML = `${picker()}
       <section><h2>${TYPES.find(([id]) => id === state.details)[1]}</h2><div class="board-grid">${
-        (one ? [list[state.shown]] : list).map(([name, card, extra]) => `<figure><figcaption>${name}</figcaption><article class="details">${DETAILS.render(card, C.people.alexandra, extra)}</article></figure>`).join('')
+        (shown() === null ? list : [list[shown()]]).map(([name, card, extra]) => `<figure><figcaption>${name}</figcaption><article class="details">${DETAILS.render(card, C.people.alexandra, extra)}</article></figure>`).join('')
       }</div></section>`;
-    const on = $('.state-picker [aria-pressed="true"]');
-    on.parentNode.scrollLeft = on.offsetLeft - (innerWidth - on.offsetWidth) / 2;
   };
 
   const drawCards = () => {
-    $('.board').innerHTML = sets[state.cards].map(([title, cards]) => `<section><h2>${title}</h2><div class="board-grid">${
-      cards.map(([name, card]) => `<figure><figcaption>${name}</figcaption>${render(card)}</figure>`).join('')
-    }</div></section>`).join('');
+    const figure = ([name, card]) => `<figure><figcaption>${name}</figcaption>${render(card)}</figure>`;
+    const section = (title, cards) => `<section><h2>${title}</h2><div class="board-grid">${cards.map(figure).join('')}</div></section>`;
+    if (shown() === null) { $('.board').innerHTML = picker() + sets[state.cards].map(([title, cards]) => section(title, cards)).join(''); return; }
+    const chosen = names()[shown()];
+    const found = sets[state.cards].flatMap(([title, cards]) => cards.filter(([name]) => name === chosen).map(([, card]) => [title, card]));
+    // Состояние уже названо на чипе. Если карточек две, подписываем, чем они отличаются
+    $('.board').innerHTML = picker() + section(chosen, found.length > 1 ? found : [[chosen, found[0][1]]]);
   };
 
   const settingsTail = () => (state.view === 'phone' ? `${state.dates ? '/dates' : ''}${state.count > 1 ? `/m${state.count}` : ''}` : '');
@@ -181,7 +189,9 @@
   const toTop = () => { $('.screen-scroll').scrollTop = 0; if (matchMedia('(max-width: 899px)').matches && state.view === 'phone') return; scrollTo(0, 0); };
   const draw = () => {
     drawControls();
-    $('.board').classList.toggle('board--details', state.view === 'details');
+    const board = $('.board');
+    board.classList.toggle('board--details', state.view === 'details');
+    board.classList.toggle('board--one', state.view !== 'phone' && shown() !== null);
     if (state.view === 'cards') drawCards();
     else if (state.view === 'details') drawDetails();
     else {
@@ -189,9 +199,13 @@
       if (state.section === 'data') drawData(); else { drawFilters(); drawFeed(); }
       drawOpened();
     }
+    if (state.view !== 'phone') {
+      const on = $('.state-picker [aria-pressed="true"]');
+      on.parentNode.scrollLeft = on.offsetLeft - (innerWidth - on.offsetWidth) / 2;
+    }
     CARDS.fit(document.body);
-    const tail = state.view === 'details' ? (state.shown === null ? '' : `/${state.shown + 1}`)
-      : state.view === 'phone' ? (opened() ? `/${state.variant}/${opened()}` : state.variant === '2' ? '/2' : '') : '';
+    const tail = state.view === 'phone' ? (opened() ? `/${state.variant}/${opened()}` : state.variant === '2' ? '/2' : '')
+      : shown() === null ? '' : `/${shown() + 1}`;
     const hash = `#${state.view}/${option()}${tail}${settingsTail()}`;
     if (location.hash !== hash) history.replaceState(history.state, '', hash);
   };
@@ -261,7 +275,7 @@
   $('.board').addEventListener('click', (e) => {
     const b = e.target.closest('[data-shown]');
     if (!b) return;
-    state.shown = b.dataset.shown === '' ? null : Number(b.dataset.shown);
+    state.shown[state.view] = b.dataset.shown === '' ? null : Number(b.dataset.shown);
     draw();
     $('.state-picker [aria-pressed="true"]').focus({ preventScroll: true });
     // Чипы закреплены сверху: новую детальку показываем с начала

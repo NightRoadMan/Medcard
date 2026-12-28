@@ -352,10 +352,12 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
   .screen, .board .details { border-radius: 44px; box-shadow: 0 0 0 10px #0d0d0d; }
   .board--details .board-grid { gap: 48px 44px; padding: 0 10px 10px; }
   .board--details figcaption { margin: 0 -10px 18px; }
-  /* Одна деталька стоит по центру, её тип и состояние уже выбраны в панели и на чипе */
-  .board--details.board--one .board-grid { grid-template-columns: 402px; justify-content: center; }
-  .board--details.board--one figcaption { text-align: center; }
-  .board--details.board--one > section > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* Чипов карточек больше, чем чипов деталек: в закреплённом виде они закрыли бы четверть экрана */
+  .board:not(.board--details) .state-picker { position: static; }
+  /* Одна деталька или карточка стоит по центру, тип и состояние уже выбраны в панели и на чипе */
+  .board--one .board-grid { grid-template-columns: repeat(auto-fit, 402px); justify-content: center; }
+  .board--one figcaption { text-align: center; }
+  .board--one > section > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
 @media (max-width: 899px) {
@@ -377,17 +379,17 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
   .tabbar { position: fixed; padding-bottom: env(safe-area-inset-bottom); height: calc(103px + env(safe-area-inset-bottom)); }
   .tabbar nav { width: min(360px, 100% - 16px); }
   .tab { flex-shrink: 1; }
-  .board { padding: 20px 0 48px; }
+  .board { padding: 0 0 48px; }
   .board > section > h2 { padding: 0 16px; margin-bottom: 12px; }
   .board > section + section { margin-top: 32px; }
   .board figcaption { padding: 0 16px; }
   .board-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 24px 16px; }
 }
-/* Детальки на узком экране: все состояния идут столбцом, название одной выбранной уже есть на чипе */
+/* Узкий экран: детальки идут столбцом, название выбранного состояния уже есть на чипе */
 @media (max-width: 899px) {
   .board--details { padding: 0; }
   .board--details:not(.board--one) .details { min-height: 0; }
-  .board--details > section > h2, .board--details.board--one figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .board--details > section > h2, .board--one > section > h2, .board--one figure:only-child figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .board--details .board-grid { display: block; }
   .board--details figure + figure { margin-top: 32px; }
   .board--details .details { border-radius: 24px 24px 0 0; }
@@ -398,6 +400,8 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
   .screen { width: 402px; }
   .fab { right: calc(50% - 185px); }
   .board { padding-inline: 16px; }
+  .board .state-picker { margin-inline: -16px; }
+  .board--one:not(.board--details) .board-grid { grid-template-columns: repeat(auto-fit, 360px); justify-content: center; }
   .board > section > h2, .board figcaption { padding-inline: 0; }
 }
 @media (max-width: 345px) {

@@ -178,7 +178,11 @@
 
   // Значения под графиком: тот же период, сначала три последних, чтобы следующие блоки не уезжали далеко вниз
   const SHORT = 3;
-  const historyRow = (key, p) => `<li>${p.manual ? `<span class="history-date"><b>${day(p.date)}</b><small>${esc(source(p.report))}</small></span>` : `<button type="button" class="history-date" ${over(origin(p.report))}><b>${day(p.date)}${icon('chevron-20')}</b><small>${esc(source(p.report))}${p.edited ? ' · исправлено вами' : ''}</small></button>`}<button type="button" class="history-value" ${act('sheet', `edit-${p.report.id}-${key}`)} aria-label="Изменить значение от ${day(p.date)}"><span class="value">${value(p)}</span>${verdict(p)}</button></li>`;
+  // Дата ведёт к заказу или бланку. У введённого вручную их нет, поэтому открываем правку значения
+  const historyRow = (key, p) => {
+    const edit = act('sheet', `edit-${p.report.id}-${key}`);
+    return `<li><button type="button" class="history-date" ${p.manual ? edit : over(origin(p.report))}><b>${day(p.date)}${icon('chevron-20')}</b><small>${esc(source(p.report))}${p.edited && !p.manual ? ' · исправлено вами' : ''}</small></button><button type="button" class="history-value" ${edit} aria-label="Изменить значение от ${day(p.date)}"><span class="value">${value(p)}</span>${verdict(p)}</button></li>`;
+  };
   const history = (key, all) => {
     const list = all.length > 1 && !D.markers[key].text ? inPeriod(all) : all;
     const shown = expanded === key ? list : list.slice(0, SHORT);

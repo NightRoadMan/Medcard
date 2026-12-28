@@ -281,13 +281,27 @@ body:not([data-view="phone"]) .panel-more { display: none; }
 .favs--edit li:nth-child(3n) { animation-delay: -.13s; }
 .favs--edit .is-lifted { z-index: 2; animation: none !important; }
 .favs--edit .is-lifted .fav { cursor: grabbing; scale: 1.04; box-shadow: 0 12px 24px rgb(63 64 69 / .24); }
-.fav-remove { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--text); background: var(--surface); box-shadow: 0 0 2px rgb(63 64 69 / .14), 0 2px 4px rgb(63 64 69 / .12); }
-.fav-remove::after { content: ""; position: absolute; inset: -6px; }
-.fav-remove .icon { width: 20px; height: 20px; }
-.is-lifted .fav-remove { visibility: hidden; }
-@keyframes wobble { from { rotate: -1.5deg; } to { rotate: 1.5deg; } }
-@keyframes wobble-back { from { rotate: 1.5deg; } to { rotate: -1.5deg; } }
+.fav-remove { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--text-soft); background: var(--surface); box-shadow: 0 0 2px rgb(63 64 69 / .14), 0 2px 4px rgb(63 64 69 / .12); }
+.fav-remove::after { content: ""; position: absolute; inset: -8px; }
+.fav-remove .icon { width: 16px; height: 16px; }
+@keyframes wobble { from { rotate: -1deg; } to { rotate: 1deg; } }
+@keyframes wobble-back { from { rotate: 1deg; } to { rotate: -1deg; } }
 @media (prefers-reduced-motion: reduce) { .favs--edit li { animation: none !important; } }
+
+.fav-remove:focus-visible { outline-offset: 2px; }
+
+/* Выбор показателей для «Слежу» */
+.search--line { border: 1.5px solid #d7d7d9; }
+.search--line:focus-within { border-color: #399fae; }
+.search--line:focus-within > .icon { color: var(--brand-text); }
+.picks { display: flex; gap: 8px; padding: 0 16px 16px; overflow-x: auto; scrollbar-width: none; }
+.picks::-webkit-scrollbar, .picks:empty { display: none; }
+.picks button { display: flex; align-items: center; gap: 4px; flex: none; height: 40px; padding: 8px 16px; border-radius: 20px; font-size: 16px; font-weight: 600; line-height: 20px; white-space: nowrap; color: var(--brand-text); background: var(--brand-tint); }
+.picks button:focus-visible { outline-offset: -2px; }
+.island--pick li label { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; font-size: 16px; font-weight: 500; line-height: 24px; cursor: pointer; }
+.island--pick label b { font-weight: 500; color: var(--brand-text); }
+.details[data-screen="follow"] .list { padding-bottom: 0; }
+.button--check { justify-content: center; gap: 8px; }
 
 /* Динамика и история в одном блоке */
 .history-more { margin-bottom: -8px; }
@@ -392,3 +406,4 @@ textarea.option-field { display: block; height: 82px; padding: 12px 12px 14px; r
 @media (max-width: 899px) { .save--labs { padding-bottom: calc(16px + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) { .sheet, .job-spin, .typing i, .composer-spin { animation: none; } }
 .island--question .what-note { margin-top: 4px; }
+@media (max-width: 374px) { .button--check { padding-inline: 8px; gap: 4px; font-size: 14px; } }

@@ -99,7 +99,7 @@
     // Плюс добавляет документ на «Медданных» и бланк в списке анализов. В пустом списке для этого есть большая кнопка
     const inLabs = ['labs', 'watch'].includes(state.over);
     $('.fab').hidden = inLabs ? !LABS.hasMarkers() : !!state.over || !data;
-    $('.fab').setAttribute('aria-label', inLabs ? 'Добавить анализы' : 'Добавить документ');
+    $('.fab').setAttribute('aria-label', state.over === 'watch' ? 'Выбрать показатели' : inLabs ? 'Добавить анализы' : 'Добавить документ');
   };
 
   // Чей экран показываем. На Медданных нет «Все»: там всегда выбран один пациент. У открытой карточки ленты это её владелец
@@ -334,7 +334,7 @@
     LABS.opened(); draw(); LABS.top();
     if (matchMedia('(max-width: 899px)').matches) scrollTo(0, $('.stage').offsetTop);
   });
-  $('.fab').addEventListener('click', () => LABS.openSheet(state.over ? 'upload' : 'document'));
+  $('.fab').addEventListener('click', () => { if (state.over === 'watch') openOver('follow', { selector: '.fab' }); else LABS.openSheet(state.over ? 'upload' : 'document'); });
   $('.feed').addEventListener('click', (e) => {
     const b = e.target.closest('[data-open]');
     if (b) openOver(b.dataset.open, { selector: `[data-open="${b.dataset.open}"]` });

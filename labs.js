@@ -104,7 +104,7 @@
   const watchScreen = (mode) => {
     const keys = watched(), edit = mode === 'edit';
     const tool = !keys.length ? '' : edit ? round('check-24', 'Готово', act('arrange')) : round('p-edit', 'Изменить порядок', act('arrange', 'edit'));
-    return `${header('Слежу', patientName(), tool)}${keys.length ? island(`<ul class="favs favs--grid ${edit ? 'favs--edit' : ''}">${keys.map(edit ? favEdit : favCard).join('')}</ul>`) : island('<div class="empty"><h4>Здесь пока пусто</h4><p class="what-note">Откройте показатель и нажмите «Следить»</p></div>')}<div class="home-indicator"></div>`;
+    return `${header('Слежу', patientName(), tool)}${keys.length ? island(`<ul class="favs favs--grid ${edit ? 'favs--edit' : ''}">${keys.map(edit ? favEdit : favCard).join('')}</ul>`) : island('<div class="empty"><h4>Здесь пока пусто</h4><p class="what-note">Нажмите плюс и выберите показатели</p></div>')}<div class="home-indicator"></div>`;
   };
   const listBody = () => {
     const keys = keysOf();
@@ -347,6 +347,7 @@
     const [name, arg] = parse(route);
     if (!Object.hasOwn(SCREENS, name)) return false;
     if (name === 'watch') return !arg || (arg === 'edit' && watched().length > 0);
+    if (name === 'follow') return !arg && keysOf().length > 0;
     if (name === 'add') return Object.hasOwn(D.markers, arg) && !D.markers[arg].text;
     if (name === 'marker') return Object.hasOwn(D.markers, arg) && historyOf(arg).length > 0;
     if (name === 'report') return !!findReport(arg) && !findReport(arg).manual && findReport(arg).patient === who();
@@ -369,13 +370,31 @@
   };
   const pickScreen = () => `${header('Выбор показателя', patientName(), '', `<label class="search search--input">${icon('search')}<input id="pick-search" type="search" autocomplete="off" enterkeyhint="search" placeholder="Название или сокращение" aria-label="Поиск показателя" value="${esc(entry.query)}"><button type="button" class="search-clear" aria-label="Очистить">${icon('close-16')}</button></label>`)}
       <div id="pick-list" class="list">${pickBody()}</div><div class="home-indicator"></div>`;
+  // ——— Что показывать в «Слежу»: выбор нескольких показателей, у которых есть результаты ———
+  let choice = null; // отмеченные показатели, пока экран открыт
+  let wanted = ''; // запрос в поиске
+  const choiceChips = () => choice.map((k) => `<button type="button" ${act('unpick', k)} aria-label="${esc(`Убрать: ${D.markers[k].name}`)}">${esc(D.markers[k].name)}${icon('close-24')}</button>`).join('');
+  const followBody = () => {
+    const q = wanted.trim().toLowerCase(), keys = keysOf().filter((k) => !q || matches(k, q));
+    const row = (k) => `<li><label><input type="checkbox" name="follow" value="${k}" ${choice.includes(k) ? 'checked' : ''}><span class="pick-name">${marked(D.markers[k].name, q)}</span><small>${esc(D.markers[k].code)}</small></label></li>`;
+    return D.GROUPS.map((g) => [g, keys.filter((k) => D.markers[k].group === g)]).filter(([, list]) => list.length)
+      .map(([g, list]) => island(`<h3>${g}</h3><ul>${list.map(row).join('')}</ul>`, 'island--pick')).join('')
+      || island('<p class="what-note">Среди ваших результатов такого показателя нет. Проверьте название</p>', 'island--pick');
+  };
+  const followScreen = () => {
+    if (!choice) choice = [...watched()];
+    return `<header class="details-head labs-head">${statusbar}<div class="toolbar"><h2>Выбор показателя</h2>${round('close-24', 'Закрыть', act('leave'))}</div><label class="search search--input search--line">${icon('search')}<input id="follow-search" type="search" autocomplete="off" enterkeyhint="search" placeholder="Название или сокращение" aria-label="Поиск показателя" value="${esc(wanted)}"><button type="button" class="search-clear" aria-label="Очистить">${icon('close-16')}</button></label><div class="picks">${choiceChips()}</div></header>
+      <div id="follow-list" class="list">${followBody()}</div>
+      <div class="save save--labs"><button type="button" class="button button--large button--check" ${act('follow')}>${icon('check-24')}<span>Добавить выбранные показатели</span></button><div class="home-indicator"></div></div>`;
+  };
+  const leaveFollow = () => { if (app.level()) app.back(); else app.replace('watch'); };
   const addScreen = (key) => {
     const m = D.markers[key];
     return `${header('Добавить показатель', patientName())}
       <form data-form="add" data-key="${key}" class="entry" novalidate>${island(`<div class="form"><div class="has-form">${icon('file-lines')}<div><h4>Есть бланк? Заполним всё сами</h4><button type="button" ${act('sheet', 'upload')}>Загрузить${icon('arrow-16')}</button></div></div><button type="button" class="field field--pick" ${act('repick')}><span>Показатель</span><b>${esc(m.name)}</b>${icon('chevron-24')}</button>${field('f-value', 'Значение', `inputmode="decimal" autocomplete="off" value="${esc(entry.value)}"`, m.unit)}${field('f-date', 'Дата сдачи', `type="date" max="${D.today}" value="${entry.date}"`)}<p class="form-error" role="alert" hidden></p><p class="what-note">Норма у каждой лаборатории своя, поэтому введённое вручную значение не оцениваем</p></div>`)}
       <div class="save save--labs">${submit('Сохранить')}<div class="home-indicator"></div></div></form>`;
   };
-  const SCREENS = { labs: labsScreen, watch: watchScreen, marker: markerScreen, report: reportScreen, form: formScreen, chat: chatScreen, pick: pickScreen, add: addScreen };
+  const SCREENS = { labs: labsScreen, watch: watchScreen, marker: markerScreen, report: reportScreen, form: formScreen, chat: chatScreen, pick: pickScreen, add: addScreen, follow: followScreen };
 
   const render = (route) => {
     const [name, arg] = parse(route);
@@ -419,7 +438,7 @@
     if (scrollY > $('.stage').offsetTop) scrollTo(0, $('.stage').offsetTop);
   };
   // Новый экран: шторка закрыта, на графике выбрана последняя сдача или та, с которой пришли
-  const opened = (pick) => { closeSheet(); draft = ''; picked = pick || null; if (pick) state.period = 'all'; };
+  const opened = (pick) => { closeSheet(); draft = ''; choice = null; wanted = ''; picked = pick || null; if (pick) state.period = 'all'; };
   // К списку показателей. Если вводили значение, сначала закрываем форму
   const toLabs = () => {
     state.query = '';
@@ -556,6 +575,22 @@
     },
     favorite: (key) => { const list = D.favorites[who()], on = list.includes(key); D.favorites[who()] = on ? list.filter((k) => k !== key) : [...list, key]; app.draw(); toast(on ? 'Убрали из блока «Слежу»' : 'Добавили в блок «Слежу»'); $('.follow').focus({ preventScroll: true }); },
     arrange: (mode) => { app.replace(mode ? 'watch-edit' : 'watch'); $('.stage .back--right').focus({ preventScroll: true }); },
+    leave: leaveFollow,
+    unpick: (key) => {
+      choice = choice.filter((k) => k !== key);
+      $('.picks').innerHTML = choiceChips();
+      const box = $(`[name="follow"][value="${key}"]`); if (box) box.checked = false;
+      ($('.picks button') || $('#follow-search')).focus({ preventScroll: true });
+    },
+    // Прежний порядок карточек сохраняется, новые встают в конец
+    follow: () => {
+      const before = D.favorites[who()], hidden = before.filter((k) => !keysOf().includes(k));
+      const next = [...before.filter((k) => choice.includes(k)), ...choice.filter((k) => !before.includes(k))];
+      const changed = next.join() !== watched().join();
+      D.favorites[who()] = [...next, ...hidden];
+      leaveFollow();
+      if (changed) toast('Обновили блок «Слежу»');
+    },
     unwatch: (key) => {
       const id = who(), before = D.favorites[id];
       D.favorites[id] = before.filter((k) => k !== key);
@@ -644,9 +679,15 @@
     if (by > 8) ACTS.close();
   }));
   document.addEventListener('submit', (e) => { e.preventDefault(); if (e.target.id === 'composer') { const text = $('#message').value.trim(); if (text) say(text); } else save(e.target); });
-  document.addEventListener('input', (e) => { if (e.target.id === 'message') draft = e.target.value; if (e.target.id === 'pick-search') { entry.query = e.target.value; $('#pick-list').innerHTML = pickBody(); top(); } if (e.target.closest('.entry')) { const k = { 'f-date': 'date', 'f-value': 'value' }[e.target.id]; if (k) entry[k] = e.target.value; } if (e.target.id === 'search') { state.query = e.target.value; $('#list').innerHTML = listBody(); top(); } });
+  document.addEventListener('input', (e) => { if (e.target.id === 'message') draft = e.target.value; if (e.target.id === 'follow-search') { wanted = e.target.value; $('#follow-list').innerHTML = followBody(); top(); } if (e.target.id === 'pick-search') { entry.query = e.target.value; $('#pick-list').innerHTML = pickBody(); top(); } if (e.target.closest('.entry')) { const k = { 'f-date': 'date', 'f-value': 'value' }[e.target.id]; if (k) entry[k] = e.target.value; } if (e.target.id === 'search') { state.query = e.target.value; $('#list').innerHTML = listBody(); top(); } });
   document.addEventListener('change', (e) => {
     if (e.target.id === 'only-out') { state.onlyOut = e.target.checked; app.draw(); $('#only-out').focus({ preventScroll: true }); }
+    if (e.target.name === 'follow') {
+      const key = e.target.value;
+      choice = e.target.checked ? [...choice, key] : choice.filter((k) => k !== key);
+      $('.picks').innerHTML = choiceChips();
+      if (e.target.checked) $('.picks').scrollLeft = $('.picks').scrollWidth;
+    }
     if (e.target.name === 'reading') state.fail = e.target.value === 'fail';
   });
 

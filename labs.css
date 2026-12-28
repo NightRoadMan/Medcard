@@ -273,15 +273,16 @@ body:not([data-view="phone"]) .panel-more { display: none; }
 .favs--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; overflow: visible; }
 .favs--grid .fav { width: 100%; height: auto; min-height: 156px; aspect-ratio: 1; }
 /* Смена порядка в «Слежу»: карточки дрожат, как иконки в iOS */
+.back--done { color: #fff; background: linear-gradient(#5aafbe, #61b7c6 45%, #6bc0ce); box-shadow: 0 0 0 .75px #8fcdd8, 0 8px 15px rgb(0 0 0 / .03); }
 .favs--edit li { position: relative; }
 .favs--edit .fav { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.favs--edit .fav-name { margin-right: 30px; }
+.favs--edit .fav-name { margin-right: 28px; }
 .favs--edit li { animation: wobble .26s ease-in-out infinite alternate; }
 .favs--edit li:nth-child(even) { animation-name: wobble-back; animation-duration: .29s; }
 .favs--edit li:nth-child(3n) { animation-delay: -.13s; }
 .favs--edit .is-lifted { z-index: 2; animation: none !important; }
 .favs--edit .is-lifted .fav { cursor: grabbing; scale: 1.04; box-shadow: 0 12px 24px rgb(63 64 69 / .24); }
-.fav-remove { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--text-soft); background: var(--surface); box-shadow: 0 0 2px rgb(63 64 69 / .14), 0 2px 4px rgb(63 64 69 / .12); }
+.fav-remove { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--text-soft); background: var(--canvas); }
 .fav-remove::after { content: ""; position: absolute; inset: -8px; }
 .fav-remove .icon { width: 16px; height: 16px; }
 @keyframes wobble { from { rotate: -1deg; } to { rotate: 1deg; } }

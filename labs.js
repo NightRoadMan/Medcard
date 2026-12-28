@@ -43,7 +43,7 @@
   const over = (route, pick) => `data-over="${esc(route)}"${pick ? ` data-pick="${esc(pick)}"` : ''}`;
   const statusbar = '<div class="statusbar" aria-hidden="true"><b>10:10</b><img src="./assets/status-right.svg" alt="" width="67" height="12"></div>';
   const header = (title, sub, right = '', below = '') => `<header class="details-head labs-head">${statusbar}<div class="toolbar"><button type="button" class="back" aria-label="Назад">${icon('chevron-left')}</button><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}${right}</div>${below}</header>`;
-  const round = (ic, label, a) => `<button type="button" class="back back--right" ${a} aria-label="${label}">${icon(ic)}</button>`;
+  const round = (ic, label, a, cls = '') => `<button type="button" class="back back--right ${cls}" ${a} aria-label="${label}">${icon(ic)}</button>`;
   const island = (body, cls = '') => `<section class="island ${cls}">${body}</section>`;
   const button = (label, a, kind = '') => `<button type="button" class="button button--large ${kind && `button--${kind}`}" ${a}><span class="button-label">${esc(label)}</span></button>`;
   const link = (ic, label, a) => `<button type="button" class="link" ${a}>${ic ? icon(ic) : ''}<span class="link-text">${esc(label)}${icon('chevron-20')}</span></button>`;
@@ -103,7 +103,7 @@
   };
   const watchScreen = (mode) => {
     const keys = watched(), edit = mode === 'edit';
-    const tool = !keys.length ? '' : edit ? round('check-24', 'Готово', act('arrange')) : round('p-edit', 'Изменить порядок', act('arrange', 'edit'));
+    const tool = !keys.length ? '' : edit ? round('check-24', 'Готово', act('arrange'), 'back--done') : round('p-edit', 'Изменить порядок', act('arrange', 'edit'));
     return `${header('Слежу', patientName(), tool)}${keys.length ? island(`<ul class="favs favs--grid ${edit ? 'favs--edit' : ''}">${keys.map(edit ? favEdit : favCard).join('')}</ul>`) : island('<div class="empty"><h4>Здесь пока пусто</h4><p class="what-note">Нажмите плюс и выберите показатели</p></div>')}<div class="home-indicator"></div>`;
   };
   const listBody = () => {

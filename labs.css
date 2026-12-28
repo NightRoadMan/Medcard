@@ -88,7 +88,7 @@
 .chart-legend .key-out { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
 .chart-empty { padding: 24px 0; text-align: center; color: var(--text-soft); }
 
-.history li { display: flex; align-items: center; gap: 12px; }
+.history-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
 .history-date { flex: 1; min-width: 0; padding: 12px 0; }
 .history-date b { display: flex; align-items: center; gap: 2px; font-size: 15px; font-weight: 500; line-height: 20px; }
 .history-date .icon { color: var(--text-light); }

@@ -178,11 +178,8 @@
 
   // Значения под графиком: тот же период, сначала три последних, чтобы следующие блоки не уезжали далеко вниз
   const SHORT = 3;
-  // Дата ведёт к заказу или бланку. У введённого вручную их нет, поэтому открываем правку значения
-  const historyRow = (key, p) => {
-    const edit = act('sheet', `edit-${p.report.id}-${key}`);
-    return `<li><button type="button" class="history-date" ${p.manual ? edit : over(origin(p.report))}><b>${day(p.date)}${icon('chevron-20')}</b><small>${esc(source(p.report))}${p.edited && !p.manual ? ' · исправлено вами' : ''}</small></button><button type="button" class="history-value" ${edit} aria-label="Изменить значение от ${day(p.date)}"><span class="value">${value(p)}</span>${verdict(p)}</button></li>`;
-  };
+  // Строка целиком — одна кнопка. Введённое вручную сразу правим, у остальных спрашиваем: открыть запись или исправить
+  const historyRow = (key, p) => `<li><button type="button" class="history-row" ${act('sheet', `${p.manual ? 'edit' : 'value'}-${p.report.id}-${key}`)}><span class="history-date"><b>${day(p.date)}${icon('chevron-20')}</b><small>${esc(source(p.report))}${p.edited && !p.manual ? ' · исправлено вами' : ''}</small></span><span class="history-value"><span class="value">${value(p)}</span>${verdict(p)}</span></button></li>`;
   const history = (key, all) => {
     const list = all.length > 1 && !D.markers[key].text ? inPeriod(all) : all;
     const shown = expanded === key ? list : list.slice(0, SHORT);
@@ -344,6 +341,11 @@
     discuss: (id) => {
       const s = subject(id), bad = s.rows.find(isOut) || s.rows[0], [who, visit] = isKid() ? ['педиатром', 'Приём педиатра'] : D.markers[bad.key].doctor;
       return `<h3>С кем обсудить</h3><div>${menuRow('tab-chat', 'Врач онлайн', 'Чат с врачом НаПоправку', act('note', 'Здесь откроется онлайн-консультация, результат уже приложен'))}${menuRow('service', visit, `Очная запись, если хотите встретиться с ${who}`, act('note', `Здесь откроется запись: ${visit.toLowerCase()}`))}</div>`;
+    },
+    // Значение из заказа или бланка: сначала спрашиваем, что с ним сделать
+    value: (arg) => {
+      const [id, key] = splitArg(arg), r = findReport(id), m = D.markers[key], row = r.rows.find((x) => x.key === key);
+      return `<h3>${day(r.date)}</h3><div>${r.upload ? menuRow('file-lines', 'Открыть бланк', `Ваш файл, ${r.lab}`, over(origin(r))) : menuRow('calendar', 'Перейти в запись', `Анализы, ${r.lab}`, over(origin(r)))}${menuRow('p-edit', 'Редактировать значение', `Сейчас ${num(row.value)}${typeof row.value === 'number' ? ` ${m.unit}` : ''}`, act('sheet', `edit-${arg}`))}</div>`;
     },
     edit: (arg) => {
       const [id, key] = splitArg(arg), r = findReport(id), row = r.rows.find((x) => x.key === key), m = D.markers[key];
@@ -580,7 +582,7 @@
     close: () => { closeSheet(); app.draw(); },
     sheet: (arg) => { const [name, rest] = parse(arg); remember(); const inside = !!sheet; if (inside) before.push(sheet); sheet = [name, rest]; drawSheet(inside ? 'swap' : 'open'); },
     // «Назад» в шторке возвращает прежнее содержимое и фокус на строку, с которой ушли
-    previous: () => { const from = sheet; sheet = before.pop(); drawSheet('swap'); const b = $(`.sheet [data-act="sheet"][data-arg="${from[0]}"]`); if (b) b.focus({ preventScroll: true }); },
+    previous: () => { const from = sheet; sheet = before.pop(); drawSheet('swap'); const b = $(`.sheet [data-act="sheet"][data-arg="${CSS.escape(from.filter(Boolean).join('-'))}"]`); if (b) b.focus({ preventScroll: true }); },
     patient: (id) => { state.query = ''; app.setPatient(id); drawSheet('still'); $(`.sheet [data-act="patient"][data-arg="${id}"]`).focus({ preventScroll: true }); },
     // С экрана биомаркера показатель уже известен, поэтому выбор пропускаем
     entry: (key) => {

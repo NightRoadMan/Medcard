@@ -10,21 +10,24 @@
   const FILTERS = [['clinic', 'В клинику', 'service'], ['labs', 'Анализы', 'flask'], ['online', 'Онлайн-консультации', 'chat-filter']];
   const DETAILS = window.DETAILS;
   const PATIENT = window.PATIENT;
+  const LABS = window.LABS;
   const VIEWS = { phone: SCREENS, cards: TYPES, details: TYPES };
 
   // Адрес хранит вид, экран и вариант Медкарты: #phone/labs, #phone/data/2, #cards/telemed.
   // Две и больше медкарт — хвост m: #phone/all/m3, #phone/data/2/m2.
-  // Лента по датам — dates: #phone/all/dates. «О пациенте» и его раздел: #phone/data/1/patient, #phone/data/1/allergy.
-  // Открытая деталька: #phone/all/1/2 (вторая карточка ленты). «Карточки» и «Детальки»: #details/labs — все состояния, #details/labs/3 — только третье
+  // Лента по датам — dates: #phone/all/dates. Выбранный пациент стоит последним: #phone/all/m3/misha.
+  // Экран поверх раздела — четвёртая часть: #phone/all/1/2 (деталька второй карточки ленты), #phone/data/1/patient («О пациенте»),
+  // #phone/data/1/labs и #phone/data/1/marker-tsh («Анализы»). «Карточки» и «Детальки»: #details/labs — все состояния, #details/labs/3 — только третье
   const readHash = () => {
     const parts = location.hash.slice(1).split('/');
     const count = parts.find((p) => /^m[1-3]$/.test(p));
-    const [view, option, third, opened] = parts.filter((p) => p !== count && p !== 'dates');
-    const v = VIEWS[view] ? view : 'phone';
-    return { view: v, id: VIEWS[v].some(([id]) => id === option) ? option : VIEWS[v][0][0], third, opened, count: count ? Number(count[1]) : 1, dates: parts.includes('dates') };
+    const who = parts.find((p) => C.patients.some((x) => x.id === p));
+    const [view, option, third, over] = parts.filter((p) => p !== count && p !== who && p !== 'dates');
+    const v = Object.hasOwn(VIEWS, view) ? view : 'phone';
+    return { view: v, id: VIEWS[v].some(([id]) => id === option) ? option : VIEWS[v][0][0], third, over, count: count ? Number(count[1]) : 1, dates: parts.includes('dates'), who: who || null };
   };
 
-  const state = { view: 'phone', variant: '1', count: 1, section: 'feed', cards: 'visits', filter: null, patient: null, details: 'visits', shown: { cards: null, details: null }, open: null, profile: null, dates: false };
+  const state = { view: 'phone', variant: '1', count: 1, section: 'feed', cards: 'visits', filter: null, patient: null, details: 'visits', shown: { cards: null, details: null }, over: null, dates: false };
   const screenId = () => (state.section === 'data' ? 'data' : state.filter || 'all');
   const option = () => (state.view === 'phone' ? screenId() : state[state.view]);
   const choose = (id) => {
@@ -33,9 +36,11 @@
     else Object.assign(state, { section: 'feed', filter: id === 'all' ? null : id, patient: null });
   };
 
-  // Первая медкарта — своя. Записи тех, чьей медкарты нет, считаем своими: лента не меняется, чужих записей в ней нет
+  // Первая медкарта — своя. Записи к врачам тех, чьей медкарты нет, считаем своими.
+  // Их заказы анализов прячем: результаты принадлежат конкретному человеку
   const patients = () => C.patients.slice(0, state.count);
   const owner = (who) => (patients().some((p) => p.id === who) ? who : C.patients[0].id);
+  const inFeed = ([, , who, card]) => patients().some((p) => p.id === who) || !(card.source.who && card.source.who.rec);
   const setCount = (n) => {
     state.count = n;
     if (!patients().some((p) => p.id === state.patient)) state.patient = null;
@@ -47,21 +52,24 @@
   const shown = () => state.shown[state.view];
 
   const canOpen = (card) => !!card.source && card.details !== false;
-  // Что открыто поверх экрана: деталька или «О пациенте»
-  const close = () => { state.open = null; state.profile = null; };
+  // Что открыто поверх экрана: номер карточки ленты, экран «О пациенте» или экран раздела «Анализы»
+  const isCard = (over) => /^\d+$/.test(over);
+  const isOverValid = (over) => {
+    if (isCard(over)) { const item = feed[over - 1]; return !!item && canOpen(item[3]) && inFeed(item); }
+    return !!PATIENT.screens[over] || LABS.valid(over);
+  };
+  const close = () => { state.over = null; LABS.closeSheet(); };
 
   const openHash = () => {
-    const { view, id, third, opened, count, dates } = readHash();
+    const { view, id, third, over, count, dates, who } = readHash();
     state.view = view; close();
-    // Возврат из детальки не сбрасывает выбранного пациента
     if (option() !== id) choose(id);
     if (view === 'phone') {
+      state.patient = who;
       setCount(count);
       state.variant = third === '2' ? '2' : '1';
       state.dates = dates;
-      const item = feed[opened - 1];
-      if (id === 'data') state.profile = PATIENT.screens[opened] ? opened : null;
-      else if (item && canOpen(item[3])) state.open = Number(opened);
+      state.over = over && isOverValid(over) ? over : null;
     }
     else state.shown[view] = names()[third - 1] ? third - 1 : null;
   };
@@ -87,17 +95,24 @@
     document.body.dataset.section = state.section;
     document.querySelectorAll('.sections button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.section === state.section));
     $('.filters').hidden = $('.feed').hidden = data;
-    $('.data').hidden = $('.fab').hidden = !data;
+    $('.data').hidden = !data;
+    // Плюс добавляет документ на «Медданных» и бланк в списке анализов. В пустом списке для этого есть большая кнопка
+    const inLabs = ['labs', 'watch'].includes(state.over);
+    $('.fab').hidden = inLabs ? !LABS.hasMarkers() : !!state.over || !data;
+    $('.fab').setAttribute('aria-label', inLabs ? 'Добавить анализы' : 'Добавить документ');
   };
 
-  // На Медданных нет «Все»: там всегда выбран один пациент. Выбранный чип в обоих разделах подписан именем
-  const patientId = () => (state.section === 'data' && !state.patient ? C.patients[0].id : state.patient);
+  // Чей экран показываем. На Медданных нет «Все»: там всегда выбран один пациент. У открытой карточки ленты это её владелец
+  const patientId = () => {
+    const card = state.over && isCard(state.over) && feed[state.over - 1];
+    return state.patient || (card ? owner(card[2]) : C.patients[0].id);
+  };
 
   const drawPatients = () => {
     const data = state.section === 'data';
     // В записях выбирать не из кого, пока медкарта одна. На Медданных чипы видны всегда
     $('.patients').hidden = !data && state.count < 2;
-    const chosen = patientId();
+    const chosen = data ? patientId() : state.patient; // выбранный чип в обоих разделах подписан именем
     $('.patients').innerHTML = (data ? '' : `<button type="button" class="patient patient--all" data-patient="" aria-pressed="${!chosen}">Все</button>`)
       + patients().map((p) => `<button type="button" class="patient" data-patient="${p.id}" aria-pressed="${chosen === p.id}" aria-label="${p.name}">${
         chosen === p.id ? `<img src="${p.avatar}" alt="" width="24" height="24"><span>${p.name}</span>` : `<img src="${p.avatar}" alt="" width="28" height="28">`
@@ -127,12 +142,22 @@
   };
   const feedCard = (item, extra) => render({ ...item[3], ...extra, open: canOpen(item[3]) ? feed.indexOf(item) + 1 : null });
 
+  // Сегодня и будущее по возрастанию, затем прошлое от нового к старому
+  const byDate = (items) => {
+    const today = Date.parse(window.LABDATA.today);
+    const list = items.map((item, i) => {
+      const { day } = splitDate(item[3].date);
+      const [d, month, year] = day.split(' ');
+      const time = day === 'Сегодня' ? today : Date.UTC(year, ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'].indexOf(month), d);
+      return { item, i, day, time, past: time < today };
+    });
+    return list.sort((a, b) => a.past - b.past || (a.past ? b.time - a.time : a.time - b.time) || a.i - b.i);
+  };
   const drawByDates = (items) => {
     const days = [];
-    items.forEach((item) => {
-      const { day, time } = splitDate(item[3].date);
+    byDate(items).forEach(({ item, day }) => {
       if (!days.length || days[days.length - 1].day !== day) days.push({ day, cards: [] });
-      days[days.length - 1].cards.push(feedCard(item, { date: time }));
+      days[days.length - 1].cards.push(feedCard(item, { date: splitDate(item[3].date).time }));
     });
     return days.map(({ day, cards }) => `<section class="day"><h2>${day}</h2>${cards.join('')}</section>`).join('');
   };
@@ -142,23 +167,37 @@
   }).join('');
 
   const drawFeed = () => {
-    const items = feed.filter(([, type, who]) => (!state.filter || type === state.filter) && (!state.patient || owner(who) === state.patient));
+    const items = feed.filter((item) => inFeed(item) && (!state.filter || item[1] === state.filter) && (!state.patient || owner(item[2]) === state.patient));
     $('.feed').innerHTML = (state.dates ? drawByDates : drawByGroups)(items) || '<p class="feed-empty">Таких записей нет</p>';
   };
 
   const drawData = () => {
+    const live = { labs: LABS.count, patient: PATIENT.note }; // подпись считается по данным, плитка открывает раздел
     $('.data').innerHTML = `<button type="button" class="search">${icon('search')}<span>Поиск по медданным</span></button><div class="tiles">${
-      C.data.map(([img, title, notes]) => `<button type="button" class="tile"${notes ? '' : ` data-profile="${img}"`}><img src="./assets/meddata/${img}.webp" alt="" width="56" height="56"><span class="tile-title">${title}</span><span class="tile-note">${notes ? notes[patientId()] : PATIENT.note(patientId())}</span></button>`).join('')
+      C.data.map(([img, title, notes]) => `<button type="button" class="tile"${notes ? '' : ` data-over="${img}"`}><img src="./assets/meddata/${img}.webp" alt="" width="56" height="56"><span class="tile-title">${title}</span><span class="tile-note">${notes ? notes[patientId()] : live[img](patientId())}</span></button>`).join('')
     }</div>`;
   };
 
-  const drawOpened = () => {
+  let drawn = null; // экран, который сейчас нарисован: при его обновлении ряды карточек не прыгают в начало
+  const drawOver = () => {
     const box = $('.stage .details');
-    box.hidden = !state.open && !state.profile;
-    if (state.profile) { box.innerHTML = PATIENT.screens[state.profile](patientId()); return; }
-    if (!state.open) { box.innerHTML = ''; return; }
-    const [, , who, card] = feed[state.open - 1];
-    box.innerHTML = DETAILS.render(card, C.people[owner(who)], { points: card.informer && card.informer.points, reviewed: card.buttons && card.buttons.length < 2 });
+    // Экран мог исчезнуть вместе с пациентом или последним значением
+    if (state.over && !isOverValid(state.over)) state.over = isCard(state.over) || PATIENT.screens[state.over] ? null : 'labs';
+    const { over } = state;
+    box.hidden = !over;
+    const rows = () => [...box.querySelectorAll('.favs, .services, .doctors')];
+    const moved = drawn === over ? rows().map((r) => r.scrollLeft) : [];
+    drawn = over;
+    if (!over) { box.innerHTML = ''; delete box.dataset.screen; return; }
+    if (isCard(over)) {
+      const [, , who, card] = feed[over - 1];
+      box.dataset.screen = 'card';
+      box.innerHTML = DETAILS.render(card, C.people[owner(who)], { points: card.informer && card.informer.points, reviewed: card.buttons && card.buttons.length < 2 });
+    } else {
+      box.dataset.screen = PATIENT.screens[over] ? 'patient' : over.split('-')[0];
+      box.innerHTML = PATIENT.screens[over] ? PATIENT.screens[over](patientId()) : LABS.render(over);
+    }
+    rows().forEach((r, i) => { r.scrollLeft = moved[i] || 0; });
   };
 
   const picker = () => {
@@ -170,7 +209,10 @@
     const list = DETAILS.sets[state.details];
     $('.board').innerHTML = `${picker()}
       <section><h2>${TYPES.find(([id]) => id === state.details)[1]}</h2><div class="board-grid">${
-        (shown() === null ? list : [list[shown()]]).map(([name, card, extra]) => `<figure><figcaption>${name}</figcaption><article class="details">${DETAILS.render(card, C.people.alexandra, extra)}</article></figure>`).join('')
+        (shown() === null ? list : [list[shown()]]).map(([name, card, extra]) => {
+          const who = (extra && extra.who) || C.patients[0].id;
+          return `<figure data-who="${who}"><figcaption>${name}</figcaption><article class="details">${DETAILS.render(card, C.people[who], extra)}</article></figure>`;
+        }).join('')
       }</div></section>`;
   };
 
@@ -184,11 +226,11 @@
     $('.board').innerHTML = picker() + section(chosen, found.length > 1 ? found : [[chosen, found[0][1]]]);
   };
 
-  const settingsTail = () => (state.view === 'phone' ? `${state.dates ? '/dates' : ''}${state.count > 1 ? `/m${state.count}` : ''}` : '');
-  const opened = () => state.open || state.profile;
+  const settingsTail = () => (state.view === 'phone' ? `${state.dates ? '/dates' : ''}${state.count > 1 ? `/m${state.count}` : ''}${state.count > 1 && state.patient && !(state.section === 'data' && state.patient === C.patients[0].id) ? `/${state.patient}` : ''}` : '');
   const toTop = () => { $('.screen-scroll').scrollTop = 0; if (matchMedia('(max-width: 899px)').matches && state.view === 'phone') return; scrollTo(0, 0); };
   const draw = () => {
     drawControls();
+    if (state.view === 'phone') drawOver();
     const board = $('.board');
     board.classList.toggle('board--details', state.view === 'details');
     board.classList.toggle('board--one', state.view !== 'phone' && shown() !== null);
@@ -197,14 +239,13 @@
     else {
       drawSections(); drawPatients();
       if (state.section === 'data') drawData(); else { drawFilters(); drawFeed(); }
-      drawOpened();
     }
     if (state.view !== 'phone') {
       const on = $('.state-picker [aria-pressed="true"]');
       on.parentNode.scrollLeft = on.offsetLeft - (innerWidth - on.offsetWidth) / 2;
     }
     CARDS.fit(document.body);
-    const tail = state.view === 'phone' ? (opened() ? `/${state.variant}/${opened()}` : state.variant === '2' ? '/2' : '')
+    const tail = state.view === 'phone' ? (state.over ? `/${state.variant}/${state.over}` : state.variant === '2' ? '/2' : '')
       : shown() === null ? '' : `/${shown() + 1}`;
     const hash = `#${state.view}/${option()}${tail}${settingsTail()}`;
     if (location.hash !== hash) history.replaceState(history.state, '', hash);
@@ -234,43 +275,80 @@
     const b = e.target.closest('[data-patient]');
     if (b) { state.patient = b.dataset.patient || null; draw(); $('.patients [aria-pressed="true"]').focus({ preventScroll: true }); }
   });
-  // Деталька и «О пациенте» открываются поверх экрана. Кнопка «Назад» в браузере и на экране ведут в то же место.
-  // depth — сколько экранов открыто нажатиями, trail помнит место на каждом из них
+  // Экраны открываются поверх раздела. Кнопка «Назад» в браузере и на экране ведут в то же место.
+  // level — сколько экранов открыто нажатиями, trail помнит место на каждом из них
   const depth = () => (history.state && history.state.depth) || 0;
   const trail = [];
   let level = depth();
+  let waiting = null; // что сделать, когда браузер вернётся на нужный уровень
   const scroller = () => $('.screen-scroll');
-  const openOver = (changes, selector) => {
+  // Деталька заказа открывается под номером его карточки в ленте
+  const routeOf = (over) => (over.startsWith('order-') ? String(feed.findIndex(([, , , card]) => card.source && card.source.who && card.source.who.rec === over.slice(6)) + 1) : over);
+  // changes — что ещё поменять в прототипе, pick — какую сдачу отметить на графике
+  const openOver = (over, { pick, selector, changes = {} } = {}) => {
+    // Из карточки ленты дальше идём к данным её владельца, даже если выбраны «Все»
+    if (state.over && isCard(state.over) && !changes.patient) changes = { ...changes, patient: patientId() };
     trail[level] = { top: scroller().scrollTop, page: scrollY, selector };
-    Object.assign(state, changes);
+    LABS.opened(pick);
+    Object.assign(state, changes, { over: routeOf(over) });
     level += 1;
     history.pushState({ depth: level }, '', location.hash);
-    draw();
-    scroller().scrollTop = 0;
-    if (scrollY > $('.stage').offsetTop) scrollTo(0, $('.stage').offsetTop);
+    draw(); LABS.top();
     $('.stage .back').focus({ preventScroll: true });
   };
+  let leaving = false; // второе быстрое нажатие не должно уводить ещё на экран назад
   const goBack = () => {
-    if (level) { history.back(); return; }
-    if (state.profile && state.profile !== 'patient') state.profile = 'patient'; else close();
-    draw(); toTop();
+    if (leaving) return;
+    if (level) { leaving = true; history.back(); return; }
+    const { over } = state;
+    state.over = isCard(over) || over === 'labs' ? null : PATIENT.screens[over] ? PATIENT.parent(over) : 'labs';
+    draw(); LABS.top();
   };
+  const replaceOver = (over) => { LABS.opened(); state.over = over; draw(); LABS.top(); };
+  const unwind = (to, then) => {
+    if (to >= level) { then(); return; }
+    waiting = [then];
+    history.go(to - level);
+  };
+  LABS.connect({
+    route: () => (state.view === 'phone' ? state.over : null), patient: patientId, patients,
+    go: openOver, back: goBack, replace: replaceOver, unwind, level: () => level, draw,
+    setPatient: (id) => { state.patient = id; draw(); },
+    settled: (then) => { if (waiting) waiting.push(then); else then(); },
+    phone: () => state.view === 'phone',
+  });
+  // Из «Деталек» и из панели экран открывается в телефоне у нужного человека
+  const at = (who) => ({ view: 'phone', section: 'data', patient: who, count: Math.max(state.count, C.patients.findIndex((p) => p.id === who) + 1) });
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-over]');
+    if (!b) return;
+    const { over, pick } = b.dataset, figure = b.closest('[data-who]');
+    openOver(over, { pick, selector: `[data-over="${over}"]`, changes: figure ? at(figure.dataset.who) : {} });
+  });
+  $('#jump').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-jump]');
+    if (!b) return;
+    const [who, over] = b.dataset.jump.split(':');
+    close(); Object.assign(state, at(who), { over });
+    LABS.opened(); draw(); LABS.top();
+    if (matchMedia('(max-width: 899px)').matches) scrollTo(0, $('.stage').offsetTop);
+  });
+  $('.fab').addEventListener('click', () => LABS.openSheet(state.over ? 'upload' : 'document'));
   $('.feed').addEventListener('click', (e) => {
     const b = e.target.closest('[data-open]');
-    if (b) openOver({ open: Number(b.dataset.open) }, `[data-open="${b.dataset.open}"]`);
+    if (b) openOver(b.dataset.open, { selector: `[data-open="${b.dataset.open}"]` });
   });
-  $('.data').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-profile]');
-    if (b) openOver({ profile: b.dataset.profile }, '.tile[data-profile]');
-  });
+  const onForm = (type, act) => $('.stage .details').addEventListener(type, (e) => { if (PATIENT.screens[state.over]) act($('.stage .details'), e.target); });
+  onForm('click', PATIENT.click); onForm('change', PATIENT.change); onForm('input', PATIENT.input);
   $('.stage .details').addEventListener('click', (e) => {
-    const row = e.target.closest('[data-profile]');
-    if (row) openOver({ profile: row.dataset.profile }, '.profile-row[data-profile]');
-    else if (e.target.closest('.back')) goBack();
-    else if (e.target.closest('.save .button')) { PATIENT.save($('.stage .details'), patientId()); goBack(); }
-  });
-  $('.stage .details').addEventListener('change', (e) => {
-    if (e.target.type === 'checkbox') PATIENT.toggle($('.stage .details'), e.target);
+    if (e.target.closest('.back:not(.back--right)')) goBack();
+    else if (PATIENT.screens[state.over] && e.target.closest('.save .button')) {
+      const error = PATIENT.save($('.stage .details'), patientId(), state.over);
+      if (!error) { goBack(); return; }
+      LABS.toast(error[1]);
+      $(`.stage .details [name="${error[0]}"]`).focus();
+    }
   });
   $('.board').addEventListener('click', (e) => {
     const b = e.target.closest('[data-shown]');
@@ -282,13 +360,18 @@
     if (scrollY > $('.board').offsetTop) scrollTo(0, $('.board').offsetTop);
   });
   addEventListener('popstate', () => {
+    leaving = false;
     const place = depth() < level && trail[depth()];
     level = depth();
-    openHash(); draw();
-    if (!place) return;
-    scroller().scrollTop = place.top; scrollTo(0, place.page);
-    const b = $(`.stage ${place.selector}`);
-    if (b) b.focus({ preventScroll: true });
+    LABS.opened(); openHash(); draw();
+    if (place) {
+      scroller().scrollTop = place.top; scrollTo(0, place.page);
+      const b = place.selector && $(`main ${place.selector}`);
+      if (b) b.focus({ preventScroll: true });
+    }
+    const then = waiting || [];
+    waiting = null;
+    then.forEach((f) => f());
   });
 
   $('.tabbar nav').innerHTML = [['home', 'Главная'], ['records', 'Мои записи'], ['chat', 'Онлайн-<br>консультации'], ['tracker', 'Трекер<br>здоровья'], ['profile', 'Профиль']]

@@ -220,7 +220,8 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .place-open { display: flex; align-items: center; gap: 8px; min-height: 24px; margin-bottom: 4px; }
 .place-open .place-name { flex: 1; min-width: 0; }
 .details .place { gap: 4px; }
-.metro--red i { background: #f77; }
+.metro--1 i { background: #f77; }
+.metro--3 i { background: #5cb85c; }
 .route { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .route img { display: block; width: 100%; height: 132px; border-radius: 16px; object-fit: cover; }
 .passport { position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 12px 64px 12px 16px; border-radius: 16px; font-size: 12px; font-weight: 600; line-height: 16px; color: var(--warning); background: #fff3e5; }
@@ -303,7 +304,6 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .option [type="checkbox"]:checked { border-color: #ffc63d; background: #ffc63d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3 8.5l3.2 3L13 5' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px; }
 .option-field { width: 100%; height: 46px; padding: 0 12px 2px; border: 2px solid var(--border); border-radius: 16px; font: 500 15px/18px Montserrat, system-ui, sans-serif; color: var(--text); background: var(--surface); }
 .option-field::placeholder { color: var(--text-light); opacity: 1; }
-.option:not(:has(:checked)) .option-field { display: none; }
 .save { position: sticky; bottom: 0; margin-top: auto; padding: 16px 16px 0; border-radius: 24px 24px 0 0; background: var(--surface); }
 .save .button { width: 100%; }
 .save .home-indicator { height: 46px; }
@@ -317,7 +317,7 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 
 /* ——— Оболочка прототипа ——— */
 [data-view="phone"] .board, body:not([data-view="phone"]) .stage, body:not([data-view="phone"]) :is(#variants, #count, #grouping), [data-section="data"] #grouping { display: none; }
-.screen-scroll:has(> .details:not([hidden])) > :not(.details), .screen:has(.details:not([hidden])) :is(.tabbar, .fab) { display: none; }
+.screen-scroll:has(> .details:not([hidden])) > :not(.details), .screen:has(.details:not([hidden])) .tabbar { display: none; }
 .panel h1 { font-size: 22px; font-weight: 700; line-height: 28px; }
 .options { min-width: 0; }
 .options legend { padding: 0; font-size: 12px; line-height: 18px; color: var(--text-soft); }

@@ -3,6 +3,7 @@
   const { icon, parts, states } = window.CARDS;
   const { esc, status, price, doctor, link, informer, button } = parts;
   const C = window.CONTENT;
+  const D = window.LABDATA;
   const CARD = 'на карту •• 4417';
   const BANK = 'в течение 10 дней, срок зависит от банка';
 
@@ -18,20 +19,24 @@
   const what = (main, note, extra = '') => `<div class="what"><p class="what-main">${esc(main)}</p>${note ? `<p class="what-note">${esc(note)}</p>` : ''}${extra}</div>`;
   const head = (st, title, cost, after = '') => `<div class="island-head"><div class="card-state">${status(st)}</div><div class="card-head"><h3>${esc(title)}</h3>${cost ? price(cost) : ''}</div>${after}</div>`;
 
-  const contacts = (p, links, extra = '') => `<div class="contacts"><button type="button" class="place-open"><span class="place-name">${esc(p.name)}</span>${icon('chevron-24', 'card-chevron')}</button><div class="place"><p>${esc(p.address)}</p><p class="metro${p.line === 1 ? ' metro--red' : ''}"><i></i>${esc(p.metro)}<span>${esc(p.distance)}</span></p></div>${links}${extra}</div>`;
+  const contacts = (p, links, extra = '') => `<div class="contacts"><button type="button" class="place-open"><span class="place-name">${esc(p.name)}</span>${icon('chevron-24', 'card-chevron')}</button><div class="place"><p>${esc(p.address)}</p><p class="metro metro--${p.line || 2}"><i></i>${esc(p.metro)}<span>${esc(p.distance)}</span></p></div>${links}${extra}</div>`;
   const map = (p) => `<div class="route">${p.map ? `<img src="./assets/maps/${p.map}.webp" alt="Карта: ${esc(p.address)}" width="370" height="132" loading="lazy">` : ''}${row('route', 'Построить маршрут')}</div>`;
 
-  const files = (list, action) => `<ul class="files">${list.map(([name, date]) => `<li>${icon(name.endsWith('.pdf') ? 'file-pdf' : 'file-jpeg')}<div><p>${esc(name)}</p><p class="line">${esc(date)}</p></div>${action(name)}</li>`).join('')}</ul>`;
+  const files = (list, action) => `<ul class="files">${list.map(([name, date]) => `<li>${icon('file-jpeg')}<div><p>${esc(name)}</p><p class="line">${esc(date)}</p></div>${action(name)}</li>`).join('')}</ul>`;
   const documents = (list) => island([
     `<div class="docs-head"><h4>Документы</h4><p class="what-note">JPEG или PNG</p></div>`,
     list.length ? files(list, (name) => `<button type="button" aria-label="Удалить ${esc(name)}">${icon('trash')}</button>`) : '',
     row(null, 'Добавить'),
   ], 'island--links island--docs');
+  // Примеры длинных названий собраны без результатов: открывать у них нечего
+  const SAMPLE = 'data-act="note" data-arg="Это пример длинных названий, результатов у него нет"';
   // Бланки присылает лаборатория: их можно открыть, но не добавить и не удалить
   const forms = (list) => island([
     '<h4>Бланки результатов</h4>',
-    files(list, () => icon('chevron-24', 'card-chevron')),
+    `<ul class="files">${list.map(([name, date, opens]) => `<li><button type="button" class="file-open" ${opens}>${icon('file-pdf')}<span><span class="file-name">${esc(name)}</span><span class="line">${esc(date)}</span></span>${icon('chevron-24', 'card-chevron')}</button></li>`).join('')}</ul>`,
   ], 'island--links island--docs');
+  // Блок-кнопка «ИИ-врач» по макету 16373:144010: в биомаркере, анализе и заказе с результатами. key — под каким именем хранится чат
+  const askAi = (id, many, key = id) => `<button type="button" class="ask-ai" data-over="chat-${id}"><img src="./assets/labs/ai-doctor.webp" alt="" width="72" height="72"><span class="ask-ai-text"><b>Обсудите результаты ${many ? 'анализов' : 'анализа'} с&nbsp;ИИ-врачом</b><span class="ask-ai-pill">${D.chats[key] ? 'Вернуться в чат' : 'Обсудить бесплатно'}${icon('arrow-16')}</span></span></button>`;
 
   const services = () => island([
     '<h3>Рекомендуемые услуги</h3>',
@@ -50,9 +55,10 @@
   const two = (n) => String(n).padStart(2, '0');
   const say = (d, time = true) => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}${time ? `, ${two(d.getHours())}:${two(d.getMinutes())}` : ''}`;
   const shift = (d, days, minutes) => new Date(d.getTime() + days * 864e5 + minutes * 6e4);
-  const number = (d) => `9089${7000000 + Math.floor(d.getTime() / 6e4) % 1000000}`;
+  // Номер зависит и от услуги: две записи, созданные в одну минуту, не должны совпасть
+  const number = (d, title = '') => `9089${7000000 + (Math.floor(d.getTime() / 6e4) + [...title].reduce((sum, c) => sum * 31 + c.charCodeAt(0), 7) % 99991) % 1000000}`;
   // Запись не может быть создана позже сегодняшнего дня прототипа
-  const TODAY = new Date(2026, 11, 26, 9, 40);
+  const TODAY = new Date(`${D.today}T09:40:00`);
   const created = (date) => {
     const d = shift(parse(date), -4, 163);
     return d < TODAY ? d : shift(TODAY, -(d.getDate() % 3), -(d.getMinutes() + 7));
@@ -89,7 +95,7 @@
         !outside && island([contacts(clinic, link({ phone: clinic.phone })), (before || after) && map(clinic)], 'island--links island--place'),
         (before || after || outside) && documents(attached),
         services(),
-        about([['Пациент:', person], ...(outside ? [] : [['Запись:', `от ${say(made)}`], ['ID записи:', number(made), true]])]),
+        about([['Пациент:', person], ...(outside ? [] : [['Запись:', `от ${say(made)}`], ['ID записи:', number(made, `${who.title}${who.name || ''}`), true]])]),
       ],
     };
   };
@@ -123,7 +129,7 @@
         island([contacts(clinic, link({ phone: clinic.phone })), waiting && map(clinic)], 'island--links island--place'),
         waiting && documents([]),
         services(),
-        about([['Пациент:', person], ['Заявка:', `от ${say(made)}`], ['ID заявки:', number(made), true]]),
+        about([['Пациент:', person], ['Заявка:', `от ${say(made)}`], ['ID заявки:', number(made, `${who.title}${who.name || ''}`), true]]),
       ],
     };
   };
@@ -143,23 +149,26 @@
   const labs = ({ state, who: order, clinic, date }, person, extra) => {
     const def = states.LAB[state];
     const before = state === 'creating' || state === 'waiting';
-    const used = extra.points || 0;
+    // Баллами оплачена та часть, что видна в цене карточки
+    const used = extra.points || (extra.price.type === 'points' ? order.sum - parseInt(extra.price.now.replace(/\D/g, ''), 10) : 0);
     const paid = C.rub(order.sum - used);
     const count = order.tests.length;
     const ready = extra.docs;
     const promise = { type: 'soon', text: 'Начислим по 50 баллов за каждый выполненный анализ', points: `до ${count * 50}` };
     const partly = { type: 'soon', text: 'За выполненные анализы вам начислены баллы', points: ready * 50 };
     const given = { type: 'given', text: 'За этот заказ вам начислены баллы', points: count * 50 };
-    const OK = ['ok', 'В норме'], WARN = ['warn', 'Выше нормы'], WORK = ['work', 'В работе'], FAIL = ['fail', 'Не выполнен'];
-    const MANY = ['warn', '2 показателя вне нормы'];
+    const WORK = ['work', '', 'В работе'], FAIL = ['fail', '', 'Не выполнен'];
+    // Готовые анализы стоят в заказе первыми, итог у них тот же, что в разделе «Анализы»
+    const done = order.rec ? D.testsOf(order.rec) : [];
+    const result = (i) => (done[i] ? D.summary(done[i]) : extra.results && extra.results[i]);
     const S = {
       creating: { what: ['Оплата прошла', 'Дождитесь подтверждения лаборатории перед визитом'], informer: promise },
       waiting: { what: [`Сдать ${C.deadline.replace('До', 'до')}`], informer: promise },
       working: { informer: promise, tests: () => WORK },
-      partial: { what: [`Готово ${ready} из ${count} · ещё ${count - ready} в работе`], informer: partly, tests: (i) => (i >= ready ? WORK : i ? OK : MANY) },
-      ready: { informer: given, again: true, tests: (i, name) => (extra.results ? extra.results[i] : name === 'Общий анализ крови' ? MANY : i === 1 ? WARN : OK) },
+      partial: { what: [`Готово ${ready} из ${count} · ещё ${count - ready} в работе`], informer: partly, tests: (i) => result(i) || WORK },
+      ready: { informer: given, again: true, tests: result },
       done: { box: true, informer: given, again: true },
-      incomplete: { what: [`Выполнено ${ready} из ${count} · вернули ${order.rest(ready)}`, `Вернули ${CARD} за анализ, который лаборатория не смогла выполнить. Деньги поступят ${BANK}`], informer: partly, again: true, tests: (i) => (i >= ready ? FAIL : OK), back: order.rest(ready) },
+      incomplete: { what: [`Выполнено ${ready} из ${count} · вернули ${order.rest(ready)}`, `Вернули ${CARD} за анализ, который лаборатория не смогла выполнить. Деньги поступят ${BANK}`], informer: partly, again: true, tests: (i) => result(i) || FAIL, back: order.rest(ready) },
       expired: { what: [`Вернули ${paid} ${CARD}`, `Сдать анализы можно было до ${say(shift(parse(date), 8, 0), false).replace(/ \d{4}$/, '')}. Деньги поступят ${BANK}`], again: true, back: paid },
       cancelling: { what: ['Отправили запрос в лабораторию', `Когда лаборатория подтвердит отмену, вернём ${paid} ${CARD}`] },
       cancelled: { what: [`Вернули ${paid} ${CARD}`, `Поступят ${BANK}`], again: true, back: paid },
@@ -167,10 +176,12 @@
     }[state];
     const cost = used ? { type: 'points', now: paid, old: order.price, points: state === 'cancelled' ? null : `−${used} баллов` } : { now: order.price };
     const returned = state === 'cancelled' && used ? `<p class="returned">${icon('coin-16')}${used} баллов вернулись на баланс</p>` : '';
+    // Анализ из нескольких показателей открывает их список, из одного сразу ведёт в биомаркер
+    const goes = (r) => (!r ? SAMPLE : r.rows.length > 1 ? `data-over="report-${r.id}"` : `data-over="marker-${r.rows[0].key}" data-pick="${r.id}"`);
     const test = ([name, sum], i) => {
-      const st = S.tests && i < count ? S.tests(i, name) : null;
-      const opens = st && (st[0] === 'ok' || st[0] === 'warn');
-      return `<li><div><p class="test-name">${esc(name)}</p>${st ? `<p class="test-status test-status--${st[0]}">${opens ? icon(st[0] === 'ok' ? 'circle-check' : 'circle-alert') : ''}${st[1]}</p>` : ''}<p class="test-price">${esc(sum)}</p></div>${opens ? icon('chevron-24', 'card-chevron') : ''}</li>`;
+      const st = S.tests && i < count ? S.tests(i) : null;
+      const body = `<span><span class="test-name">${esc(name)}</span>${st ? `<span class="test-status test-status--${st[0]}">${st[1] ? icon(st[1]) : ''}${st[2]}</span>` : ''}<span class="test-price">${esc(sum)}</span></span>`;
+      return `<li>${st && result(i) ? `<button type="button" class="test-open" ${goes(done[i])}>${body}${icon('chevron-24', 'card-chevron')}</button>` : `<div class="test-open">${body}</div>`}</li>`;
     };
     const dotted = (name, sum, cls = '') => `<p class="total-row ${cls}"><span>${name}</span><i></i><b>${esc(sum)}</b></p>`;
     const total = (name, sum) => `<p class="total"><span>${name}</span><b>${esc(sum)}</b></p>`;
@@ -181,9 +192,9 @@
     const passport = `<p class="passport">${icon('info-16')}Не забудьте взять с собой паспорт<img src="./assets/details/passport.webp" alt="" width="47" height="59"></p>`;
     const place = island([contacts(clinic, link({ hours: clinic.hours }), before ? passport : ''), map(clinic)], `island--links island--place${before ? ' island--passport' : ''}`);
     const made = shift(parse(date), 0, (order.sum % 540) + 20);
-    const results = order.tests.slice(0, extra.docs).map(([name], i) => [`${name}.pdf`, say(shift(parse(date), i ? 2 : 1, i ? 95 : 370))]);
+    const results = order.tests.slice(0, extra.docs).map(([name], i) => [`${name}.pdf`, done[i] ? D.day(done[i].date) : say(shift(parse(date), 2, 0), false), done[i] ? `data-over="form-${done[i].id}"` : SAMPLE]);
     return {
-      title: 'Детали заказа', date: `Заказ от ${date.replace(/ \d{4}$/, '')}`,
+      title: 'Детали заказа', date: `Заказ от ${date.replace(` ${TODAY.getFullYear()}`, '')}`,
       body: [
         island([
           head(def.status, 'Заказ анализов', cost, S.what ? what(S.what[0], S.what[1], returned) : ''),
@@ -192,6 +203,7 @@
           `<div class="links links--dark">${row('chat-20', 'Поддержка')}${before ? row('block-20', 'Отменить заказ') : ''}</div>`,
           S.again && REORDER,
         ], S.again ? '' : 'island--links'),
+        done.length && island([askAi(`order-${order.rec}`, done.length > 1)]),
         before && `<button type="button" class="island prep"><img src="./assets/meddata/labs.webp" alt="" width="48" height="48"><span><b>Подготовка к анализам</b><small>Чтобы результаты были точными</small></span>${icon('chevron-24')}</button>`,
         ...(before ? [place, composition] : [composition, results.length && forms(results), place]),
         about([['Пациент:', extra.person || person], ['Заказ:', `от ${say(made)}`], ['ID заказа:', number(made), true]]),
@@ -208,5 +220,5 @@
     return `${header(d.title, d.date)}${d.body.filter(Boolean).join('')}<div class="home-indicator" aria-hidden="true"></div>`;
   };
 
-  window.DETAILS = { render, header, sets: C.details(window.CARDS) };
+  window.DETAILS = { render, header, askAi, sets: C.details(window.CARDS) };
 })();

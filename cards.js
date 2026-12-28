@@ -56,7 +56,7 @@
   const links = (list) => `<div class="links">${list.map(link).join('')}</div>`;
 
   const place = (p) => `<hr><div class="contacts"><p class="place-name${p.clip ? ' place-name--clip' : ''}">${esc(p.name)}</p>${
-    p.address ? `<div class="place"><p>${esc(p.address)}</p>${p.metro ? `<p class="metro"><i></i>${esc(p.metro)}<span>${esc(p.distance)}</span></p>` : ''}</div>` : ''
+    p.address ? `<div class="place"><p>${esc(p.address)}</p>${p.metro ? `<p class="metro metro--${p.line || 2}"><i></i>${esc(p.metro)}<span>${esc(p.distance)}</span></p>` : ''}</div>` : ''
   }${links(p.links)}</div>`;
 
   const coins = (n) => `<span class="informer-coins">${n}${icon('coin-24')}</span>`;
@@ -71,7 +71,7 @@
   };
 
   // Перенос не продвигаем: вместо кнопки чёрная ссылка с шевроном
-  const button = (b) => b.kind === 'text' ? `<button type="button" class="button-text">${icon(b.icon)}<span class="link-text">${esc(b.label)}${icon('chevron-20')}</span></button>` : `<button type="button" class="button button--${b.kind || 'primary'}${b.large ? ' button--large' : ''}"><span class="button-label">${esc(b.label)}</span>${
+  const button = (b) => b.kind === 'text' ? `<button type="button" class="button-text">${icon(b.icon)}<span class="link-text">${esc(b.label)}${icon('chevron-20')}</span></button>` : `<button type="button" class="button button--${b.kind || 'primary'}${b.large ? ' button--large' : ''}"${b.open ? ` data-open="${b.open}"` : ''}><span class="button-label">${esc(b.label)}</span>${
     b.points ? `<span class="button-points">${icon('coin-20')}+${b.points}</span>` : ''
   }${b.unread ? `<span class="unread">${b.unread}</span>` : ''}</button>`;
 
@@ -86,7 +86,7 @@
     c.searching && `<p class="searching">${icon('loader')}${esc(c.searching)}</p>`,
     c.links && links(c.links),
     c.addDocument && `<button type="button" class="add-document"><span class="add-document-icon">${icon('file')}${icon('warning-14')}</span><span class="link-text">Добавить документ${icon('chevron-20')}</span></button>`,
-    c.buttons && `<div class="buttons">${c.buttons.map(button).join('')}</div>`,
+    c.buttons && `<div class="buttons">${c.buttons.map((b) => button(b.opens && c.open ? { ...b, open: c.open } : b)).join('')}</div>`,
   ].filter(Boolean).join('')}</article>`;
 
   // ——— Состояния ———
@@ -162,7 +162,7 @@
 
   const REPEAT = { label: 'Заказать ещё раз' };
   const REPEAT_SOFT = { ...REPEAT, kind: 'secondary' };
-  const RESULTS = { label: 'Посмотреть результаты' };
+  const RESULTS = { label: 'Посмотреть результаты', opens: true };
   // docs — сколько бланков пришло, по одному на готовый анализ: столько же файлов в детальке
   const LAB = {
     creating: { status: ['clock', 'Оформляем заказ', 'yellow'], text: 'Оплата прошла. Дождитесь подтверждения лаборатории перед визитом' },
@@ -239,7 +239,7 @@
         ['С врачом', visits(doc)],
         ['Услуга без врача', [...visits(srv), ['Вне НаПоправку', visit('outside', srv(), clinic(), past())]]],
         ['Частные случаи', [
-          special('visited', 'Списаны баллы, нужен документ', (w) => ({ ...paid(w), docs: 0, addDocument: true })),
+          special('visited', 'Списаны баллы, нужен документ', (w) => ({ ...paid(w), docs: 0, informer: { type: 'soon', points: 100, needDocument: true }, addDocument: true })),
           special('visited', 'Списаны баллы, документ добавлен', (w) => ({ ...paid(w), docs: 1 })),
           special('visited', 'Отзыв уже оставлен', (w) => ({ ...paid(w), docs: 1, buttons: [AGAIN] })),
           special('confirmed', 'Нет даты приёма', { date: 'Дата не указана' }),
@@ -265,7 +265,7 @@
         })()],
       ],
       telemed: [
-        ['Все состояния', Object.entries(telemedNames).map(([s, name]) => [name, telemed(s, tele(), s === 'slot' ? C.slot : C.online, s === 'searching' ? { title: 'Онлайн-консультация дерматолога' } : {})])],
+        ['Все состояния', Object.entries(telemedNames).map(([s, name]) => [name, telemed(s, tele(), s === 'slot' ? C.slot : ['survey', 'searching', 'waiting', 'active'].includes(s) ? C.onlineNow : C.online, s === 'searching' ? { title: 'Онлайн-консультация дерматолога' } : {})])],
         ['Частные случаи', [
           ['Куплена без слота, прогноз', telemed('slot', tele(), SOON, { note: 'Врач подключится после завершения опроса' })],
           ['Слот заняли, нужно выбрать время', telemed('slot', tele(), 'На смене завтра с 08:00', { status: ['clock', 'На смене завтра с 08:00', 'red'], note: 'Начните опрос и выберите новое удобное время подключения врача' })],
@@ -278,7 +278,7 @@
           ['Последний день сдачи', labCard('waiting', { date: `Заказ от ${C.lastDayOrder}`, strong: 'Сдать можно сегодня' })],
           ['Списаны баллы', labCard('working', (o) => ({ price: discount(o.price, 'points') }))],
           ['Начислены баллы за заказ', labCard('ready', { informer: { type: 'given', text: 'За этот заказ вам начислены баллы', points: 150 } })],
-                    ['Длинный список анализов', labCard('ready', { docs: 5 }, C.longLabs[2][2])],
+          ['Длинный список анализов', labCard('ready', { docs: 5 }, C.longLabs[2][2])],
           ['Нет данных по каждому анализу', labCard('incomplete', (o) => ({ strong: `Вернули ${o.rest(2)} на карту •• 4417` }))],
           ['Возврат ещё не запущен', labCard('expired', { strong: null })],
           ['Вернули деньги и баллы', labCard('cancelled', (o) => ({ strong: `Вернули ${discount(o.price, 'points').now} на карту •• 4417`, returned: '500 баллов вернулись на баланс', price: { ...discount(o.price, 'points'), points: null } }))],

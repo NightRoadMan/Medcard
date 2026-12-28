@@ -7,7 +7,8 @@
   <meta name="theme-color" content="#ffffff">
   <title>Мои записи — прототип НаПоправку</title>
   <link rel="preload" href="./assets/montserrat-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=24">
+  <link rel="stylesheet" href="./styles.css?v=25">
+  <link rel="stylesheet" href="./labs.css?v=25">
 </head>
 <body data-view="phone">
   <aside class="panel">
@@ -44,6 +45,44 @@
         <label><input type="radio" name="grouping" value="dates"><span>По датам</span></label>
       </div>
     </fieldset>
+    <details class="panel-more" id="jump">
+      <summary>Экраны медданных</summary>
+      <div class="jump-group" role="group" aria-label="Анализы">
+        <h3>Анализы</h3>
+        <button type="button" data-jump="alexandra:labs">Список показателей</button>
+        <button type="button" data-jump="alexandra:watch">Слежу</button>
+        <button type="button" data-jump="alexandra:marker-tsh">Показатель выше нормы</button>
+        <button type="button" data-jump="misha:marker-ferritin">Ниже нормы, ребёнок</button>
+        <button type="button" data-jump="alexandra:marker-ferritin">В норме</button>
+        <button type="button" data-jump="alexandra:marker-ft4">Один результат</button>
+        <button type="button" data-jump="alexandra:marker-prot">Результат словом</button>
+        <button type="button" data-jump="alexandra:marker-vitd">Нет нормы в бланке</button>
+        <button type="button" data-jump="alexandra:marker-glu">Значение введено вручную</button>
+        <button type="button" data-jump="alexandra:report-dec-1">Показатели одного анализа</button>
+        <button type="button" data-jump="alexandra:form-oct">Оригинал бланка</button>
+        <button type="button" data-jump="alexandra:chat-order-dec">Чат с ИИ-врачом</button>
+        <button type="button" data-jump="alexandra:pick">Выбор показателя</button>
+        <button type="button" data-jump="alexandra:add-ferritin">Добавить показатель</button>
+        <button type="button" data-jump="elena:labs">Пустой раздел</button>
+      </div>
+      <fieldset class="options" id="reading">
+        <legend>Расшифровка бланка</legend>
+        <div class="options-list">
+          <label><input type="radio" name="reading" value="ok" checked><span>Прочитаем</span></label>
+          <label><input type="radio" name="reading" value="fail"><span>Не сможем прочитать</span></label>
+        </div>
+      </fieldset>
+      <div class="jump-group" role="group" aria-label="О пациенте">
+        <h3>О пациенте</h3>
+        <button type="button" data-jump="alexandra:patient">Список разделов</button>
+        <button type="button" data-jump="alexandra:person">Общая информация</button>
+        <button type="button" data-jump="alexandra:habits">Вредные привычки</button>
+        <button type="button" data-jump="alexandra:food">Тип питания</button>
+        <button type="button" data-jump="alexandra:blood">Другие показатели</button>
+        <button type="button" data-jump="alexandra:disability">Группа инвалидности</button>
+        <button type="button" data-jump="alexandra:work">Условия труда</button>
+      </div>
+    </details>
   </aside>
 
   <main>
@@ -66,16 +105,21 @@
         </div>
         <button type="button" class="fab" aria-label="Добавить медданные" hidden></button>
         <div class="tabbar"><nav aria-label="Разделы приложения"></nav></div>
+        <div class="sheet-layer" id="sheet" hidden></div>
+        <div class="toast" id="toast" role="status"></div>
       </div>
     </div>
     <div class="board"></div>
   </main>
 
-  <script src="./icons.js?v=24"></script>
-  <script src="./content.js?v=24"></script>
-  <script src="./cards.js?v=24"></script>
-  <script src="./details.js?v=24"></script>
-  <script src="./patient.js?v=24"></script>
-  <script src="./app.js?v=24"></script>
+  <script src="./icons.js?v=25"></script>
+  <script src="./labs-data.js?v=25"></script>
+  <script src="./content.js?v=25"></script>
+  <script src="./cards.js?v=25"></script>
+  <script src="./details.js?v=25"></script>
+  <script src="./questions.js?v=25"></script>
+  <script src="./patient.js?v=25"></script>
+  <script src="./labs.js?v=25"></script>
+  <script src="./app.js?v=25"></script>
 </body>
 </html>

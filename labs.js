@@ -68,10 +68,10 @@
       ? island(`<div class="job">${icon('circle-alert', 'job-warn')}<div><h4>Не смогли прочитать бланк</h4><p class="what-note">Файл сохранили. Загрузите фото почётче или введите значения сами</p></div></div><div class="links">${link('photo', 'Загрузить ещё раз', act('sheet', 'upload'))}${link('p-edit', 'Ввести вручную', act('entry'))}</div>`, 'island--links')
       : work;
   };
-  const matches = (key, q) => { const m = D.markers[key]; return `${m.name} ${m.code} ${m.aliases || ''}`.toLowerCase().includes(q); };
+  const matches = (key, q) => { const m = D.markers[key]; return `${m.name} ${m.aliases}`.toLowerCase().includes(q); };
   const ALIAS = { 'общий анализ крови': 'оак', 'общий анализ мочи': 'оам', 'биохимия крови': 'бак' };
   const reportMatches = (r, q) => `${r.title} ${Object.keys(ALIAS).filter((k) => r.title.toLowerCase().includes(k)).map((k) => ALIAS[k]).join(' ')}`.toLowerCase().includes(q);
-  const latest = (key) => { const row = historyOf(key)[0]; return markerRow(row, `${esc(D.markers[key].code)} · ${shortDay(row.date)}`); };
+  const latest = (key) => { const row = historyOf(key)[0]; return markerRow(row, shortDay(row.date)); };
 
   // ——— Карточка в блоке «Слежу»: значение и мини-график с нормой, без подписей осей ———
   const miniChart = (all) => {
@@ -96,13 +96,13 @@
     const all = historyOf(key), row = all[0], m = D.markers[key], a = assess(row);
     const [tone, , text] = VERDICT[a];
     const unit = typeof row.value === 'number' ? ` ${m.unit}` : '';
-    return `<li><button type="button" class="fav" ${over(`marker-${key}`)} aria-label="${esc(`${m.name}: ${num(row.value)}${unit}, ${text.toLowerCase()}, ${day(row.date)}`)}"><span class="fav-name">${esc(m.name)}</span><span class="value fav-value fav-value--${tone}">${value(row)}</span><span class="fav-date">${shortDay(row.date)}</span>${m.text ? '' : miniChart(all)}</button></li>`;
+    return `<li><button type="button" class="fav" ${over(`marker-${key}`)} aria-label="${esc(`${m.name}: ${num(row.value)}${unit}, ${text.toLowerCase()}, ${day(row.date)}`)}"><span class="fav-name">${esc(m.name)}</span><span class="value fav-value fav-value--${tone}">${value(row)}</span><span class="fav-date">${shortDay(row.date)}</span>${m.text ? verdict(row) : miniChart(all)}</button></li>`;
   };
   const watched = () => { const keys = keysOf(); return D.favorites[who()].filter((k) => keys.includes(k)); };
   // Смена порядка: карточки дрожат, их можно перетащить или убрать. Показатель при этом не открывается
   const favEdit = (key, i, keys) => {
     const { name, text } = D.markers[key], all = historyOf(key), row = all[0], [tone] = VERDICT[assess(row)];
-    return `<li data-key="${key}"><button type="button" class="fav" aria-label="${esc(`${name}, место ${i + 1} из ${keys.length}. Порядок меняют стрелки`)}"><span class="fav-name">${esc(name)}</span><span class="value fav-value fav-value--${tone}">${value(row)}</span><span class="fav-date">${shortDay(row.date)}</span>${text ? '' : miniChart(all)}</button><button type="button" class="fav-remove" ${act('unwatch', key)} aria-label="${esc(`Убрать: ${name}`)}">${icon('trash')}</button></li>`;
+    return `<li data-key="${key}"><button type="button" class="fav" aria-label="${esc(`${name}, место ${i + 1} из ${keys.length}. Порядок меняют стрелки`)}"><span class="fav-name">${esc(name)}</span><span class="value fav-value fav-value--${tone}">${value(row)}</span><span class="fav-date">${shortDay(row.date)}</span>${text ? verdict(row) : miniChart(all)}</button><button type="button" class="fav-remove" ${act('unwatch', key)} aria-label="${esc(`Убрать: ${name}`)}">${icon('trash')}</button></li>`;
   };
   const watchScreen = (mode) => {
     const keys = watched(), edit = mode === 'edit';
@@ -115,7 +115,7 @@
     if (q) {
       const found = keys.filter((k) => matches(k, q));
       const tests = reportsOf().filter((r) => !r.manual && r.rows.length > 1 && reportMatches(r, q));
-      if (!found.length && !tests.length) return island(`<div class="empty empty--search"><img src="./assets/labs/not-found.webp" alt="" width="343" height="240"><h3>Ничего не нашли</h3><p class="what-note">Проверьте название или введите сокращение из бланка, например ТТГ или HGB</p><p class="what-note">Если сдавали в другой лаборатории, загрузите бланк. Показатели добавим сами</p></div>${button('Загрузить анализы', act('sheet', 'upload'))}`);
+      if (!found.length && !tests.length) return island(`<div class="empty empty--search"><img src="./assets/labs/not-found.webp" alt="" width="343" height="240"><h3>Ничего не нашли</h3><p class="what-note">Проверьте название или напишите его иначе</p><p class="what-note">Если сдавали в другой лаборатории, загрузите бланк. Показатели добавим сами</p></div>${button('Загрузить анализы', act('sheet', 'upload'))}`);
       return (found.length ? island(`<h3>Биомаркеры</h3>${markerList(found.map(latest))}`, 'island--list') : '')
         + (tests.length ? island(`<h3>Анализы</h3><ul class="markers">${tests.map((r) => `<li><button type="button" class="marker" ${over(`report-${r.id}`)}><span class="marker-name"><b>${esc(r.title)}</b><small>${shortDay(r.date)} · ${esc(r.lab)}</small>${summaryHtml(r)}</span>${icon('chevron-20', 'card-chevron')}</button></li>`).join('')}</ul>`, 'island--list') : '');
     }
@@ -126,7 +126,7 @@
   };
   const labsScreen = () => {
     const has = keysOf().length > 0;
-    return `${header('Анализы', patientName(), '', has ? `<label class="search search--input">${icon('search')}<input id="search" type="search" autocomplete="off" enterkeyhint="search" placeholder="Название или сокращение" aria-label="Поиск по анализам" value="${esc(state.query)}"><button type="button" class="search-clear" aria-label="Очистить">${icon('close-16')}</button></label>` : '')}
+    return `${header('Анализы', patientName(), '', has ? `<label class="search search--input">${icon('search')}<input id="search" type="search" autocomplete="off" enterkeyhint="search" placeholder="Название показателя" aria-label="Поиск по анализам" value="${esc(state.query)}"><button type="button" class="search-clear" aria-label="Очистить">${icon('close-16')}</button></label>` : '')}
       ${jobIsland()}${has ? '' : island(`<div class="empty"><img src="./assets/meddata/labs.webp" alt="" width="88" height="88"><h3>Здесь будут показатели анализов</h3><p class="what-note">Загрузите бланк из любой лаборатории. Результаты заказов из НаПоправку появятся сами</p></div><div class="stack">${button('Загрузить анализы', act('sheet', 'upload'))}${button('Выбрать анализы', act('note', 'Здесь откроется витрина анализов'), 'secondary')}</div>`)}
       ${has ? `<div id="list" class="list">${listBody()}</div>` : ''}<div class="home-indicator"></div>`;
   };
@@ -211,7 +211,7 @@
     const m = D.markers[key], all = historyOf(key), row = all[0], r = row.report;
     const fav = D.favorites[who()].includes(key), away = isOut(row);
     const n = norm(row), more = toTake(m), { high, low } = { ...m, ...(isKid() ? m.kid : null) };
-    return `${header(m.name, m.code === m.name ? '' : m.code)}
+    return `${header(m.name, '')}
       ${island(`<div class="card-state">${verdict(row)}<button type="button" class="follow ${fav ? 'is-on' : ''}" ${act('favorite', key)}>${icon(fav ? 'eye-off' : 'eye')}${fav ? 'Не следить' : 'Следить'}</button></div>
         <p class="value value--big">${value(row)}</p>${scale(row)}
         <p class="what-note">${n ? `Норма в бланке: ${n}. ` : row.manual ? 'Нет бланка, поэтому норму не показываем. ' : 'В бланке не указана норма, поэтому результат не оцениваем. '}${day(row.date)}, ${esc(inline(r))}</p>
@@ -260,7 +260,7 @@
     // Щитовидная железа: если Т4 и антитела уже сданы, говорим о них, а не советуем сдать
     if (row.key === 'tsh' && a === 'high') {
       const [t4, tpo] = ['ft4', 'atpo'].map((key) => historyOf(key).find((x) => x.date >= row.date && x.range));
-      if (t4 && tpo) return `ТТГ немного выше нормы из бланка. По одному результату диагноз не ставят. Свободный Т4 от ${day(t4.date, false)} ${{ ok: 'в норме', high: 'выше нормы', low: 'ниже нормы' }[assess(t4)]}, антитела к ТПО ${isOut(tpo) ? 'повышены' : 'в норме'}. Покажите все три результата эндокринологу, он решит, что делать дальше.`;
+      if (t4 && tpo) return `Тиреотропный гормон немного выше нормы из бланка. По одному результату диагноз не ставят. Свободный Т4 от ${day(t4.date, false)} ${{ ok: 'в норме', high: 'выше нормы', low: 'ниже нормы' }[assess(t4)]}, антитела к тиреопероксидазе ${isOut(tpo) ? 'повышены' : 'в норме'}. Покажите все три результата эндокринологу, он решит, что делать дальше.`;
     }
     return (a === 'high' && m.verdict) || `${m.name} ${a === 'high' ? 'выше' : 'ниже'} нормы из бланка. По одному результату диагноз не ставят. Покажите его врачу вместе с другими анализами.`;
   };
@@ -275,7 +275,7 @@
   const firstMessage = (s, time) => {
     const [t] = s.tests, [row] = s.rows;
     if (t.manual) return mine(`${D.markers[row.key].name}: ${num(row.value)}\u00a0${D.markers[row.key].unit.replace('/', '/\u2060')}, ${day(s.date)}`, time);
-    const files = t.upload ? [[t.rec, 'Бланк', 169]] : s.tests.map((x) => [x.id, x.rows.length === 1 && D.markers[x.rows[0].key].code === x.title ? `${D.markers[x.rows[0].key].name} (${x.title})` : x.title, 32 + x.rows.length * 4]);
+    const files = t.upload ? [[t.rec, 'Бланк', 169]] : s.tests.map((x) => [x.id, x.title, 32 + x.rows.length * 4]);
     return `<div class="sent">${files.map(([file, name, size]) => `<button type="button" class="message--me message--file" ${over(`form-${file}`)} aria-label="Открыть файл ${esc(name)}.pdf">${icon('file-lines')}<span><b>${esc(name)}</b><small>${size} КБ • PDF</small></span><time>${time}${icon('check-2')}</time></button>`).join('')}</div>`;
   };
   const chatScreen = (id) => {
@@ -323,7 +323,7 @@
     // Плюс на «Медданных». ТЗ 4574445575: уточняем тип документа, анализ уходит на расшифровку
     document: () => {
       const other = (ic, title, note, place) => menuRow(ic, title, note, act('note', `Здесь откроется выбор файла. Документ сохраним в «${place}»`));
-      return `<h3>Добавить документ</h3><div>${menuRow('flask', 'Анализы', 'Расшифруем бланк и покажем динамику', act('sheet', 'upload'))}<hr>${other('file-lines', 'Заключение врача', 'После приёма или консультации', 'Заключения')}${other('svc-mrt', 'Обследование', 'УЗИ, МРТ, ЭКГ и другие', 'Обследования')}${other('file-lines', 'Другой документ', 'Справка, выписка, направление', 'Другие документы')}</div>`;
+      return `<h3>Добавить документ</h3><div>${menuRow('flask', 'Анализы', 'Расшифруем и покажем динамику', act('sheet', 'upload'))}<hr>${other('file-lines', 'Заключение врача', 'После приёма или консультации', 'Заключения')}${other('svc-mrt', 'Обследование', 'УЗИ, МРТ, ЭКГ и другие', 'Обследования')}${other('file-lines', 'Другой документ', 'Справка, выписка, направление', 'Другие документы')}</div>`;
     },
     upload: () => `<h3>Добавить анализы</h3>${app.patients().length > 1 ? `<div><p class="what-note">Чьи анализы</p>${chips(app.patients(), who(), 'patient')}</div>` : ''}
       <div>${menuRow('file-lines', 'Выбрать файл', 'PDF, JPEG или PNG', act('upload'))}${menuRow('picture', 'Выбрать фото', 'Из галереи', act('upload'))}${menuRow('photo', 'Сфотографировать бланк', 'Чтобы была видна вся страница', act('upload'))}<hr>${menuRow('p-edit', 'Ввести вручную', 'Один показатель', act('entry'))}</div>`,
@@ -370,12 +370,12 @@
   const pickBody = () => {
     const q = entry.query.trim().toLowerCase();
     const keys = Object.keys(D.markers).filter((k) => !D.markers[k].text && (!q || matches(k, q)));
-    const row = (k) => `<li><button type="button" ${act('pick', k)}><span class="pick-name">${marked(D.markers[k].name, q)}</span><small>${esc(D.markers[k].code)}</small>${entry.key === k ? icon('check', 'pick-check') : ''}</button></li>`;
+    const row = (k) => `<li><button type="button" ${act('pick', k)}><span class="pick-name">${marked(D.markers[k].name, q)}</span>${entry.key === k ? icon('check', 'pick-check') : ''}</button></li>`;
     return D.GROUPS.map((g) => [g, keys.filter((k) => D.markers[k].group === g)]).filter(([, list]) => list.length)
       .map(([g, list]) => island(`<h3>${g}</h3><ul>${list.map(row).join('')}</ul>`, 'island--pick')).join('')
       || island('<p class="what-note">Такого показателя нет. Проверьте название или вернитесь и загрузите бланк</p>', 'island--pick');
   };
-  const pickScreen = () => `${header('Выбор показателя', patientName(), '', `<label class="search search--input">${icon('search')}<input id="pick-search" type="search" autocomplete="off" enterkeyhint="search" placeholder="Название или сокращение" aria-label="Поиск показателя" value="${esc(entry.query)}"><button type="button" class="search-clear" aria-label="Очистить">${icon('close-16')}</button></label>`)}
+  const pickScreen = () => `${header('Выбор показателя', patientName(), '', `<label class="search search--input">${icon('search')}<input id="pick-search" type="search" autocomplete="off" enterkeyhint="search" placeholder="Название показателя" aria-label="Поиск показателя" value="${esc(entry.query)}"><button type="button" class="search-clear" aria-label="Очистить">${icon('close-16')}</button></label>`)}
       <div id="pick-list" class="list">${pickBody()}</div><div class="home-indicator"></div>`;
   // ——— Что показывать в «Слежу»: выбор нескольких показателей, у которых есть результаты ———
   let choice = null; // отмеченные показатели, пока экран открыт
@@ -383,16 +383,16 @@
   const choiceChips = () => choice.map((k) => `<button type="button" ${act('unpick', k)} aria-label="${esc(`Убрать: ${D.markers[k].name}`)}">${esc(D.markers[k].name)}${icon('close-24')}</button>`).join('');
   const followBody = () => {
     const q = wanted.trim().toLowerCase(), keys = keysOf().filter((k) => !q || matches(k, q));
-    const row = (k) => `<li><label><input type="checkbox" name="follow" value="${k}" ${choice.includes(k) ? 'checked' : ''}><span class="pick-name">${marked(D.markers[k].name, q)}</span><small>${esc(D.markers[k].code)}</small></label></li>`;
+    const row = (k) => `<li><label><input type="checkbox" name="follow" value="${k}" ${choice.includes(k) ? 'checked' : ''}><span class="pick-name">${marked(D.markers[k].name, q)}</span></label></li>`;
     return D.GROUPS.map((g) => [g, keys.filter((k) => D.markers[k].group === g)]).filter(([, list]) => list.length)
       .map(([g, list]) => island(`<h3>${g}</h3><ul>${list.map(row).join('')}</ul>`, 'island--pick')).join('')
       || island('<p class="what-note">Среди ваших результатов такого показателя нет. Проверьте название</p>', 'island--pick');
   };
   const followScreen = () => {
     if (!choice) choice = [...watched()];
-    return `<header class="details-head labs-head">${statusbar}<div class="toolbar"><h2>Выбор показателя</h2>${round('close-24', 'Закрыть', act('leave'))}</div><label class="search search--input search--line">${icon('search')}<input id="follow-search" type="search" autocomplete="off" enterkeyhint="search" placeholder="Название или сокращение" aria-label="Поиск показателя" value="${esc(wanted)}"><button type="button" class="search-clear" aria-label="Очистить">${icon('close-16')}</button></label><div class="picks">${choiceChips()}</div></header>
+    return `<header class="details-head labs-head">${statusbar}<div class="toolbar"><h2>Выбор показателя</h2>${round('close-24', 'Закрыть', act('leave'))}</div><label class="search search--input search--line">${icon('search')}<input id="follow-search" type="search" autocomplete="off" enterkeyhint="search" placeholder="Название показателя" aria-label="Поиск показателя" value="${esc(wanted)}"><button type="button" class="search-clear" aria-label="Очистить">${icon('close-16')}</button></label><div class="picks">${choiceChips()}</div></header>
       <div id="follow-list" class="list">${followBody()}</div>
-      <div class="save save--labs"><button type="button" class="button button--large button--check" ${act('follow')}>${icon('check-24')}<span>Добавить выбранные показатели</span></button><div class="home-indicator"></div></div>`;
+      <div class="save save--labs">${button('Применить', act('follow'))}<div class="home-indicator"></div></div>`;
   };
   const leaveFollow = () => { if (app.level()) app.back(); else app.replace('watch'); };
   const addScreen = (key) => {
@@ -418,7 +418,7 @@
     const [name, arg] = sheet;
     if (mode === 'open' || !$('.sheet', box)) box.innerHTML = `<div class="sheet-shade" ${act('close')}></div><div class="sheet" role="dialog" aria-modal="true" tabindex="-1"></div>`;
     const panel = $('.sheet', box), was = panel.offsetHeight;
-    panel.innerHTML = `<button type="button" class="sheet-grip" ${act('close')} aria-label="Закрыть"><i></i></button>${SHEETS[name](arg)}<div class="home-indicator"></div>`;
+    panel.innerHTML = `<button type="button" class="sheet-grip" ${act('close')} aria-label="Закрыть"><svg viewBox="0 0 44 8" fill="none" aria-hidden="true"><path d="M2 2L22 6L42 2" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${SHEETS[name](arg)}<div class="home-indicator"></div>`;
     if (before.length) {
       const head = document.createElement('div'), h = $('h3', panel);
       head.className = 'sheet-head'; h.replaceWith(head);

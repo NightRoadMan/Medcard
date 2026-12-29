@@ -19,6 +19,14 @@
   const what = (main, note, extra = '') => `<div class="what"><p class="what-main">${esc(main)}</p>${note ? `<p class="what-note">${esc(note)}</p>` : ''}${extra}</div>`;
   const head = (st, title, cost, after = '') => `<div class="island-head"><div class="card-state">${status(st)}</div><div class="card-head"><h3>${esc(title)}</h3>${cost ? price(cost) : ''}</div>${after}</div>`;
 
+  // Чем оплачено и откуда скидка: small-информер из UI Kit. Процент считаем из цен на этом же экране
+  const PROMO = { hot: ['fire', (n) => `−${n}% по горящей цене`], brand: ['service', (n) => `−${n}% скидка от НаПоправку, действует только на первый приём`], points: ['coin-line'] };
+  const promo = (p) => {
+    if (!p || !PROMO[p.type]) return '';
+    const [ic, text] = PROMO[p.type], sum = (s) => parseInt(s.replace(/\D/g, ''), 10);
+    return `<div class="promo promo--${p.type}">${icon(ic)}<div>${text ? `<p>${text(Math.round((1 - sum(p.now) / sum(p.old)) * 100))}</p>` : ''}${p.points ? `<p class="promo-points">Оплачено частично ${icon('coin-16')} баллами</p>` : ''}</div></div>`;
+  };
+
   const contacts = (p, links, extra = '') => `<div class="contacts"><button type="button" class="place-open"><span class="place-name">${esc(p.name)}</span>${icon('chevron-24', 'card-chevron')}</button><div class="place"><p>${esc(p.address)}</p><p class="metro metro--${p.line || 2}"><i></i>${esc(p.metro)}<span>${esc(p.distance)}</span></p></div>${links}${extra}</div>`;
   const map = (p) => `<div class="route">${p.map ? `<img src="./assets/maps/${p.map}.webp" alt="Карта: ${esc(p.address)}" width="370" height="132" loading="lazy">` : ''}${row('route', 'Построить маршрут')}</div>`;
 
@@ -89,6 +97,7 @@
           head(def.status, who.title, def.price && extra.price, outside ? `<p class="what-note head-note">${esc(clinic.name)}</p>` : ''),
           state === 'error' && what('Клиника не приняла запись', 'Приезжать не нужно. Выберите другое время или позвоните в клинику'),
           who.name && doctorOpen(who),
+          def.price && promo(extra.price),
           points && informer(points),
           !outside && `<div class="stack">${buttons.join('')}</div>`,
         ]),
@@ -199,6 +208,7 @@
         island([
           head(def.status, 'Заказ анализов', cost, S.what ? what(S.what[0], S.what[1], returned) : ''),
           S.box && `<div class="consent">${what('Результаты можно получить в лаборатории', 'При заказе вы не дали согласие на их передачу в НаПоправку')}${row('info-20', 'Как получить результаты')}</div>`,
+          promo(extra.price),
           S.informer && informer(S.informer),
           `<div class="links links--dark">${row('chat-20', 'Поддержка')}${before ? row('block-20', 'Отменить заказ') : ''}</div>`,
           S.again && REORDER,

@@ -111,13 +111,11 @@
   const drawPatients = (data, row) => {
     // В записях выбирать не из кого, пока медкарта одна. На Медданных чипы видны всегда
     row.hidden = !data && state.count < 2;
-    const chosen = data ? patientId() : state.patient; // выбранный чип в обоих разделах подписан именем
+    const chosen = data ? patientId() : state.patient;
     row.innerHTML = (data ? '' : `<button type="button" class="patient patient--all" data-patient="" aria-pressed="${!chosen}">Все</button>`)
-      + patients().map((p) => `<button type="button" class="patient" data-patient="${p.id}" aria-pressed="${chosen === p.id}" aria-label="${p.name}">${
-        chosen === p.id ? `<img src="${p.avatar}" alt="" width="24" height="24"><span>${p.name}</span>` : `<img src="${p.avatar}" alt="" width="28" height="28">`
-      }</button>`).join('')
+      + patients().map((p) => `<button type="button" class="patient" data-patient="${p.id}" aria-pressed="${chosen === p.id}">${PATIENT.chip(p)}</button>`).join('')
       + `<button type="button" class="patient patient--add" aria-label="Добавить пациента">${icon('plus')}</button>`;
-    // Чип с именем шире: если он вышел за край, прокручиваем ряд, чтобы имя было видно целиком
+    // Если выбранный чип вышел за край, прокручиваем ряд, чтобы он был виден целиком
     const box = row.getBoundingClientRect();
     const on = $('[aria-pressed="true"]', row).getBoundingClientRect();
     if (on.right > box.right - 16) row.scrollLeft += on.right - box.right + 16;
@@ -159,14 +157,15 @@
     });
     return days.map(({ day, cards }) => `<section class="day"><h2>${day}</h2>${cards.join('')}</section>`).join('');
   };
-  const drawByGroups = (items) => [['now', 'Актуальное'], ['past', 'История']].map(([group, title]) => {
-    const cards = items.filter(([g]) => g === group);
-    return cards.length ? `<section><h2>${title}</h2>${cards.map((i) => feedCard(i)).join('')}</section>` : '';
-  }).join('');
+  // Одним списком без заголовков: сначала предстоящее, затем прошедшее, как записано в content.js
+  const drawAsList = (items) => {
+    const cards = ['now', 'past'].flatMap((group) => items.filter(([g]) => g === group));
+    return cards.length ? `<section>${cards.map((i) => feedCard(i)).join('')}</section>` : '';
+  };
 
   const drawFeed = (box) => {
     const items = feed.filter((item) => inFeed(item) && (!state.filter || item[1] === state.filter) && (!state.patient || owner(item[2]) === state.patient));
-    box.innerHTML = (state.dates ? drawByDates : drawByGroups)(items) || '<p class="feed-empty">Таких записей нет</p>';
+    box.innerHTML = (state.dates ? drawByDates : drawAsList)(items) || '<p class="feed-empty">Таких записей нет</p>';
   };
 
   const drawData = (box) => {

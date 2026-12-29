@@ -200,7 +200,7 @@
 .menu-row b { display: block; font-size: 16px; font-weight: 600; line-height: 20px; }
 .menu-row small { display: block; margin-top: 8px; font-size: 14px; font-weight: 500; line-height: 16px; color: var(--text-light); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.chips button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px 8px 8px; border-radius: 20px; font-size: 14px; font-weight: 600; line-height: 20px; background: var(--canvas); }
+.chips button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px 6px 6px; border-radius: 20px; background: var(--canvas); }
 .chips [aria-pressed="true"] { color: #2a6d76; background: var(--brand-tint); }
 .chips img { border-radius: 50%; background: #fff; }
 .form { display: flex; flex-direction: column; gap: 16px; }

@@ -32,6 +32,12 @@
     return D.plural(ty - y - (tm < m || (tm === m && td < d) ? 1 : 0), 'год', 'года', 'лет');
   };
 
+  // Чип пациента: имя, под ним родство и возраст. Берём из ответов «О пациенте»
+  const chip = (p) => {
+    const a = answersOf(p.id);
+    return `<img src="${p.avatar}" alt="" width="28" height="28"><span class="patient-name">${esc(nameOf(p.id))}<small>${esc([a.role === 'me' ? 'Я' : a.relation, age(a.birth)].filter(Boolean).join(', '))}</small></span>`;
+  };
+
   // ——— Обзор ———
   const row = (s) => `<button type="button" class="profile-row" ${FORMS[s.key] || LISTS[s.key] ? `data-over="${s.key}"` : 'data-act="note" data-arg="Макета этого раздела пока нет"'}>${icon(`p-${s.ic}`)}<b>${s.name}</b>${
     s.total ? `<span class="profile-count${isFull(s) ? ' profile-count--full' : ''}" aria-label="Заполнено ${s.filled} из ${s.total}">${s.filled}/${s.total}</span>` : ''}${icon('chevron-24', 'card-chevron')}</button>`;
@@ -142,5 +148,5 @@
     return null;
   };
 
-  window.PATIENT = { screens, parent, note, save, click, change, input };
+  window.PATIENT = { chip, screens, parent, note, save, click, change, input };
 })();

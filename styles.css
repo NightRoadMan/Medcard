@@ -147,7 +147,10 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .patient img { display: block; border-radius: 50%; background: #fff; }
 .patient--all { width: 56px; font-size: 14px; font-weight: 600; line-height: 16px; }
 .patient[aria-pressed="true"] { color: #2a6d76; background: var(--brand-tint); }
-.patient:has(span) { display: flex; align-items: center; gap: 8px; width: auto; padding: 0 13px 0 8px; font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap; }
+.patient:has(.patient-name) { display: flex; align-items: center; gap: 8px; width: auto; padding: 0 14px 0 6px; }
+.patient-name { font-size: 14px; font-weight: 600; line-height: 16px; text-align: left; white-space: nowrap; }
+.patient-name small { display: block; font-size: 11px; font-weight: 500; line-height: 12px; color: var(--text-soft); }
+[aria-pressed="true"] > .patient-name small { color: inherit; }
 .patient--add { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
 
 /* Вариант 2: разделы сами служат крупными заголовками */
@@ -180,9 +183,6 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 
 .feed { padding-bottom: 107px; }
 .feed section { display: flex; flex-direction: column; gap: 16px; }
-.feed h2 { padding: 8px 16px 0; font-size: 22px; font-weight: 700; line-height: 28px; }
-.feed section + section { margin-top: 8px; }
-.feed section + section h2 { padding-top: 16px; }
 /* Лента по датам: день стоит над карточками, в карточке остаётся только время */
 .feed .day + .day { margin-top: 16px; }
 .feed .day h2 { padding: 8px 16px 0; font-size: 14px; font-weight: 600; line-height: 16px; color: var(--text-light); }

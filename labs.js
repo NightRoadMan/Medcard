@@ -317,7 +317,7 @@
   };
   // ——— Нижние шторки ———
   const menuRow = (ic, title, note, a) => `<button type="button" class="menu-row" ${a}>${icon(ic)}<span><b>${esc(title)}</b>${note ? `<small>${esc(note)}</small>` : ''}</span>${icon('chevron-24', 'card-chevron')}</button>`;
-  const chips = (list, chosen, name) => `<div class="chips" role="group" aria-label="Пациент">${list.map((p) => `<button type="button" aria-pressed="${p.id === chosen}" ${act(name, p.id)}><img src="${p.avatar}" alt="" width="24" height="24">${p.name}</button>`).join('')}</div>`;
+  const chips = (list, chosen, name) => `<div class="chips" role="group" aria-label="Пациент">${list.map((p) => `<button type="button" aria-pressed="${p.id === chosen}" ${act(name, p.id)}>${window.PATIENT.chip(p)}</button>`).join('')}</div>`;
   const field = (id, label, attrs, unit = '') => `<label class="field" for="${id}"><span>${label}</span><input id="${id}" name="${id}" placeholder=" " ${attrs}>${/type="date"/.test(attrs) ? icon('calendar') : ''}${unit ? `<em>${esc(unit)}</em>` : ''}</label>`;
   const submit = (label) => `<button type="submit" class="button button--large"><span class="button-label">${label}</span></button>`;
   const SHEETS = {

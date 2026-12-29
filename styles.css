@@ -87,7 +87,9 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .promo { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px; font-size: 12px; font-weight: 600; line-height: 16px; }
 .promo > .icon { flex: none; width: 16px; height: 16px; }
 .promo > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.promo-points .icon { display: inline-block; width: 16px; height: 16px; vertical-align: top; }
+.promo-points { display: flex; align-items: center; gap: 4px; }
+.promo-points .icon { width: 16px; height: 16px; }
+.promo + .informer { margin-top: -8px; }
 .promo--hot { color: #e66161; background: #fff0f0; }
 .promo--brand { color: var(--brand-text); background: #f2f9f9; }
 .promo--points { color: #f3aa00; background: #fffbf0; }

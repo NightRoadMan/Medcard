@@ -172,7 +172,7 @@
   const drawData = (box) => {
     const live = { labs: LABS.count, patient: PATIENT.note }; // подпись считается по данным, плитка открывает раздел
     box.innerHTML = `<button type="button" class="search">${icon('search')}<span>Поиск по медданным</span></button><div class="tiles">${
-      C.data.map(([img, title, notes]) => `<button type="button" class="tile"${notes ? '' : ` data-over="${img}"`}><img src="./assets/meddata/${img}.webp" alt="" width="56" height="56"><span class="tile-title">${title}</span><span class="tile-note">${notes ? notes[patientId()] : live[img](patientId())}</span></button>`).join('')
+      C.data.map(([img, title, notes]) => `<button type="button" class="tile"${notes ? '' : ` data-over="${img}"`}><img src="./assets/meddata/tiles/${img}.webp" alt="" width="56" height="56"><span class="tile-title">${title}</span><span class="tile-note">${notes ? notes[patientId()] : live[img](patientId())}</span></button>`).join('')
     }</div>`;
   };
 

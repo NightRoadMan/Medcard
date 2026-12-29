@@ -108,30 +108,28 @@
     return state.patient || (card ? owner(card[2]) : C.patients[0].id);
   };
 
-  const drawPatients = () => {
-    const data = state.section === 'data';
+  const drawPatients = (data, row) => {
     // В записях выбирать не из кого, пока медкарта одна. На Медданных чипы видны всегда
-    $('.patients').hidden = !data && state.count < 2;
+    row.hidden = !data && state.count < 2;
     const chosen = data ? patientId() : state.patient; // выбранный чип в обоих разделах подписан именем
-    $('.patients').innerHTML = (data ? '' : `<button type="button" class="patient patient--all" data-patient="" aria-pressed="${!chosen}">Все</button>`)
+    row.innerHTML = (data ? '' : `<button type="button" class="patient patient--all" data-patient="" aria-pressed="${!chosen}">Все</button>`)
       + patients().map((p) => `<button type="button" class="patient" data-patient="${p.id}" aria-pressed="${chosen === p.id}" aria-label="${p.name}">${
         chosen === p.id ? `<img src="${p.avatar}" alt="" width="24" height="24"><span>${p.name}</span>` : `<img src="${p.avatar}" alt="" width="28" height="28">`
       }</button>`).join('')
       + `<button type="button" class="patient patient--add" aria-label="Добавить пациента">${icon('plus')}</button>`;
     // Чип с именем шире: если он вышел за край, прокручиваем ряд, чтобы имя было видно целиком
-    const row = $('.patients').getBoundingClientRect();
-    const on = $('.patients [aria-pressed="true"]').getBoundingClientRect();
-    if (on.right > row.right - 16) $('.patients').scrollLeft += on.right - row.right + 16;
-    else if (on.left < row.left + 16) $('.patients').scrollLeft += on.left - row.left - 16;
+    const box = row.getBoundingClientRect();
+    const on = $('[aria-pressed="true"]', row).getBoundingClientRect();
+    if (on.right > box.right - 16) row.scrollLeft += on.right - box.right + 16;
+    else if (on.left < box.left + 16) row.scrollLeft += on.left - box.left - 16;
   };
 
-  const drawFilters = () => {
-    $('.filters-row').innerHTML = FILTERS.map(([id, name, ic]) => {
+  const drawFilters = (row) => {
+    $('.filters-row', row).innerHTML = FILTERS.map(([id, name, ic]) => {
       const on = state.filter === id;
       return `<button type="button" class="filter" data-filter="${id}" aria-pressed="${on}">${icon(ic)}${name}${on ? icon('close', 'filter-close') : ''}</button>`;
     }).join('') + `<button type="button" class="filter">${icon('filter')}Фильтры${icon('caret', 'filter-caret')}</button>`;
-    const on = $('.filter[aria-pressed="true"]');
-    const row = $('.filters');
+    const on = $('.filter[aria-pressed="true"]', row);
     row.scrollLeft = on && on.offsetLeft + on.offsetWidth > row.clientWidth - 16 ? on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2 : 0;
   };
 
@@ -166,16 +164,22 @@
     return cards.length ? `<section><h2>${title}</h2>${cards.map((i) => feedCard(i)).join('')}</section>` : '';
   }).join('');
 
-  const drawFeed = () => {
+  const drawFeed = (box) => {
     const items = feed.filter((item) => inFeed(item) && (!state.filter || item[1] === state.filter) && (!state.patient || owner(item[2]) === state.patient));
-    $('.feed').innerHTML = (state.dates ? drawByDates : drawByGroups)(items) || '<p class="feed-empty">Таких записей нет</p>';
+    box.innerHTML = (state.dates ? drawByDates : drawByGroups)(items) || '<p class="feed-empty">Таких записей нет</p>';
   };
 
-  const drawData = () => {
+  const drawData = (box) => {
     const live = { labs: LABS.count, patient: PATIENT.note }; // подпись считается по данным, плитка открывает раздел
-    $('.data').innerHTML = `<button type="button" class="search">${icon('search')}<span>Поиск по медданным</span></button><div class="tiles">${
+    box.innerHTML = `<button type="button" class="search">${icon('search')}<span>Поиск по медданным</span></button><div class="tiles">${
       C.data.map(([img, title, notes]) => `<button type="button" class="tile"${notes ? '' : ` data-over="${img}"`}><img src="./assets/meddata/${img}.webp" alt="" width="56" height="56"><span class="tile-title">${title}</span><span class="tile-note">${notes ? notes[patientId()] : live[img](patientId())}</span></button>`).join('')
     }</div>`;
+  };
+
+  const drawSection = (section, root) => {
+    drawPatients(section === 'data', $('.patients', root));
+    if (section === 'data') drawData($('.data', root));
+    else { drawFilters($('.filters', root)); drawFeed($('.feed', root)); }
   };
 
   let drawn = null; // экран, который сейчас нарисован: при его обновлении ряды карточек не прыгают в начало
@@ -229,6 +233,7 @@
   const settingsTail = () => (state.view === 'phone' ? `${state.dates ? '/dates' : ''}${state.count > 1 ? `/m${state.count}` : ''}${state.count > 1 && state.patient && !(state.section === 'data' && state.patient === C.patients[0].id) ? `/${state.patient}` : ''}` : '');
   const toTop = () => { $('.screen-scroll').scrollTop = 0; if (matchMedia('(max-width: 899px)').matches && state.view === 'phone') return; scrollTo(0, 0); };
   const draw = () => {
+    resetSwipe();
     drawControls();
     if (state.view === 'phone') drawOver();
     const board = $('.board');
@@ -237,8 +242,7 @@
     if (state.view === 'cards') drawCards();
     else if (state.view === 'details') drawDetails();
     else {
-      drawSections(); drawPatients();
-      if (state.section === 'data') drawData(); else { drawFilters(); drawFeed(); }
+      drawSections(); drawSection(state.section, $('.screen-scroll'));
     }
     if (state.view !== 'phone') {
       const on = $('.state-picker [aria-pressed="true"]');
@@ -259,14 +263,105 @@
   $('#count').addEventListener('change', (e) => { close(); setCount(Number(e.target.value)); draw(); toTop(); });
   $('#grouping').addEventListener('change', (e) => { close(); state.dates = e.target.value === 'dates'; draw(); toTop(); });
   $('#options').addEventListener('change', (e) => { close(); choose(e.target.value); draw(); toTop(); });
-  $('.sections').addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    state.section = b.dataset.section; draw(); toTop();
+  const switchSection = (section) => {
+    state.section = section; draw(); toTop();
     // На телефоне прокручивается вся страница: возвращаемся к началу экрана, если ушли ниже
     const top = $('.stage').offsetTop;
     if (scrollY > top) scrollTo(0, top);
+  };
+  $('.sections').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) switchSection(b.dataset.section);
   });
+
+  // Пока тянем, соседний раздел виден с начала. Состояние, адрес и прокрутку меняем только при переходе.
+  const screen = $('.screen'), scroll = $('.screen-scroll');
+  let swipe = null, suppressClick = false;
+  const resetSwipe = () => {
+    if (!swipe) return;
+    cancelAnimationFrame(swipe.frame);
+    swipe.next?.remove();
+    screen.style.removeProperty('--swipe-x');
+    screen.style.removeProperty('--swipe-progress');
+    screen.classList.remove('swiping', 'grabbing');
+    swipe = null;
+  };
+  const previewSection = () => {
+    const next = document.createElement('div');
+    next.className = 'swipe-next';
+    next.inert = true;
+    next.style.left = `${-swipe.dir * 100}%`;
+    next.style.top = `${Math.max(0, -screen.getBoundingClientRect().top)}px`;
+    next.innerHTML = '<div class="screen-head"><div class="patients"></div></div>' + (swipe.to === 'data'
+      ? '<div class="data"></div>'
+      : '<div class="filters"><div class="filters-row"></div></div><div class="feed"></div>');
+    const tabs = $('.sections');
+    $('.screen-head', next).style.paddingTop = `${tabs.offsetTop + tabs.offsetHeight}px`;
+    screen.classList.add('swiping');
+    screen.append(next);
+    drawSection(swipe.to, next);
+    if (swipe.to === 'data') {
+      const fab = $('.fab').cloneNode(true);
+      fab.hidden = false; next.append(fab);
+    } else CARDS.fit(next);
+    return next;
+  };
+  const moveSwipe = (distance) => {
+    screen.style.setProperty('--swipe-x', `${swipe.dir * distance}px`);
+    screen.style.setProperty('--swipe-progress', `${100 * distance / swipe.width}%`);
+  };
+  scroll.addEventListener('pointerdown', (e) => {
+    suppressClick = false;
+    if (state.view !== 'phone' || state.variant !== '2' || state.over || scroll.inert || swipe || !e.isPrimary || e.button !== 0) return;
+    // У чипов пациентов и фильтров своя горизонтальная прокрутка.
+    if (!e.target.closest('.feed, .data, .sections') || e.target.closest('input, textarea, select, [contenteditable]')) return;
+    const fromFeed = state.section === 'feed';
+    swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, start: e.timeStamp, width: scroll.clientWidth,
+      to: fromFeed ? 'data' : 'feed', dir: fromFeed ? -1 : 1, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches };
+  });
+  scroll.addEventListener('dragstart', (e) => { if (swipe) e.preventDefault(); });
+  scroll.addEventListener('click', (e) => {
+    if (suppressClick && e.detail) { e.preventDefault(); e.stopPropagation(); suppressClick = false; }
+  }, true);
+  document.addEventListener('pointermove', (e) => {
+    if (!swipe || swipe.id !== e.pointerId) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    if (!swipe.dragging) {
+      if (Math.hypot(dx, dy) < 10) return;
+      suppressClick = true;
+      if (Math.abs(dy) >= Math.abs(dx) || dx * swipe.dir < 0) { resetSwipe(); return; }
+      swipe.dragging = true;
+      scroll.setPointerCapture(e.pointerId);
+      screen.classList.add('grabbing');
+      if (!swipe.reduced) swipe.next = previewSection();
+    }
+    swipe.distance = Math.min(swipe.width, Math.max(0, dx * swipe.dir));
+    if (!swipe.reduced) moveSwipe(swipe.distance);
+  });
+  const endSwipe = (e) => {
+    if (!swipe || swipe.id !== e.pointerId) return;
+    if (!swipe.dragging) { resetSwipe(); return; }
+    const { distance, width, start, to } = swipe;
+    const fast = distance > 30 && distance / (e.timeStamp - start) > .5;
+    const commit = e.type === 'pointerup' && (distance > width * .3 || fast);
+    swipe.id = null;
+    screen.classList.remove('grabbing');
+    const finish = () => { if (commit) switchSection(to); else resetSwipe(); };
+    if (swipe.reduced) { finish(); return; }
+    const from = performance.now(), target = commit ? width : 0;
+    const settle = (now) => {
+      const t = Math.min(1, Math.max(0, now - from) / 200);
+      if (t >= 1) { finish(); return; }
+      moveSwipe(target + (distance - target) * (1 - t) ** 3);
+      swipe.frame = requestAnimationFrame(settle);
+    };
+    swipe.frame = requestAnimationFrame(settle);
+  };
+  document.addEventListener('pointerup', endSwipe);
+  document.addEventListener('pointercancel', endSwipe);
+  scroll.addEventListener('lostpointercapture', (e) => { if (e.target === scroll) endSwipe(e); });
+  addEventListener('blur', resetSwipe);
+
   $('.filters').addEventListener('click', (e) => {
     const b = e.target.closest('[data-filter]');
     if (b) { state.filter = state.filter === b.dataset.filter ? null : b.dataset.filter; draw(); }

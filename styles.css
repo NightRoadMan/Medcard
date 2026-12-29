@@ -156,6 +156,20 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 [data-variant="2"] .sections button { flex: none; height: 28px; border-radius: 0; font-size: 22px; font-weight: 700; line-height: 28px; white-space: nowrap; color: var(--text-light); background: none; box-shadow: none; }
 [data-variant="2"] .sections button[aria-pressed="true"] { color: var(--text); }
 
+/* Вариант 2: у лент чипов остаётся нативная прокрутка по обеим осям. */
+[data-variant="2"] .screen-scroll :is(.feed, .data, .sections) { touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; cursor: grab; }
+[data-variant="2"] .screen-scroll :where(.feed, .data) :is(.card-open, .tile) { cursor: grab; }
+[data-variant="2"] .screen.grabbing, [data-variant="2"] .screen.grabbing * { cursor: grabbing; }
+.screen.grabbing button:active { opacity: 1; }
+.swiping .sections button[aria-pressed="true"] { color: color-mix(in srgb, var(--text), var(--text-light) var(--swipe-progress)); }
+.swiping .sections button[aria-pressed="false"] { color: color-mix(in srgb, var(--text-light), var(--text) var(--swipe-progress)); }
+.swipe-next { position: absolute; display: flex; flex-direction: column; width: 100%; height: 100%; max-height: 100dvh; overflow: hidden; pointer-events: none; }
+.swipe-next > * { flex-shrink: 0; }
+.swipe-next .screen-head { position: static; }
+.swiping > .screen-scroll > :is(.screen-head, .filters, .feed, .data), .swiping > .fab, .swipe-next { transform: translateX(var(--swipe-x)); }
+/* Названия вкладок и строка состояния остаются на месте вместе с нижней навигацией. */
+.swiping .screen-head :is(.sections, .statusbar) { transform: translateX(calc(-1 * var(--swipe-x))); }
+
 .filters { overflow-x: auto; scrollbar-width: none; }
 .filters::-webkit-scrollbar { display: none; }
 .filters-row { position: relative; display: flex; gap: 8px; width: max-content; padding: 16px; }
@@ -385,6 +399,7 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
   .details-head .statusbar { height: 8px; }
   .stage .details-head { position: sticky; top: 0; z-index: 2; }
   .screen-scroll { min-height: 100vh; min-height: 100dvh; }
+  .screen.swiping { overflow: clip; }
   .fab { position: fixed; bottom: calc(103px + env(safe-area-inset-bottom)); }
   .tabbar { position: fixed; padding-bottom: env(safe-area-inset-bottom); height: calc(103px + env(safe-area-inset-bottom)); }
   .tabbar nav { width: min(360px, 100% - 16px); }

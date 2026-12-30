@@ -8,8 +8,9 @@
 
   // ——— Части карточки ———
   const status = ([ic, text, tone, hint]) => {
-    const badge = `<span class="status status--${tone}">${ic ? icon(ic) : ''}${esc(text)}</span>`;
-    return hint ? `<span class="status-with-info">${badge}<button type="button" class="status-info" data-act="sheet" data-arg="${hint}" aria-label="Что значит «${esc(text)}»?" aria-haspopup="dialog">${icon('info-16')}</button></span>` : badge;
+    const cls = `status status--${tone}`;
+    if (hint) return `<button type="button" class="${cls} status-info" data-act="sheet" data-arg="${hint}" aria-label="Что значит «${esc(text)}»?" aria-haspopup="dialog">${esc(text)}${icon('info-16')}</button>`;
+    return `<span class="${cls}">${ic ? icon(ic) : ''}${esc(text)}</span>`;
   };
 
   const state = (c) => `<div class="card-state">${status(c.status)}<span class="card-marks">${

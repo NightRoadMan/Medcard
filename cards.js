@@ -97,7 +97,7 @@
   const AGAIN = { label: 'Записаться ещё раз', points: 100 };
   const MOVE = { label: 'Перенести запись', kind: 'text', icon: 'calendar-move' };
   const REVIEW = { label: 'Оставить отзыв', points: 50, kind: 'secondary' };
-  const OUTSIDE = [AGAIN, { ...REVIEW, points: 0 }];
+  const OUTSIDE = [AGAIN, REVIEW];
 
   const VISIT = {
     confirmed: { status: ['check', 'Запись подтверждена', 'green'], full: true, price: true, buttons: [MOVE, AGAIN] },

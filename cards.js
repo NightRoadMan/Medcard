@@ -87,9 +87,9 @@
     c.comment ? `<div class="card-top">${state(c)}<p class="line">${esc(c.comment)}</p></div>` : state(c),
     main(c),
     c.doctor && doctor(c.doctor),
+    c.text && `<p class="card-text">${esc(c.text)}</p>`,
     c.place && place(c.place),
     c.informer && informer(c.informer),
-    c.text && `<p class="card-text">${esc(c.text)}</p>`,
     c.note && `<p class="card-note">${esc(c.note)}</p>`,
     c.searching && `<p class="searching">${icon('loader')}${esc(c.searching)}</p>`,
     c.links && links(c.links),
@@ -177,12 +177,12 @@
   const RESULTS = { label: 'Посмотреть результаты', opens: true };
   // docs — сколько бланков пришло, по одному на готовый анализ: столько же файлов в детальке
   const LAB = {
-    creating: { status: ['clock', 'Оформляем заказ', 'yellow'], text: 'Оплата прошла. Дождитесь подтверждения лаборатории перед визитом' },
+    creating: { status: ['clock', 'Оформляем заказ', 'yellow'], full: true, text: 'Оплата прошла. Дождитесь подтверждения лаборатории перед визитом' },
     waiting: { status: ['check', 'Ожидает сдачи', 'green'], full: true },
     working: { status: ['clock', 'Анализы в работе', 'green'] },
     partial: { status: ['clock', 'Часть результатов готова', 'green'], docs: 2, strong: (o, ready) => `Готово ${ready} из ${o.tests.length} · ещё ${o.tests.length - ready} в работе`, buttons: [RESULTS] },
     ready: { status: ['check', 'Результаты готовы', 'grey'], docs: 3, buttons: [RESULTS, REPEAT_SOFT] },
-    done: { status: ['check', 'Заказ выполнен', 'grey'], text: 'Результаты можно получить в лаборатории', links: ['how', 'support'], buttons: [REPEAT] },
+    done: { status: ['check', 'Заказ выполнен', 'grey'], full: true, text: 'Результаты можно получить в лаборатории', buttons: [REPEAT] },
     incomplete: { status: ['check', 'Заказ выполнен частично', 'grey'], docs: 2, strong: (o, ready) => `Выполнено ${ready} из ${o.tests.length} · вернули ${o.rest(ready)}`, buttons: [RESULTS, REPEAT_SOFT] },
     expired: { status: ['block', 'Срок сдачи истёк', 'grey'], strong: (o) => `Вернули ${o.price} на карту •• 4417`, buttons: [REPEAT] },
     cancelling: { status: ['clock', 'Отменяем заказ', 'yellow'], refund: true },
@@ -200,8 +200,10 @@
     if (returned) card.lines.push({ text: returned, strong: true, coin: true });
     if (refund) card.text = `Вернём ${order.price} на карту •• 4417, когда лаборатория подтвердит отмену`;
     if (full) {
+      const links = state === 'done' ? ['map', 'how'] : [{ hours: office.hours }, 'map'];
+      if (state === 'waiting') links.push('prep');
+      card.place = { ...office, clip: true, links: [...links, 'support'] };
       card.links = null;
-      card.place = { name: office.name, clip: true, address: office.address, links: [{ hours: office.hours }, 'map', 'prep', 'support'] };
     }
     return { ...card, ...rest, source: { type: 'labs', state, who: order, clinic: office, date } };
   };

@@ -71,9 +71,11 @@ import { preparationContent } from './shared/preparation.js';
   const orderPayment = (data) => `<div class="links links--dark">${link('file-lines', 'Детали оплаты', orderSheet('payment', data))}</div>`;
   // У примера с длинными названиями нет настоящих результатов.
   const openForm = (id) => id ? over(`form-${id}`) : act('note', 'Это пример длинных названий, результатов у него нет');
+  const FORMS_TITLE = 'Бланки лаборатории';
   const orderForms = (files) => {
-    const action = files.length === 1 ? openForm(files[0][2]) : orderSheet('forms', files);
-    return `<li><button type="button" class="marker" ${action}>${icon('file-pdf')}<span class="marker-name"><b>Бланки</b></span><span class="marker-count">${files.length} PDF</span>${icon('chevron-20', 'card-chevron')}</button></li>`;
+    const single = files.length === 1;
+    const action = single ? openForm(files[0][2]) : orderSheet('forms', files);
+    return `<li><button type="button" class="marker" ${action}>${icon('file-pdf')}<span class="marker-name"><b>${single ? 'Бланк лаборатории' : FORMS_TITLE}</b></span><span class="marker-count">${files.length} PDF</span>${icon('chevron-20', 'card-chevron')}</button></li>`;
   };
   const markerList = (rows) => `<ul class="markers">${rows.join('')}</ul>`;
 
@@ -354,7 +356,7 @@ import { preparationContent } from './shared/preparation.js';
         ${back ? dotted('Возвращено', back) : ''}
       </div>${button('Понятно', act('close'))}`;
     },
-    forms: (data) => `<h3>Бланки результатов</h3><ul class="files">${JSON.parse(data).map(([name, date, id]) => `<li><button type="button" class="file-open" ${openForm(id)}>${icon('file-pdf')}<span><span class="file-name">${esc(name)}</span><span class="line">${esc(date)}</span></span>${icon('chevron-24', 'card-chevron')}</button></li>`).join('')}</ul>`,
+    forms: (data) => `<h3>${FORMS_TITLE}</h3><ul class="files">${JSON.parse(data).map(([name, date, id]) => `<li><button type="button" class="file-open" ${openForm(id)}>${icon('file-pdf')}<span><span class="file-name">${esc(name)}</span><span class="line">${esc(date)}</span></span>${icon('chevron-24', 'card-chevron')}</button></li>`).join('')}</ul>`,
     prep: (tests) => `<h3>Подготовка к анализам</h3>${preparationContent(JSON.parse(tests), (name) => icon(prepIcons[name]), esc)}${button('Понятно', act('close'))}`,
     outside: () => `<div class="sheet-state"><h3>Вне НаПоправку</h3><p class="what-note">${esc(OUTSIDE_HINT)}</p></div>${button('Понятно', act('close'))}`,
     // Плюс на «Медданных». ТЗ 4574445575: уточняем тип документа, анализ уходит на расшифровку

@@ -68,7 +68,7 @@
     if (i.type === 'confirm') {
       return `<div class="informer"><p class="informer-alert">${icon('warning')}Требуется подтвердить запись</p><div class="informer-question"><p>Вы были на приёме?</p><div><button type="button">Да</button><button type="button">Нет</button></div></div></div>`;
     }
-    const text = i.text || { given: 'За эту запись вам начислены баллы', soon: 'За эту запись вам будут начислены баллы' }[i.type];
+    const text = i.text || { given: 'За эту запись вам уже начислены баллы', soon: 'За эту запись вам будут начислены баллы' }[i.type];
     const points = `<div class="informer-points informer-points--${i.type}"><p>${esc(text)}</p>${coins(i.points)}</div>`;
     if (i.needDocument) {
       return `<div class="informer"><p class="informer-alert informer-alert--round">Добавьте документ для подтверждения записи и получения баллов</p><div class="informer-question">${points}<div><button type="button" class="add-document">Добавить документ</button></div></div></div>`;
@@ -257,7 +257,7 @@
           special('confirmed', 'Горящая цена', (w) => ({ price: discount(w.price, 'hot') })),
           special('confirmed', 'Скидка НаПоправку', (w) => ({ price: discount(w.price, 'brand') })),
           special('unconfirmed', 'Нужно подтвердить визит', { informer: { type: 'confirm' } }),
-          special('visited', 'Баллы за запись, документ не нужен', { informer: { type: 'soon', points: 100 } }),
+          special('visited', 'Баллы за запись, документ не нужен', { informer: { type: 'given', points: 100 } }),
           special('visited', 'Баллы за запись, нужен документ', { docs: 0, informer: { type: 'soon', points: 100, needDocument: true } }),
           special('confirmed', 'Перенос недоступен', { buttons: [AGAIN] }),
         ]],

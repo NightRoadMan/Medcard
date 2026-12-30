@@ -83,7 +83,7 @@
     const showContacts = !outside || recognized;
     const points = {
       confirmed: { type: 'soon', points: 200 }, pending: { type: 'soon', points: 200 }, unconfirmed: { type: 'confirm' },
-      visited: extra.needDocument ? { type: 'soon', points: extra.points || 100, needDocument: true } : { type: 'given', points: extra.points || 200 },
+      visited: extra.needDocument ? { type: 'soon', points: extra.points || 100, needDocument: true } : extra.informer,
     }[state];
     const buttons = outside ? (recognized ? window.CARDS.buttons.OUTSIDE.map(big) : [])
       : state === 'visited' ? [AGAIN, extra.reviewed ? '' : REVIEW] : [AGAIN];
@@ -104,7 +104,7 @@
           buttons.length && `<div class="stack">${buttons.join('')}</div>`,
         ]),
         showContacts && island([contacts(clinic, link({ phone: clinic.phone })), (before || after || recognized) && map(clinic)], 'island--links island--place'),
-        (before || after || outside) && (!extra.needDocument || attached.length > 0) && documents(attached),
+        (before || after || outside) && (!points?.needDocument || attached.length > 0) && documents(attached),
         services(),
         about([['Пациент:', person], ...(outside ? [] : [['Запись:', `от ${say(made)}`], ['ID записи:', number(made, `${who.title}${who.name || ''}`), true]])]),
       ],
@@ -228,7 +228,7 @@
   // Файлов в детальке столько же, сколько показывает скрепка на карточке.
   // extra — отличия экрана, person — полное имя пациента
   const render = (card, person, extra = {}) => {
-    const d = KINDS[card.source.type](card.source, person, { ...extra, docs: card.docs || 0, price: card.price });
+    const d = KINDS[card.source.type](card.source, person, { ...extra, docs: card.docs || 0, price: card.price, informer: card.informer });
     return `${header(d.title, d.date)}${d.body.filter(Boolean).join('')}<div class="home-indicator" aria-hidden="true"></div>`;
   };
 

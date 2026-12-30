@@ -237,13 +237,16 @@
     return `<div class="state-picker" role="group" aria-label="Состояние">${chip('Все', null)}${chips.join('')}</div>`;
   };
 
+  const galleryNote = ({ source }) => source?.type === 'labs' && source.state === 'done'
+    ? '<p class="gallery-note">Не входит в первую версию</p>' : '';
+
   const drawDetails = () => {
     const list = DETAILS.sets[state.details];
     $('.board').innerHTML = `${picker()}
       <section><h2>${TYPES.find(([id]) => id === state.details)[1]}</h2><div class="board-grid">${
         (shown() === null ? list : [list[shown()]]).map(([name, card, extra]) => {
           const who = (extra && extra.who) || C.patients[0].id;
-          return `<figure data-who="${who}"><figcaption>${name}</figcaption><article class="details">${DETAILS.render(card, C.people[who], extra)}</article></figure>`;
+          return `<figure data-who="${who}"><figcaption>${name}${galleryNote(card)}</figcaption><article class="details">${DETAILS.render(card, C.people[who], extra)}</article></figure>`;
         }).join('')
       }</div></section>`;
   };
@@ -251,7 +254,7 @@
   const drawCardGroups = (groups) => {
     const chip = ({ id, title, chip: label = title }) => `<button type="button" data-group="${id}" aria-pressed="${id === (state.group || '')}">${label}</button>`;
     const selected = groups.filter(({ id }) => !state.group || id === state.group);
-    const example = ([name, card]) => `<figure><figcaption><a href="${cardLinks.get(card)}" title="Показать только это состояние">${name}</a></figcaption>${render(card)}</figure>`;
+    const example = ([name, card]) => `<figure><figcaption><a href="${cardLinks.get(card)}" title="Показать только это состояние">${name}</a>${galleryNote(card)}</figcaption>${render(card)}</figure>`;
     const attribute = state.cards === 'visits' ? 'data-clinic' : 'data-labs';
     $('.board').innerHTML = `<div class="state-picker group-picker" role="group" aria-label="Группа карточек">${chip({ id: '', title: 'Все' })}${groups.map(chip).join('')}</div>
         ${selected.map(({ id, title, note, cards }) => `<section ${attribute}="${id}"><h2>${title}</h2><p>${note}</p><div class="board-grid">${cards.map(example).join('')}</div></section>`).join('')}`;
@@ -260,7 +263,7 @@
   const drawCards = () => {
     const groups = cardGroups[state.cards];
     if (shown() === null && groups) return drawCardGroups(groups);
-    const figure = ([name, card]) => `<figure><figcaption>${name}</figcaption>${render(card)}</figure>`;
+    const figure = ([name, card]) => `<figure><figcaption>${name}${galleryNote(card)}</figcaption>${render(card)}</figure>`;
     const section = (title, cards) => `<section><h2>${title}</h2><div class="board-grid">${cards.map(figure).join('')}</div></section>`;
     if (shown() === null) { $('.board').innerHTML = picker() + sets[state.cards].map(([title, cards]) => section(title, cards)).join(''); return; }
     const chosen = names()[shown()];

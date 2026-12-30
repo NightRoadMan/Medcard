@@ -365,7 +365,10 @@ body > .sheet-layer { position: fixed; border-radius: 0; }
 .board .details { border-radius: 32px; overflow: hidden; }
 .board figcaption { margin-bottom: 8px; font-size: 13px; line-height: 18px; color: var(--text-soft); }
 .board > :is([data-clinic], [data-labs]) > h2 { margin-bottom: 4px; }
-.board > :is([data-clinic], [data-labs]) > p { margin-bottom: 16px; font-size: 14px; line-height: 20px; color: var(--text-soft); }
+.board > :is([data-clinic], [data-labs]) > p, .board .gallery-note { font-size: 14px; line-height: 20px; color: var(--text-soft); }
+.board > :is([data-clinic], [data-labs]) > p { margin-bottom: 16px; }
+.board figcaption:has(.gallery-note) { font-weight: 600; }
+.board .gallery-note { margin-top: 4px; font-weight: 400; }
 .board figcaption a { color: inherit; text-decoration: underline; text-decoration-color: #c4c5ca; text-underline-offset: 3px; }
 .board figcaption a:hover { color: var(--brand-text); text-decoration-color: currentColor; }
 
@@ -423,7 +426,7 @@ body > .sheet-layer { position: fixed; border-radius: 0; }
 @media (max-width: 899px) {
   .board--details { padding: 0; }
   .board--details:not(.board--one) .details { min-height: 0; }
-  .board--details > section > h2, .board--one > section > h2, .board--one figure:only-child figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .board--details > section > h2, .board--one > section > h2, .board--one figure:only-child figcaption:not(:has(.gallery-note)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .board--details .board-grid { display: block; }
   .board--details figure + figure { margin-top: 32px; }
   .board--details .details { border-radius: 24px 24px 0 0; }

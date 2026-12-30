@@ -48,7 +48,6 @@
 
   const LINKS = {
     map: ['map', 'Посмотреть на карте'],
-    prep: ['info-20', 'Подготовка к анализам'],
     how: ['info-20', 'Как получить результаты'],
   };
   const link = (l) => {
@@ -57,6 +56,11 @@
     return `<button type="button" class="link">${icon(ic)}<span class="link-text">${esc(text)}${icon('chevron-20')}</span></button>`;
   };
   const links = (list) => `<div class="links">${list.map(link).join('')}</div>`;
+
+  const prep = (tests) => {
+    const action = tests ? ` data-act="sheet" data-arg="prep-${esc(JSON.stringify(tests))}" aria-haspopup="dialog"` : '';
+    return `<button type="button" class="island prep"${action}><img src="./assets/meddata/labs.webp" alt="" width="48" height="48"><span><b>Подготовка к анализам</b><small>Чтобы результаты были точными</small></span>${icon('chevron-24')}</button>`;
+  };
 
   const address = (p) => `<div class="place"><p>${esc(p.address)}</p>${
     p.metro ? `<p class="metro metro--${p.line || 2}"><i></i>${esc(p.metro)}<span>${esc(p.distance)}</span></p>`
@@ -88,6 +92,7 @@
     c.doctor && doctor(c.doctor),
     c.text && `<p class="card-text">${esc(c.text)}</p>`,
     c.place && place(c.place),
+    c.prep && prep(c.tests),
     c.informer && informer(c.informer),
     c.note && `<p class="card-note">${esc(c.note)}</p>`,
     c.searching && `<p class="searching">${icon('loader')}${esc(c.searching)}</p>`,
@@ -186,7 +191,7 @@
   // docs — сколько бланков пришло, по одному на готовый анализ: столько же файлов в детальке
   const LAB = {
     creating: { status: ['clock', 'Оформляем заказ', 'yellow'], full: true, text: 'Оплата прошла. Дождитесь подтверждения лаборатории перед визитом' },
-    waiting: { status: ['check', 'Ожидает сдачи', 'green'], full: true },
+    waiting: { status: ['check', 'Ожидает сдачи', 'green'], full: true, prep: true },
     working: { status: ['clock', 'Анализы в работе', 'green'], strong: resultsBy },
     partial: { status: ['clock', 'Часть результатов готова', 'green'], docs: 2, strong: (o, ready) => `Готово ${ready} из ${o.tests.length} · ещё ${o.tests.length - ready} в работе`, buttons: [RESULTS] },
     ready: { status: ['check', 'Результаты готовы', 'grey'], docs: 3, buttons: [RESULTS, REPEAT_SOFT] },
@@ -208,7 +213,7 @@
     if (returned) card.lines.push({ text: returned, strong: true, coin: true });
     if (refund) card.text = `Вернём ${order.price} на карту •• 4417, когда лаборатория подтвердит отмену`;
     if (full) {
-      const links = state === 'waiting' ? [{ hours: office.hours }, 'map', 'prep'] : ['map'];
+      const links = state === 'waiting' ? [{ hours: office.hours }, 'map'] : ['map'];
       if (state === 'done') links.push('how');
       card.place = { ...office, clip: true, links };
     }
@@ -385,5 +390,5 @@
     return catalogue;
   };
 
-  window.CARDS = { render, fit, icon, parts: { esc, status, price, doctor, address, link, informer, button }, states: { VISIT, REQUEST, TELEMED, LAB }, visit, request, telemed, lab, sets, buttons: { AGAIN, REVIEW, OUTSIDE } };
+  window.CARDS = { render, fit, icon, parts: { esc, status, price, doctor, address, link, prep, informer, button }, states: { VISIT, REQUEST, TELEMED, LAB }, visit, request, telemed, lab, sets, buttons: { AGAIN, REVIEW, OUTSIDE } };
 })();

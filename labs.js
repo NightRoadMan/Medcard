@@ -1,5 +1,7 @@
 // Раздел «Анализы»: список показателей, биомаркер, чат с ИИ-врачом, ввод вручную и нижние шторки.
 // Экраны открываются поверх прототипа. Адресом, историей и выбранным пациентом управляет app.js, он передаёт себя в connect().
+import { preparationContent } from './shared/preparation.js';
+
 (() => {
   const D = window.LABDATA;
   const C = window.CONTENT;
@@ -321,7 +323,9 @@
   const chips = (list, chosen, name) => `<div class="chips" role="group" aria-label="Пациент">${list.map((p) => `<button type="button" aria-pressed="${p.id === chosen}" ${act(name, p.id)}>${window.PATIENT.chip(p)}</button>`).join('')}</div>`;
   const field = (id, label, attrs, unit = '') => `<label class="field" for="${id}"><span>${label}</span><input id="${id}" name="${id}" placeholder=" " ${attrs}>${/type="date"/.test(attrs) ? icon('calendar') : ''}${unit ? `<em>${esc(unit)}</em>` : ''}</label>`;
   const submit = (label) => `<button type="submit" class="button button--large"><span class="button-label">${label}</span></button>`;
+  const prepIcons = { clock: 'clock-20', calendar: 'calendar', check: 'check-24', clipboard: 'file-20', vial: 'flask', info: 'info-16' };
   const SHEETS = {
+    prep: (tests) => `<h3>Подготовка к анализам</h3>${preparationContent(JSON.parse(tests), (name) => icon(prepIcons[name]), esc)}${button('Понятно', act('close'))}`,
     outside: () => `<div class="sheet-state"><h3>Вне НаПоправку</h3><p class="what-note">${esc(OUTSIDE_HINT)}</p></div>${button('Понятно', act('close'))}`,
     // Плюс на «Медданных». ТЗ 4574445575: уточняем тип документа, анализ уходит на расшифровку
     document: () => {
@@ -584,7 +588,7 @@
 
   const ACTS = {
     note: (text) => { if (sheet) ACTS.close(); toast(text); },
-    close: () => { const hint = sheet?.[0] === 'outside'; closeSheet(); if (!hint) app.draw(); },
+    close: () => { const hint = ['outside', 'prep'].includes(sheet?.[0]); closeSheet(); if (!hint) app.draw(); },
     sheet: (arg) => { const [name, rest] = parse(arg); remember(); const inside = !!sheet; if (inside) before.push(sheet); sheet = [name, rest]; drawSheet(inside ? 'swap' : 'open'); },
     // «Назад» в шторке возвращает прежнее содержимое и фокус на строку, с которой ушли
     previous: () => { const from = sheet; sheet = before.pop(); drawSheet('swap'); const b = $(`.sheet [data-act="sheet"][data-arg="${CSS.escape(from.filter(Boolean).join('-'))}"]`); if (b) b.focus({ preventScroll: true }); },
@@ -681,7 +685,7 @@
     if (!b) return;
     $('#toast').classList.remove('is-on');
     ACTS[b.dataset.act](b.dataset.arg);
-    if (b.matches('.status-info')) opener = b;
+    if (b.matches('.status-info, .prep')) opener = b;
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && sheet) ACTS.close();

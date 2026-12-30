@@ -281,10 +281,12 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .service-price { padding: 4px 8px; border-radius: 16px; font-size: 13px; font-weight: 600; line-height: 16px; color: var(--brand-text); background: var(--brand-tint); }
 
 .prep { flex-direction: row; align-items: center; padding: 16px; }
+.card > .prep { border-radius: 16px; background: var(--canvas); }
 .prep img { border-radius: 19px; }
 .prep span { flex: 1; min-width: 0; }
 .prep b { display: block; font-size: 16px; font-weight: 600; line-height: 20px; }
 .prep small { display: block; margin-top: 4px; font-size: 12px; font-weight: 500; line-height: 18px; color: var(--text-light); }
+.card > .prep small { color: var(--text-soft); }
 .consent { padding: 16px 16px 8px; border-radius: 16px; background: var(--canvas); }
 .consent .link { margin-top: 4px; }
 .consent .link > .icon { color: var(--text-soft); }

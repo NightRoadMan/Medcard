@@ -191,6 +191,14 @@
 .sheet-state { display: flex; flex-direction: column; padding-top: 16px; }
 .sheet-state > .icon, .sheet-state > img { align-self: center; margin-bottom: 16px; }
 .sheet-state > .icon { width: 64px; height: 64px; }
+.sheet .preparation-content { display: grid; gap: 20px; overflow-y: auto; overscroll-behavior: contain; }
+.sheet .preparation-row, .sheet .preparation-note { display: flex; align-items: flex-start; gap: 8px; overflow-wrap: anywhere; }
+.sheet .preparation-row > .icon { width: 20px; height: 20px; color: var(--brand-text); }
+.sheet .preparation-row h3 { font-size: 16px; font-weight: 600; line-height: 20px; }
+.sheet .preparation-row p { margin-top: 4px; color: var(--text-soft); }
+.sheet .preparation-row ul { display: grid; gap: 12px; margin: 8px 0 0; padding: 0; list-style: none; }
+.sheet .preparation-note { padding: 16px; background: var(--canvas); box-shadow: none; }
+.sheet .preparation-note > .icon { margin-top: 2px; color: var(--warning); }
 .sheet .icon:is(.job-spin, .job-warn), .sheet .link > .icon:first-child { color: var(--sheet-icon); }
 .menu-row { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 57px; padding: 6px 0 7px; }
 .sheet hr { height: 1px; margin: -1px 0 0; border: 0; background: var(--border); }

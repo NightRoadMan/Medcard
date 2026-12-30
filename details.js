@@ -1,7 +1,7 @@
 // Детальки. render() рисует экран по карточке: у неё в source лежит, из какой записи она собрана.
 (() => {
   const { icon, parts, states } = window.CARDS;
-  const { esc, status, price, doctor, address, link, informer, button } = parts;
+  const { esc, status, price, doctor, address, link, prep, informer, button } = parts;
   const C = window.CONTENT;
   const D = window.LABDATA;
   const CARD = 'на карту •• 4417';
@@ -216,7 +216,7 @@
           S.again && REORDER,
         ], S.again ? '' : 'island--links'),
         done.length && island([askAi(`order-${order.rec}`, done.length > 1)]),
-        before && `<button type="button" class="island prep"><img src="./assets/meddata/labs.webp" alt="" width="48" height="48"><span><b>Подготовка к анализам</b><small>Чтобы результаты были точными</small></span>${icon('chevron-24')}</button>`,
+        before && prep(def.prep && order.tests.map(([name]) => name)),
         ...(before ? [place, composition] : [composition, results.length && forms(results), place]),
         about([['Пациент:', extra.person || person], ['Заказ:', `от ${say(made)}`], ['ID заказа:', number(made), true]]),
       ],

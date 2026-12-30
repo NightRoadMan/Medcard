@@ -207,7 +207,7 @@ html:has(.sheet .totals, .sheet .files, .sheet .upload-patients) { overflow: hid
 .menu-row span { flex: 1; min-width: 0; }
 .menu-row b { display: block; font-size: 16px; font-weight: 600; line-height: 20px; }
 .menu-row small { display: block; margin-top: 8px; font-size: 14px; font-weight: 500; line-height: 16px; color: var(--text-light); }
-.upload-patients { display: flex; flex-direction: column; gap: 24px; overflow-y: auto; overscroll-behavior: contain; }
+.upload-patients { display: flex; flex-direction: column; gap: 16px; overflow-y: auto; overscroll-behavior: contain; }
 .upload-patients label { display: flex; flex: none; align-items: center; gap: 16px; padding: 11px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; }
 .upload-patients label:has(:checked) { padding: 10px; border: 2px solid var(--brand); }
 .upload-patients img { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--canvas); }

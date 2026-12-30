@@ -9,12 +9,13 @@
   const SCREENS = [['all', 'Все записи'], ['clinic', 'В клинику'], ['labs', 'Анализы'], ['online', 'Онлайн-консультации'], ['data', 'Медданные']];
   const TYPES = [['visits', 'Очные записи'], ['requests', 'Заявки'], ['telemed', 'Онлайн-консультации'], ['labs', 'Анализы']];
   const FILTERS = [['clinic', 'В клинику', 'service'], ['labs', 'Анализы', 'flask'], ['online', 'Онлайн-консультации', 'chat-filter']];
+  const orderedFilters = (ids) => FILTERS.map(([id]) => id).filter((id) => ids.includes(id));
   const DETAILS = window.DETAILS;
   const PATIENT = window.PATIENT;
   const LABS = window.LABS;
   const VIEWS = { phone: SCREENS, cards: [['visits', 'Запись в клинику'], ...TYPES.slice(2)], details: TYPES };
 
-  // Адрес хранит вид, экран и вариант Медкарты: #phone/labs, #phone/data/2, #cards/telemed.
+  // Адрес хранит вид, экран и вариант Медкарты: #phone/clinic+labs, #phone/data/2, #cards/telemed.
   // Две и больше медкарт — хвост m: #phone/all/m3, #phone/data/2/m2.
   // Лента по датам — dates: #phone/all/dates. Выбранный пациент стоит последним: #phone/all/m3/misha.
   // Экран поверх раздела — четвёртая часть: #phone/all/1/2 (деталька второй карточки ленты), #phone/data/1/patient («О пациенте»),
@@ -26,17 +27,18 @@
     const [view, option, third, over] = parts.filter((p) => p !== count && p !== who && p !== 'dates' && p !== 'clip-arrow');
     const v = Object.hasOwn(VIEWS, view) ? view : 'phone';
     const options = v === 'cards' ? TYPES : VIEWS[v];
-    return { view: v, id: options.some(([id]) => id === option) ? option : options[0][0], third, over, count: count ? Number(count[1]) : 1, dates: parts.includes('dates'), who: who || null };
+    const id = v === 'phone' ? option || 'all' : options.find(([key]) => key === option)?.[0] || options[0][0];
+    return { view: v, id, third, over, count: count ? Number(count[1]) : 1, dates: parts.includes('dates'), who: who || null };
   };
 
-  const state = { view: 'phone', variant: '1', count: 1, section: 'feed', cards: 'visits', group: null, filter: null, patient: null, details: 'visits', shown: { cards: null, details: null }, over: null, dates: false };
-  const screenId = () => (state.section === 'data' ? 'data' : state.filter || 'all');
+  const state = { view: 'phone', variant: '1', count: 1, section: 'feed', cards: 'visits', group: null, filters: [], patient: null, details: 'visits', shown: { cards: null, details: null }, over: null, dates: false };
+  const screenId = () => (state.section === 'data' ? 'data' : state.filters.join('+') || 'all');
   const option = () => (state.view === 'phone' ? screenId() : state[state.view]);
   const choose = (id) => {
     if (state.view === 'cards') state.group = null;
     if (state.view !== 'phone') { state[state.view] = id; state.shown[state.view] = null; }
     else if (id === 'data') state.section = 'data';
-    else Object.assign(state, { section: 'feed', filter: id === 'all' ? null : id, patient: null });
+    else Object.assign(state, { section: 'feed', filters: orderedFilters(id.split('+')), patient: null });
   };
 
   // Первая медкарта — своя. Записи к врачам тех, чьей медкарты нет, считаем своими.
@@ -112,7 +114,7 @@
       $('.options-list', box).innerHTML = VIEWS[state.view].map(([id, name]) => `<label><input type="radio" name="option" value="${id}"><span>${name}</span></label>`).join('');
     }
     const selected = state.view === 'cards' && option() === 'requests' ? 'visits' : option();
-    $(`#options input[value="${selected}"]`).checked = true;
+    box.querySelectorAll('input').forEach((input) => { input.checked = input.value === selected; });
   };
 
   const drawSections = () => {
@@ -148,12 +150,27 @@
   };
 
   const drawFilters = (row) => {
-    $('.filters-row', row).innerHTML = FILTERS.map(([id, name, ic]) => {
-      const on = state.filter === id;
-      return `<button type="button" class="filter" data-filter="${id}" aria-pressed="${on}">${icon(ic)}${name}${on ? icon('close', 'filter-close') : ''}</button>`;
-    }).join('') + `<button type="button" class="filter">${icon('filter')}Фильтры${icon('caret', 'filter-caret')}</button>`;
-    const on = $('.filter[aria-pressed="true"]', row);
-    row.scrollLeft = on && on.offsetLeft + on.offsetWidth > row.clientWidth - 16 ? on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2 : 0;
+    const list = $('.filters-row', row);
+    if (!list.childElementCount) {
+      list.innerHTML = FILTERS.map(([id, name, ic]) =>
+        `<button type="button" class="filter" data-filter="${id}">${icon(ic)}${name}${icon('close', 'filter-close')}</button>`
+      ).join('') + `<button type="button" class="filter">${icon('filter')}Фильтры${icon('caret', 'filter-caret')}</button>`;
+    }
+    let changed = false;
+    list.querySelectorAll('[data-filter]').forEach((b) => {
+      const on = state.filters.includes(b.dataset.filter);
+      if (b.getAttribute('aria-pressed') === String(on)) return;
+      changed = true;
+      b.setAttribute('aria-pressed', on);
+      $('.filter-close', b).toggleAttribute('hidden', !on);
+    });
+    if (!changed) return;
+    // При снятии фильтра оставляем в поле зрения нажатый чип, при выборе из панели — активный.
+    const target = $('[data-filter]:focus', row) || $('[aria-pressed="true"]', row);
+    if (!target) return;
+    const left = target.offsetLeft, right = left + target.offsetWidth;
+    if (left < row.scrollLeft) row.scrollLeft = left - 16;
+    else if (right > row.scrollLeft + row.clientWidth) row.scrollLeft = right - row.clientWidth + 16;
   };
 
   // «28 декабря, 18:30» или «Заказ от 23 декабря 2026» — день для заголовка и остаток для карточки. Без даты консультация идёт сейчас
@@ -191,7 +208,7 @@
   };
 
   const drawFeed = (box) => {
-    const items = feed.filter((item) => inFeed(item) && (!state.filter || item[1] === state.filter) && (!state.patient || owner(item[2]) === state.patient));
+    const items = feed.filter((item) => inFeed(item) && (!state.filters.length || state.filters.includes(item[1])) && (!state.patient || owner(item[2]) === state.patient));
     box.innerHTML = (state.dates ? drawByDates : drawAsList)(items) || '<p class="feed-empty">Таких записей нет</p>';
   };
 
@@ -409,7 +426,13 @@
 
   $('.filters').addEventListener('click', (e) => {
     const b = e.target.closest('[data-filter]');
-    if (b) { state.filter = state.filter === b.dataset.filter ? null : b.dataset.filter; draw(); }
+    if (!b) return;
+    const id = b.dataset.filter;
+    state.filters = state.filters.includes(id)
+      ? state.filters.filter((type) => type !== id)
+      : orderedFilters([...state.filters, id]);
+    b.focus({ preventScroll: true });
+    draw();
   });
   $('.patients').addEventListener('click', (e) => {
     const b = e.target.closest('[data-patient]');

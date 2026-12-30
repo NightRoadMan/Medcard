@@ -117,7 +117,7 @@
     processing: { status: ['clock', 'В процессе обработки', 'yellow'], comment: 'Статус обновляется в течение суток после звонка клиники', full: true, price: true },
     noAnswer: { status: ['block', 'Недозвон', 'red'], comment: 'Клиника не дозвонилась. Для подтверждения записи перезвоните в клинику', phone: true },
     failed: { status: ['block', 'Запись не состоялась', 'red'], comment: 'По телефону записаться не получилось' },
-    self: { status: ['phone', 'Пациент дозвонился самостоятельно', 'grey'] },
+    self: { status: ['phone', 'Вы дозвонились сами', 'grey'] },
     moved: { status: ['clock', 'Перенос обратного звонка', 'grey'] },
   };
 
@@ -221,7 +221,7 @@
 
     const requestNames = {
       sent: 'Заявка отправлена', calling: 'Клиника дозванивается', processing: 'В процессе обработки', noAnswer: 'Недозвон',
-      failed: 'Запись не состоялась', self: 'Пациент дозвонился сам', moved: 'Перенос обратного звонка',
+      failed: 'Запись не состоялась', self: 'Вы дозвонились сами', moved: 'Перенос обратного звонка',
     };
     const requests = (who) => Object.entries(requestNames).map(([s, name]) => [name, request(s, who(), clinic(), future())]);
 

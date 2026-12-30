@@ -50,7 +50,6 @@
     map: ['map', 'Посмотреть на карте'],
     prep: ['info-20', 'Подготовка к анализам'],
     how: ['info-20', 'Как получить результаты'],
-    support: ['chat-20', 'Поддержка'],
   };
   const link = (l) => {
     if (l.phone) return `<button type="button" class="link">${icon('phone-20')}<span class="link-phone">${esc(l.phone)}${icon('dot-small')}<span class="link-text">Позвонить${icon('chevron-20')}</span></span></button>`;
@@ -194,7 +193,7 @@
     const { full, strong: strongDef, refund, ...base } = LAB[state];
     const { strong: strongExtra, returned, ...rest } = extra;
     const strong = strongExtra !== undefined ? strongExtra : strongDef && strongDef(order, extra.docs || base.docs);
-    const card = { links: ['support'], ...base, title: order.title, tests: order.tests.map(([name]) => name), date: `Заказ от ${date}`, price: { now: order.price }, lines: [] };
+    const card = { ...base, title: order.title, tests: order.tests.map(([name]) => name), date: `Заказ от ${date}`, price: { now: order.price }, lines: [] };
     if (!full) card.lines.push({ text: office.name, clip: true });
     if (strong) card.lines.push({ text: strong, strong: true });
     if (returned) card.lines.push({ text: returned, strong: true, coin: true });
@@ -202,8 +201,7 @@
     if (full) {
       const links = state === 'done' ? ['map', 'how'] : [{ hours: office.hours }, 'map'];
       if (state === 'waiting') links.push('prep');
-      card.place = { ...office, clip: true, links: [...links, 'support'] };
-      card.links = null;
+      card.place = { ...office, clip: true, links };
     }
     return { ...card, ...rest, source: { type: 'labs', state, who: order, clinic: office, date } };
   };

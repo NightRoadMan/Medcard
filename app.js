@@ -315,7 +315,7 @@
     suppressClick = false;
     if (state.view !== 'phone' || state.variant !== '2' || state.over || scroll.inert || swipe || !e.isPrimary || e.button !== 0) return;
     // У чипов пациентов и фильтров своя горизонтальная прокрутка.
-    if (!e.target.closest('.feed, .data, .sections') || e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (!e.target.closest('.feed, .data, .sections') || e.target.closest('.status-info, input, textarea, select, [contenteditable]')) return;
     const fromFeed = state.section === 'feed';
     swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, start: e.timeStamp, width: scroll.clientWidth,
       to: fromFeed ? 'data' : 'feed', dir: fromFeed ? -1 : 1, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches };

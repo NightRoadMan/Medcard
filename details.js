@@ -75,16 +75,18 @@
   const doctorOpen = (who) => `<button type="button" class="doctor-open">${doctor({ photo: who.photo, name: who.name })}${icon('chevron-24', 'card-chevron')}</button>`;
 
   // ——— Очная запись ———
-  const visits = ({ state, who, clinic, date }, person, extra) => {
+  const visits = ({ state, who, clinic, date, recognized }, person, extra) => {
     const def = states.VISIT[state];
     const before = state === 'confirmed' || state === 'pending';
     const after = state === 'visited' || state === 'unconfirmed';
     const outside = state === 'outside';
+    const showContacts = !outside || recognized;
     const points = {
       confirmed: { type: 'soon', points: 200 }, pending: { type: 'soon', points: 200 }, unconfirmed: { type: 'confirm' },
       visited: extra.needDocument ? { type: 'soon', points: 100, needDocument: true } : { type: 'given', points: extra.points || 200 },
     }[state];
-    const buttons = state === 'visited' ? [AGAIN, extra.reviewed ? '' : REVIEW] : [AGAIN];
+    const buttons = outside ? (recognized ? window.CARDS.buttons.OUTSIDE.map(big) : [])
+      : state === 'visited' ? [AGAIN, extra.reviewed ? '' : REVIEW] : [AGAIN];
     if (state === 'confirmed') buttons.unshift(MOVE);
     const made = created(date);
     const visitDay = parse(date);
@@ -94,14 +96,14 @@
       title: 'Детали записи', date: def.hideDate ? null : date,
       body: [
         island([
-          head(def.status, who.title, def.price && extra.price, outside ? `<p class="what-note head-note">${esc(clinic.name)}</p>` : ''),
+          head(def.status, who.title, def.price && extra.price, !showContacts ? `<p class="what-note head-note">${esc(clinic.name)}</p>` : ''),
           state === 'error' && what('Клиника не приняла запись', 'Приезжать не нужно. Выберите другое время или позвоните в клинику'),
           who.name && doctorOpen(who),
           def.price && promo(extra.price),
           points && informer(points),
-          !outside && `<div class="stack">${buttons.join('')}</div>`,
+          buttons.length && `<div class="stack">${buttons.join('')}</div>`,
         ]),
-        !outside && island([contacts(clinic, link({ phone: clinic.phone })), (before || after) && map(clinic)], 'island--links island--place'),
+        showContacts && island([contacts(clinic, link({ phone: clinic.phone })), (before || after || recognized) && map(clinic)], 'island--links island--place'),
         (before || after || outside) && documents(attached),
         services(),
         about([['Пациент:', person], ...(outside ? [] : [['Запись:', `от ${say(made)}`], ['ID записи:', number(made, `${who.title}${who.name || ''}`), true]])]),

@@ -39,6 +39,8 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .card-chevron { color: var(--text-light); }
 .status, .docs { display: flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 16px; font-size: 13px; font-weight: 600; line-height: 16px; white-space: nowrap; background: var(--canvas); }
 .docs .icon { color: var(--text-soft); }
+.status-with-info { display: flex; align-items: center; min-width: 0; }
+.status-info { display: grid; place-items: center; flex: none; width: 36px; height: 40px; margin: -8px -4px; border-radius: 50%; color: var(--text-soft); }
 .status--green { color: #4e9b4d; background: #f2fbf1; }
 .status--yellow { color: #cc9200; background: #fff9e9; }
 .status--red { color: #cc4d4d; background: #ffebeb; }
@@ -343,6 +345,7 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 
 /* ——— Оболочка прототипа ——— */
 [data-view="phone"] .board, body:not([data-view="phone"]) .stage, body:not([data-view="phone"]) :is(#variants, #count, #grouping), [data-section="data"] #grouping { display: none; }
+body > .sheet-layer { position: fixed; border-radius: 0; }
 .screen-scroll:has(> .details:not([hidden])) > :not(.details), .screen:has(.details:not([hidden])) .tabbar { display: none; }
 .panel h1 { font-size: 22px; font-weight: 700; line-height: 28px; }
 .options { min-width: 0; }

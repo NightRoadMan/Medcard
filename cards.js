@@ -7,7 +7,10 @@
   };
 
   // ——— Части карточки ———
-  const status = ([ic, text, tone]) => `<span class="status status--${tone}">${ic ? icon(ic) : ''}${esc(text)}</span>`;
+  const status = ([ic, text, tone, hint]) => {
+    const badge = `<span class="status status--${tone}">${ic ? icon(ic) : ''}${esc(text)}</span>`;
+    return hint ? `<span class="status-with-info">${badge}<button type="button" class="status-info" data-act="sheet" data-arg="${hint}" aria-label="Что значит «${esc(text)}»?" aria-haspopup="dialog">${icon('info-16')}</button></span>` : badge;
+  };
 
   const state = (c) => `<div class="card-state">${status(c.status)}<span class="card-marks">${
     c.docs ? `<span class="docs" aria-label="Документов: ${c.docs}">${icon('paperclip')}${c.docs}</span>` : ''
@@ -93,6 +96,7 @@
   const AGAIN = { label: 'Записаться ещё раз', points: 100 };
   const MOVE = { label: 'Перенести запись', kind: 'text', icon: 'calendar-move' };
   const REVIEW = { label: 'Оставить отзыв', points: 50, kind: 'secondary' };
+  const OUTSIDE = [AGAIN, { ...REVIEW, points: 0 }];
 
   const VISIT = {
     confirmed: { status: ['check', 'Запись подтверждена', 'green'], full: true, price: true, buttons: [MOVE, AGAIN] },
@@ -103,7 +107,7 @@
     error: { status: ['block', 'Ошибка записи', 'red'], buttons: [AGAIN] },
     missed: { status: ['block', 'Пациент не был на приёме', 'grey'], buttons: [AGAIN] },
     moderated: { status: ['block', 'Отменена модератором', 'red'], buttons: [AGAIN] },
-    outside: { status: [null, 'Вне НаПоправку', 'grey'], docs: 2 },
+    outside: { status: [null, 'Вне НаПоправку', 'grey', 'outside'], docs: 2 },
   };
   const REQUEST = {
     sent: { status: ['send', 'Заявка отправлена', 'teal'], comment: 'Клиника перезвонит, чтобы подтвердить время', full: true, price: true },
@@ -127,7 +131,11 @@
     return { ...card, ...extra };
   };
   // source — из чего собрана карточка: по нему же собирается деталька
-  const visit = (state, who, clinic, date, extra) => ({ ...booking(VISIT[state], who, clinic, date, extra), source: { type: 'visits', state, who, clinic, date } });
+  const visit = (state, who, clinic, date, { recognized, ...extra } = {}) => {
+    const card = booking(VISIT[state], who, clinic, date, extra);
+    if (state === 'outside' && recognized) card.buttons = OUTSIDE;
+    return { ...card, source: { type: 'visits', state, who, clinic, date, recognized } };
+  };
   const request = (state, who, clinic, date, extra) => ({
     ...booking(
       { ...REQUEST[state], buttons: [AGAIN] }, who, clinic, date,
@@ -236,14 +244,14 @@
 
     return {
       visits: [
-        ['С врачом', visits(doc)],
-        ['Услуга без врача', [...visits(srv), ['Вне НаПоправку', visit('outside', srv(), clinic(), past())]]],
+        ['С врачом', [...visits(doc), ['Вне НаПоправку', C.outsideDoctor(visit)]]],
+        ['Услуга без врача', [...visits(srv), ['Вне НаПоправку', visit('outside', srv(), clinic(), past(), { recognized: true })]]],
         ['Частные случаи', [
           special('visited', 'Списаны баллы, нужен документ', (w) => ({ ...paid(w), docs: 0, informer: { type: 'soon', points: 100, needDocument: true }, addDocument: true })),
           special('visited', 'Списаны баллы, документ добавлен', (w) => ({ ...paid(w), docs: 1 })),
           special('visited', 'Отзыв уже оставлен', (w) => ({ ...paid(w), docs: 1, buttons: [AGAIN] })),
           special('confirmed', 'Нет даты приёма', { date: 'Дата не указана' }),
-          ['Вне НаПоправку, клиника не указана', visit('outside', srv(), clinic(), C.outsideDate, { sub: null, docs: 3 })],
+          ['Вне НаПоправку, клиника не указана', visit('outside', srv(), clinic(), C.outsideDate, { recognized: false, sub: null, docs: 3 })],
           special('confirmed', 'Горящая цена', (w) => ({ price: discount(w.price, 'hot') })),
           special('confirmed', 'Скидка НаПоправку', (w) => ({ price: discount(w.price, 'brand') })),
           special('unconfirmed', 'Нужно подтвердить визит', { informer: { type: 'confirm' } }),
@@ -288,5 +296,5 @@
     };
   };
 
-  window.CARDS = { render, fit, icon, parts: { esc, status, price, doctor, link, informer, button }, states: { VISIT, REQUEST, TELEMED, LAB }, visit, request, telemed, lab, sets, buttons: { AGAIN, REVIEW } };
+  window.CARDS = { render, fit, icon, parts: { esc, status, price, doctor, link, informer, button }, states: { VISIT, REQUEST, TELEMED, LAB }, visit, request, telemed, lab, sets, buttons: { AGAIN, REVIEW, OUTSIDE } };
 })();

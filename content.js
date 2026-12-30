@@ -107,6 +107,9 @@
   ];
 
   const at = (list, name) => list.find((x) => x.name.includes(name) || (x.title && x.title.includes(name)));
+  const outsideDoctor = (visit) => visit('outside', at(doctors, 'Лебедева'), at(clinics, 'Модерн'), '5 ноября', { recognized: true });
+  // Название клиники может быть в документе, даже если её не удалось связать с каталогом.
+  const outsideService = (visit) => visit('outside', services[0], at(clinics, 'Невская'), '3 ноября', { recognized: false });
 
   window.CONTENT = {
     rub, doctors, telemed, clinics, services, labs, orders,
@@ -118,7 +121,7 @@
     fresh: '23 декабря 2026',
     deadline: 'До 31 декабря · осталось 5 дней',
     lastDayOrder: '18 декабря 2026',
-    outsideDate: '5 ноября',
+    outsideDate: '5 ноября', outsideDoctor,
     slot: '28 декабря, 18:00–19:00',
     online: '25 декабря, 10:00', onlineNow: '26 декабря, 10:00',
     discount,
@@ -179,7 +182,8 @@
           ['Пациент не был на приёме', visit('missed', d('Тихонова'), c('Меридиан'), '8 декабря, 11:00')],
           ['Отменена модератором', visit('moderated', d('Руднев'), c('Модерн'), '12 марта 2025, 10:30')],
           ['Услуга без врача', visit('confirmed', services[3], c('Меридиан'), '30 декабря, 10:30', { price: discount(services[3].price, 'points') })],
-          ['Вне НаПоправку', visit('outside', services[0], c('Невская'), '3 ноября')],
+          ['Вне НаПоправку, клиника не распознана', outsideService(visit)],
+          ['Вне НаПоправку, врач распознан', outsideDoctor(visit)],
         ],
         requests: [
           ['Заявка отправлена', request('sent', d('Орлова'), c('Модерн'), '30 декабря, 16:00')],
@@ -231,6 +235,8 @@
       ['past', 'labs', 'alexandra', booked(lab, 'ready', 'dec')],
       ['past', 'clinic', 'elena', visit('visited', { title: 'МРТ коленного сустава', price: '5 200 ₽' }, at(clinics, 'Остров'), '4 декабря, 20:15', { buttons: [buttons.AGAIN] })],
       ['past', 'online', 'alexandra', online('done', at(telemed, 'Жукова'), '28 ноября, 18:45')],
+      ['past', 'clinic', 'alexandra', outsideDoctor(visit)],
+      ['past', 'clinic', 'alexandra', outsideService(visit)],
       ...['aug', 'may', 'feb', 'old'].map((rec) => ['past', 'labs', 'alexandra', booked(lab, 'ready', rec)]),
     ],
   };

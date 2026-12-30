@@ -316,11 +316,13 @@
     if (typed) $('#message').focus({ preventScroll: true });
   };
   // ——— Нижние шторки ———
+  const OUTSIDE_HINT = 'Эту запись вы сделали не через НаПоправку. Мы не видим её статус и не можем перенести или отменить её';
   const menuRow = (ic, title, note, a) => `<button type="button" class="menu-row" ${a}>${icon(ic)}<span><b>${esc(title)}</b>${note ? `<small>${esc(note)}</small>` : ''}</span>${icon('chevron-24', 'card-chevron')}</button>`;
   const chips = (list, chosen, name) => `<div class="chips" role="group" aria-label="Пациент">${list.map((p) => `<button type="button" aria-pressed="${p.id === chosen}" ${act(name, p.id)}>${window.PATIENT.chip(p)}</button>`).join('')}</div>`;
   const field = (id, label, attrs, unit = '') => `<label class="field" for="${id}"><span>${label}</span><input id="${id}" name="${id}" placeholder=" " ${attrs}>${/type="date"/.test(attrs) ? icon('calendar') : ''}${unit ? `<em>${esc(unit)}</em>` : ''}</label>`;
   const submit = (label) => `<button type="submit" class="button button--large"><span class="button-label">${label}</span></button>`;
   const SHEETS = {
+    outside: () => `<div class="sheet-state"><h3>Вне НаПоправку</h3><p class="what-note">${esc(OUTSIDE_HINT)}</p></div>${button('Понятно', act('close'))}`,
     // Плюс на «Медданных». ТЗ 4574445575: уточняем тип документа, анализ уходит на расшифровку
     document: () => {
       const other = (ic, title, note, place) => menuRow(ic, title, note, act('note', `Здесь откроется выбор файла. Документ сохраним в «${place}»`));
@@ -418,6 +420,9 @@
   // open — шторка выезжает, swap — та же шторка меняет содержимое, still — перерисовка без анимации
   const drawSheet = (mode = 'open') => {
     const box = $('#sheet');
+    // В галерее карточек и деталек сам телефон скрыт.
+    const host = sheet && !app.phone() ? document.body : $('.screen');
+    if (box.parentNode !== host) host.append(box);
     box.hidden = !sheet;
     $('.screen-scroll').inert = $('.fab').inert = $('.tabbar').inert = !!sheet;
     if (!sheet) { box.innerHTML = ''; return; }
@@ -452,7 +457,7 @@
     sheet = null; before = []; drawSheet();
     setTimeout(() => {
       if (sheet || document.activeElement !== document.body) return;
-      const el = $(opener) || $('.stage .back');
+      const el = (typeof opener === 'string' ? $(opener) : opener) || $('.stage .back');
       if (el) el.focus({ preventScroll: true });
     });
   };
@@ -579,7 +584,7 @@
 
   const ACTS = {
     note: (text) => { if (sheet) ACTS.close(); toast(text); },
-    close: () => { closeSheet(); app.draw(); },
+    close: () => { const hint = sheet?.[0] === 'outside'; closeSheet(); if (!hint) app.draw(); },
     sheet: (arg) => { const [name, rest] = parse(arg); remember(); const inside = !!sheet; if (inside) before.push(sheet); sheet = [name, rest]; drawSheet(inside ? 'swap' : 'open'); },
     // «Назад» в шторке возвращает прежнее содержимое и фокус на строку, с которой ушли
     previous: () => { const from = sheet; sheet = before.pop(); drawSheet('swap'); const b = $(`.sheet [data-act="sheet"][data-arg="${CSS.escape(from.filter(Boolean).join('-'))}"]`); if (b) b.focus({ preventScroll: true }); },
@@ -676,6 +681,7 @@
     if (!b) return;
     $('#toast').classList.remove('is-on');
     ACTS[b.dataset.act](b.dataset.arg);
+    if (b.matches('.status-info')) opener = b;
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && sheet) ACTS.close();

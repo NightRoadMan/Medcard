@@ -218,6 +218,7 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .details-head .statusbar { height: 48px; margin: 0 16px; }
 .toolbar { position: relative; height: 54px; padding: 0 68px; text-align: center; }
 .toolbar h2 { padding-top: 2px; font-size: 16px; font-weight: 600; line-height: 20px; }
+.toolbar > div > h2:only-child { padding-top: 12px; }
 .toolbar p { margin-top: 4px; font-size: 14px; font-weight: 500; line-height: 16px; color: var(--text-light); }
 .back { position: absolute; left: 16px; top: 0; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(#eeeff0, #f6f7f8 45%, #fdfdfd); box-shadow: 0 0 0 .75px #cfcfd1, 0 8px 15px rgb(0 0 0 / .03); }
 

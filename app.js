@@ -150,12 +150,14 @@
     return list.sort((a, b) => a.past - b.past || (a.past ? b.time - a.time : a.time - b.time) || a.i - b.i);
   };
   const drawByDates = (items) => {
-    const days = [];
-    byDate(items).forEach(({ item, day }) => {
+    // Без подтверждения дата приёма неизвестна. Показываем такие записи первыми без заголовка.
+    const undated = items.filter((item) => item[3].hideDate);
+    const days = undated.length ? [{ day: null, cards: undated.map((item) => feedCard(item)) }] : [];
+    byDate(items.filter((item) => !item[3].hideDate)).forEach(({ item, day }) => {
       if (!days.length || days[days.length - 1].day !== day) days.push({ day, cards: [] });
       days[days.length - 1].cards.push(feedCard(item, { date: splitDate(item[3].date).time }));
     });
-    return days.map(({ day, cards }) => `<section class="day"><h2>${day}</h2>${cards.join('')}</section>`).join('');
+    return days.map(({ day, cards }) => `<section class="day">${day ? `<h2>${day}</h2>` : ''}${cards.join('')}</section>`).join('');
   };
   // Одним списком без заголовков: сначала предстоящее, затем прошедшее, как записано в content.js
   const drawAsList = (items) => {

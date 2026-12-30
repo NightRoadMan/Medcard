@@ -20,7 +20,7 @@
   const line = (l) => `<p class="line${l.strong ? ' line--strong' : ''}${l.clip ? ' line--clip' : ''}">${l.coin ? icon('coin-16') : ''}${esc(l.text)}</p>`;
 
   const main = (c) => `<div class="card-main"><div class="card-head"><div class="card-title"><h3${c.tests ? ` data-tests="${esc(JSON.stringify(c.tests))}" aria-label="${esc(c.title)}"` : ''}>${esc(c.title)}</h3>${
-    c.date ? `<p class="line">${c.datePrefix ? `<span>${esc(c.datePrefix)}</span> ` : ''}${esc(c.date)}</p>` : ''
+    c.date && !c.hideDate ? `<p class="line">${c.datePrefix ? `<span>${esc(c.datePrefix)}</span> ` : ''}${esc(c.date)}</p>` : ''
   }${(c.lines || []).map(line).join('')}</div>${c.price ? price(c.price) : ''}</div>${c.sub ? `<p class="line">${esc(c.sub)}</p>` : ''}</div>`;
 
   // Список анализов — не больше двух строк: целые названия и «и ещё N». Если и одно не помещается, режем его, а «и ещё N» оставляем.
@@ -97,8 +97,8 @@
   const VISIT = {
     confirmed: { status: ['check', 'Запись подтверждена', 'green'], full: true, price: true, buttons: [MOVE, AGAIN] },
     visited: { status: ['check', 'Запись подтверждена', 'grey'], price: true, docs: 2, informer: { type: 'given', points: 200 }, buttons: [AGAIN, REVIEW] },
-    pending: { status: ['clock', 'Нет подтверждения', 'yellow'], full: true, price: true, buttons: [AGAIN] },
-    unconfirmed: { status: ['clock', 'Нет подтверждения', 'grey'], price: true, buttons: [AGAIN] },
+    pending: { status: ['clock', 'Нет подтверждения', 'yellow'], hideDate: true, full: true, price: true, buttons: [AGAIN] },
+    unconfirmed: { status: ['clock', 'Нет подтверждения', 'grey'], hideDate: true, price: true, buttons: [AGAIN] },
     cancelled: { status: ['block', 'Отменена', 'grey'], buttons: [AGAIN] },
     error: { status: ['block', 'Ошибка записи', 'red'], buttons: [AGAIN] },
     missed: { status: ['block', 'Пациент не был на приёме', 'grey'], buttons: [AGAIN] },

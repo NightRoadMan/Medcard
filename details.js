@@ -91,7 +91,7 @@
     const attached = (outside ? [['узи.jpg', say(shift(visitDay, 0, 620))], ['заключение.jpg', say(shift(visitDay, 0, 621))]]
       : [['заключение.jpg', say(shift(visitDay, 0, 65))], ['чек.jpg', say(shift(visitDay, 0, 67))]]).slice(0, extra.docs);
     return {
-      title: 'Детали записи', date,
+      title: 'Детали записи', date: def.hideDate ? null : date,
       body: [
         island([
           head(def.status, who.title, def.price && extra.price, outside ? `<p class="what-note head-note">${esc(clinic.name)}</p>` : ''),
@@ -222,7 +222,7 @@
   };
 
   const KINDS = { visits, requests, telemed, labs };
-  const header = (title, note) => `<header class="details-head"><div class="statusbar" aria-hidden="true"><b>10:10</b><img src="./assets/status-right.svg" alt="" width="67" height="12"></div><div class="toolbar"><button type="button" class="back" aria-label="Назад">${icon('chevron-left')}</button><div><h2>${title}</h2><p>${esc(note)}</p></div></div></header>`;
+  const header = (title, note) => `<header class="details-head"><div class="statusbar" aria-hidden="true"><b>10:10</b><img src="./assets/status-right.svg" alt="" width="67" height="12"></div><div class="toolbar"><button type="button" class="back" aria-label="Назад">${icon('chevron-left')}</button><div><h2>${title}</h2>${note ? `<p>${esc(note)}</p>` : ''}</div></div></header>`;
   // Файлов в детальке столько же, сколько показывает скрепка на карточке.
   // extra — отличия экрана, person — полное имя пациента
   const render = (card, person, extra = {}) => {

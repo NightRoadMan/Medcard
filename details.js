@@ -157,7 +157,7 @@
   });
 
   // ——— Заказ анализов ———
-  const labs = ({ state, who: order, clinic, date }, person, extra) => {
+  const labs = ({ state, who: order, clinic, date, strong }, person, extra) => {
     const def = states.LAB[state];
     const before = state === 'creating' || state === 'waiting';
     // Баллами оплачена та часть, что видна в цене карточки
@@ -175,7 +175,7 @@
     const S = {
       creating: { what: ['Оплата прошла', 'Дождитесь подтверждения лаборатории перед визитом'], informer: promise },
       waiting: { what: [`Сдать ${C.deadline.replace('До', 'до')}`], informer: promise },
-      working: { informer: promise, tests: () => WORK },
+      working: { what: strong && [strong, 'Это ориентир: лаборатория может прислать их раньше или позже'], informer: promise, tests: () => WORK },
       partial: { what: [`Готово ${ready} из ${count} · ещё ${count - ready} в работе`], informer: partly, tests: (i) => result(i) || WORK },
       ready: { informer: given, again: true, tests: result },
       done: { box: true, informer: given, again: true },

@@ -174,11 +174,20 @@
   const REPEAT = { label: 'Заказать ещё раз' };
   const REPEAT_SOFT = { ...REPEAT, kind: 'secondary' };
   const RESULTS = { label: 'Посмотреть результаты', opens: true };
+  const resultsBy = (order, _, date) => {
+    if (!Number.isFinite(order.resultDays) || order.resultDays < 0) return;
+    const D = window.LABDATA;
+    const [day, month, year = D.today.slice(0, 4)] = date.split(' ');
+    // В примерах анализы сдали сегодня, но не раньше даты заказа.
+    const sampled = Math.max(Date.parse(D.today), Date.UTC(year, D.MONTHS.indexOf(month), day));
+    const eta = new Date(sampled + order.resultDays * 864e5).toISOString().slice(0, 10);
+    return `Результаты примерно к ${D.day(eta, !eta.startsWith(D.today.slice(0, 4)))}`;
+  };
   // docs — сколько бланков пришло, по одному на готовый анализ: столько же файлов в детальке
   const LAB = {
     creating: { status: ['clock', 'Оформляем заказ', 'yellow'], full: true, text: 'Оплата прошла. Дождитесь подтверждения лаборатории перед визитом' },
     waiting: { status: ['check', 'Ожидает сдачи', 'green'], full: true },
-    working: { status: ['clock', 'Анализы в работе', 'green'] },
+    working: { status: ['clock', 'Анализы в работе', 'green'], strong: resultsBy },
     partial: { status: ['clock', 'Часть результатов готова', 'green'], docs: 2, strong: (o, ready) => `Готово ${ready} из ${o.tests.length} · ещё ${o.tests.length - ready} в работе`, buttons: [RESULTS] },
     ready: { status: ['check', 'Результаты готовы', 'grey'], docs: 3, buttons: [RESULTS, REPEAT_SOFT] },
     done: { status: ['check', 'Заказ выполнен', 'grey'], full: true, text: 'Результаты можно получить в лаборатории', buttons: [REPEAT] },
@@ -192,7 +201,7 @@
   const lab = (state, order, office, date, extra = {}) => {
     const { full, strong: strongDef, refund, ...base } = LAB[state];
     const { strong: strongExtra, returned, ...rest } = extra;
-    const strong = strongExtra !== undefined ? strongExtra : strongDef && strongDef(order, extra.docs || base.docs);
+    const strong = strongExtra !== undefined ? strongExtra : strongDef && strongDef(order, extra.docs || base.docs, date);
     const card = { ...base, title: order.title, tests: order.tests.map(([name]) => name), date: `Заказ от ${date}`, price: { now: order.price }, lines: [] };
     if (!full) card.lines.push({ text: office.name, clip: true });
     if (strong) card.lines.push({ text: strong, strong: true });
@@ -203,7 +212,7 @@
       if (state === 'done') links.push('how');
       card.place = { ...office, clip: true, links };
     }
-    return { ...card, ...rest, source: { type: 'labs', state, who: order, clinic: office, date } };
+    return { ...card, ...rest, source: { type: 'labs', state, who: order, clinic: office, date, strong } };
   };
 
   // ——— Все карточки по типам. Содержание берётся из content.js по кругу ———

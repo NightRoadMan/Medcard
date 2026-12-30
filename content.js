@@ -71,7 +71,18 @@
   const FULL_CBC = 'Клинический анализ крови с лейкоформулой';
   // Цены анализов, которых нет в разделе «Анализы»: они встречаются только в примерах длинных названий
   const rare = { [TIGRA]: 7710, [BETA]: 1150, [FULL_CBC]: 1240, [`${FULL_CBC} и СОЭ`]: 1390, 'Расширенный липидный профиль': 1465, 'Антитела к инсулину': 1420, 'С-пептид': 1130, 'Генетический риск тромбофилии': 4660, 'Фолиевая кислота': 980, 'Гомоцистеин': 1300 };
-  const basket = (...names) => order(names.map((name) => [name, D.prices[name] || rare[name]]));
+  // Примерные сроки в днях после сдачи. Для всего заказа нужен срок каждого анализа.
+  const resultDays = {
+    'Глюкоза': 1, 'Гликированный гемоглобин': 4, 'Инсулин': 2,
+    'Общий анализ крови': 1, 'Тиреотропный гормон': 2, 'Свободный Т4': 2,
+    'Ферритин': 2, 'Расширенный липидный профиль': 3, [TIGRA]: 5, 'Генетический риск тромбофилии': 10,
+  };
+  const basket = (...names) => {
+    const o = order(names.map((name) => [name, D.prices[name] || rare[name]]));
+    const days = names.map((name) => resultDays[name]);
+    if (days.length && days.every(Number.isFinite)) o.resultDays = Math.max(...days);
+    return o;
+  };
   const orders = [
     basket('Общий анализ крови', 'Ферритин', 'Витамин B12'),
     basket('Тиреотропный гормон', 'Свободный Т4', 'Антитела к тиреопероксидазе'),
@@ -245,6 +256,7 @@
       ...['aug', 'may', 'feb', 'old'].map((rec) => ['past', 'labs', 'alexandra', booked(lab, 'ready', rec)]),
       // Добавляем в конец, чтобы сохранить номера открытых записей в ссылках.
       ['now', 'clinic', 'alexandra', visit('visited', at(doctors, 'Зимина'), at(clinics, 'Гавань'), '26 декабря, 09:00', { docs: 0, informer: { type: 'soon', points: 100, needDocument: true } })],
+      ['now', 'labs', 'alexandra', lab('working', orders[2], labs[1], D.day(D.today), PAID(orders[2]))],
     ],
   };
 })();

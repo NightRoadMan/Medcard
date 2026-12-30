@@ -166,6 +166,6 @@
   window.LABDATA = {
     today: TODAY, prices, GROUPS, markers, orders, reports, upload, chats: {},
     favorites: { alexandra: ['tsh', 'ferritin', 'vitd', 'hb', 'chol', 'prot'], misha: ['ferritin', 'hb'], elena: [] },
-    num, day, shortDay, plural, norm, assess, VERDICT, isOut, summary, testsOf, reportsOf, historyOf, keysOf,
+    num, MONTHS, day, shortDay, plural, norm, assess, VERDICT, isOut, summary, testsOf, reportsOf, historyOf, keysOf,
   };
 })();

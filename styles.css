@@ -241,7 +241,7 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .details .doctor:has(.rating) > div { min-height: 52px; justify-content: center; }
 .details .link > .status { margin-left: auto; }
 .details .links { align-items: stretch; }
-.details .links--dark .link > .icon, .details .contacts .link:not(:has(.link-phone)) > .icon { color: var(--text-soft); }
+.details .links--dark .link > .icon, .details .contacts:not(:has(.link-phone)) .link > .icon { color: var(--text-soft); }
 .stack { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .button--large { height: 56px; padding: 16px; border-radius: 20px; }
 

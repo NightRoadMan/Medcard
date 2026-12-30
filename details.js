@@ -94,8 +94,10 @@
           points && informer(points),
           buttons.length && `<div class="stack">${buttons.join('')}</div>`,
         ]),
-        showContacts && island([contacts(clinic, link({ phone: clinic.phone })), (before || after || recognized) && map(clinic)], 'island--links island--place'),
-        state === 'confirmed' && island([MOVE], 'island--actions'),
+        showContacts && island([
+          contacts(clinic, link({ phone: clinic.phone }), state === 'confirmed' ? MOVE : ''),
+          (before || after || recognized) && map(clinic),
+        ], 'island--links island--place'),
         (before || after || outside) && (!points?.needDocument || attached.length > 0) && documents(attached),
         services(),
         about([['Пациент:', person], ...(outside ? [] : [['Запись:', `от ${say(made)}`], ['ID записи:', number(made, `${who.title}${who.name || ''}`), true]])]),

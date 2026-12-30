@@ -75,7 +75,8 @@ import { preparationContent } from './shared/preparation.js';
   const orderForms = (files) => {
     const single = files.length === 1;
     const action = single ? openForm(files[0][2]) : orderSheet('forms', files);
-    return `<li><button type="button" class="marker" ${action}>${icon('file-pdf')}<span class="marker-name"><b>${single ? 'Бланк лаборатории' : FORMS_TITLE}</b></span><span class="marker-count">${files.length} PDF</span>${icon('chevron-20', 'card-chevron')}</button></li>`;
+    const count = single ? '' : `<span class="marker-count">${files.length}&nbsp;шт.</span>`;
+    return `<li><button type="button" class="marker" ${action}>${icon('file-pdf')}<span class="marker-name"><b>${single ? 'Бланк лаборатории' : FORMS_TITLE}</b></span>${count}${icon('chevron-20', 'card-chevron')}</button></li>`;
   };
   const markerList = (rows) => `<ul class="markers">${rows.join('')}</ul>`;
 

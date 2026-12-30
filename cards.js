@@ -264,9 +264,9 @@
       creating: 'Оформляем заказ', waiting: 'Ожидает сдачи', working: 'Анализы в работе', partial: 'Часть результатов готова', ready: 'Результаты готовы',
       done: 'Заказ выполнен', incomplete: 'Заказ выполнен частично', expired: 'Срок сдачи истёк', cancelling: 'Отменяем заказ', cancelled: 'Заказ отменён', rejected: 'Лаборатория не приняла заказ',
     };
-    const labCard = (state, extra = {}, own) => {
-      const o = own || order();
-      return lab(state, o, office(), state === 'waiting' ? C.fresh : ordered(), { ...(state === 'waiting' ? { strong: C.deadline } : {}), ...(typeof extra === 'function' ? extra(o) : extra) });
+    const labCard = (state, extra = {}, sample) => {
+      const [o, place, date] = sample || [order(), office(), state === 'waiting' ? C.fresh : ordered()];
+      return lab(state, o, place, date, { ...(state === 'waiting' ? { strong: C.deadline } : {}), ...(typeof extra === 'function' ? extra(o) : extra) });
     };
 
     // Порядок в этих наборах задаёт номера старых ссылок и наполнение примеров.
@@ -310,12 +310,9 @@
           ['Последний день сдачи', labCard('waiting', { date: `Заказ от ${C.lastDayOrder}`, strong: 'Сдать можно сегодня' })],
           ['Списаны баллы', labCard('working', (o) => ({ price: discount(o.price, 'points') }))],
           ['Начислены баллы за заказ', labCard('ready', (o) => ({ informer: { type: 'given', text: 'За этот заказ вам начислены баллы', points: o.tests.length * POINTS_PER_TEST } }))],
-          ['Длинный список анализов', labCard('ready', { docs: 5 }, C.longLabs[2][2])],
-          ['Нет данных по каждому анализу', labCard('incomplete', (o) => ({ strong: `Вернули ${o.rest(2)} на карту •• 4417` }))],
-          ['Возврат ещё не запущен', labCard('expired', { strong: null })],
-          ['Вернули деньги и баллы', labCard('cancelled', (o) => ({ strong: `Вернули ${discount(o.price, 'points').now} на карту •• 4417`, returned: '500 баллов вернулись на баланс', price: { ...discount(o.price, 'points'), points: null } }))],
+          ['Нет данных по каждому анализу', labCard('incomplete', (o) => ({ strong: `Вернули ${o.rest(2)} на карту •• 4417` }), [C.orders[4], C.labs[1], C.ordered[1]]), 16],
+          ['Вернули деньги и баллы', labCard('cancelled', (o) => ({ strong: `Вернули ${discount(o.price, 'points').now} на карту •• 4417`, returned: '500 баллов вернулись на баланс', price: { ...discount(o.price, 'points'), points: null } }), [C.orders[1], C.labs[1], C.ordered[3]]), 18],
         ]],
-        ['Длинные названия', C.longLabs.map(([name, state, o, place, extra]) => [name, lab(state, o, place, state === 'waiting' ? C.fresh : ordered(), extra)])],
       ],
     };
 
@@ -372,8 +369,8 @@
         cards: [hot, discountPrice, noDate, ...requestExtras, noMove, v.moderated, caption('Отменена модератором, услуга без врача', service.moderated)],
       },
     ];
-    const [[, statuses], [, labExtras], [, longNames]] = catalogue.labs;
-    const [lastDay, paidWithPoints, awarded, longList, noBreakdown, refundPending, refundedPoints] = labExtras;
+    const [[, statuses], [, labExtras]] = catalogue.labs;
+    const [lastDay, paidWithPoints, awarded, noBreakdown, refundedPoints] = labExtras;
     catalogue.labGroups = [
       {
         id: 'status', title: 'Статусы',
@@ -383,17 +380,12 @@
       {
         id: 'deadlines', title: 'Сроки и возвраты',
         note: 'Статус тот же, меняется строка о сроке или возврате',
-        cards: [lastDay, refundPending, noBreakdown],
+        cards: [lastDay, noBreakdown],
       },
       {
         id: 'points', title: 'Цена и баллы',
         note: 'Как карточка показывает оплату баллами, начисление и возврат',
         cards: [paidWithPoints, awarded, refundedPoints],
-      },
-      {
-        id: 'long-text', title: 'Длинные тексты',
-        note: 'Как карточка ведёт себя, когда названия, цена или адрес не помещаются',
-        cards: [longList, ...longNames],
       },
     ];
     return catalogue;

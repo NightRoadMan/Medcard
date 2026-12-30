@@ -50,7 +50,16 @@
   };
 
   // Чипы состояний в «Карточках» и «Детальках». У карточек одно состояние бывает в двух группах: с врачом и без
-  const cardNames = (id) => [...new Set(sets[id].flatMap(([, cards]) => cards.map(([name]) => name)))];
+  // Явный номер оставляет место в адресах для удалённых примеров.
+  const cardNames = (id) => {
+    const labels = [];
+    for (const [, cards] of sets[id]) {
+      for (const [name, , number = labels.length + 1] of cards) {
+        if (!labels.includes(name)) labels[number - 1] = name;
+      }
+    }
+    return labels;
+  };
   const cardLinks = new Map();
   for (const id of ['visits', 'requests', 'labs']) {
     const labels = cardNames(id);

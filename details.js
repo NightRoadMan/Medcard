@@ -35,13 +35,6 @@
     list.length ? files(list, (name) => `<button type="button" aria-label="Удалить ${esc(name)}">${icon('trash')}</button>`) : '',
     row(null, 'Добавить'),
   ], 'island--links island--docs');
-  // Примеры длинных названий собраны без результатов: открывать у них нечего
-  const SAMPLE = 'data-act="note" data-arg="Это пример длинных названий, результатов у него нет"';
-  // Бланки присылает лаборатория: их можно открыть, но не добавить и не удалить
-  const forms = (list) => island([
-    '<h4>Бланки результатов</h4>',
-    `<ul class="files">${list.map(([name, date, opens]) => `<li><button type="button" class="file-open" ${opens}>${icon('file-pdf')}<span><span class="file-name">${esc(name)}</span><span class="line">${esc(date)}</span></span>${icon('chevron-24', 'card-chevron')}</button></li>`).join('')}</ul>`,
-  ], 'island--links island--docs');
   // Блок-кнопка «ИИ-врач» по макету 16373:144010: в биомаркере, анализе и заказе с результатами. key — под каким именем хранится чат
   const askAi = (id, many, key = id) => `<button type="button" class="ask-ai" data-over="chat-${id}"><img src="./assets/labs/ai-doctor.webp" alt="" width="72" height="72"><span class="ask-ai-text"><b>Обсудите результаты ${many ? 'анализов' : 'анализа'} с&nbsp;ИИ-врачом</b><span class="ask-ai-pill">${D.chats[key] ? 'Вернуться в чат' : 'Обсудить бесплатно'}${icon('arrow-16')}</span></span></button>`;
 
@@ -156,7 +149,6 @@
   });
 
   // ——— Заказ анализов ———
-  let priceId = 0;
   const labs = ({ state, who: order, clinic, date, eta }, person, extra) => {
     const def = states.LAB[state];
     const before = state === 'creating' || state === 'waiting';
@@ -194,25 +186,16 @@
       const assessment = S.tests?.(i);
       return assessment ? window.LABS.orderRow(name, assessment, i < ready && done[i]) : `<li class="test-name">${esc(name)}</li>`;
     };
+    const forms = order.tests.slice(0, ready).map(([name], i) => [
+      `${name}.pdf`, done[i] ? D.day(done[i].date) : say(shift(parse(date), 2, 0), false), done[i]?.id,
+    ]);
     const composition = island([
       `<h4>${S.tests ? 'Результаты' : 'Состав заказа'}</h4>`,
-      `<ul class="markers">${order.tests.map(test).join('')}</ul>`,
+      `<ul class="markers">${order.tests.map(test).join('')}${forms.length ? window.LABS.orderForms(forms) : ''}</ul>`,
     ], 'island--list');
-    const dotted = (name, sum, cls = '') => `<p class="total-row ${cls}"><span>${esc(name)}</span><i></i><b>${esc(sum)}</b></p>`;
-    const prices = `order-prices-${++priceId}`;
-    const total = island([
-      `<button type="button" class="total" aria-expanded="false" aria-controls="${prices}"><span>Итого</span><b>${esc(paid)}</b>${icon('chevron-20', 'card-chevron')}</button>`,
-      `<div class="totals" id="${prices}" hidden>
-        ${order.tests.map(([name, sum]) => dotted(name, sum)).join('')}
-        ${dotted('Взятие крови из вены', order.draw)}
-        ${used ? dotted('Оплата баллами', `−${C.rub(used)}`, 'total-row--points') : ''}
-        ${S.back ? dotted('Возвращено', S.back) : ''}
-      </div>`,
-    ], 'island--total');
     const passport = `<p class="passport">${icon('info-16')}Не забудьте взять с собой паспорт<img src="./assets/details/passport.webp" alt="" width="47" height="59"></p>`;
     const place = island([contacts(clinic, link({ hours: clinic.hours }), before ? passport : ''), map(clinic)], `island--links island--place${before ? ' island--passport' : ''}`);
     const made = shift(parse(date), 0, (order.sum % 540) + 20);
-    const results = order.tests.slice(0, extra.docs).map(([name], i) => [`${name}.pdf`, done[i] ? D.day(done[i].date) : say(shift(parse(date), 2, 0), false), done[i] ? `data-over="form-${done[i].id}"` : SAMPLE]);
     return {
       title: 'Детали заказа', date: `Заказ от ${date.replace(` ${TODAY.getFullYear()}`, '')}`,
       body: [
@@ -221,13 +204,13 @@
           S.box && `<div class="consent">${what('Результаты можно получить в лаборатории', 'При заказе вы не дали согласие на их передачу в НаПоправку')}${row('info-20', 'Как получить результаты')}</div>`,
           promo(extra.price),
           S.informer && informer(S.informer),
+          window.LABS.orderPayment({ tests: order.tests, draw: order.draw, used, paid, back: S.back }),
           S.again && big(REPEAT(order)),
-        ]),
+        ], S.again ? '' : 'island--links'),
         done.length && island([askAi(`order-${order.rec}`, done.length > 1)]),
         before && prep(def.prep && order.tests.map(([name]) => name)),
         before && place,
-        composition, total,
-        !before && results.length && forms(results),
+        composition,
         !before && place,
         island([row('chat-20', 'Поддержка'), before && row('block-20', 'Отменить заказ')], 'island--actions links--dark'),
         about([['Пациент:', extra.person || person], ['Заказ:', `от ${say(made)}`], ['ID заказа:', number(made), true]]),

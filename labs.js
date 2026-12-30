@@ -67,6 +67,14 @@ import { preparationContent } from './shared/preparation.js';
     if (rows.length > 1) return markerItem(name, note, `<span class="marker-count">${plural(rows.length, 'показатель', 'показателя', 'показателей')}</span>`, over(`report-${id}`));
     return markerItem(name, note, markerValue(rows[0]), over(`marker-${rows[0].key}`, id));
   };
+  const orderSheet = (name, data) => `${act('sheet', `${name}-${JSON.stringify(data)}`)} aria-haspopup="dialog"`;
+  const orderPayment = (data) => `<div class="links links--dark">${link('file-lines', 'Детали оплаты', orderSheet('payment', data))}</div>`;
+  // У примера с длинными названиями нет настоящих результатов.
+  const openForm = (id) => id ? over(`form-${id}`) : act('note', 'Это пример длинных названий, результатов у него нет');
+  const orderForms = (files) => {
+    const action = files.length === 1 ? openForm(files[0][2]) : orderSheet('forms', files);
+    return `<li><button type="button" class="marker" ${action}>${icon('file-pdf')}<span class="marker-name"><b>Бланки</b></span><span class="marker-count">${files.length} PDF</span>${icon('chevron-20', 'card-chevron')}</button></li>`;
+  };
   const markerList = (rows) => `<ul class="markers">${rows.join('')}</ul>`;
 
   // ——— Список показателей ———
@@ -335,6 +343,18 @@ import { preparationContent } from './shared/preparation.js';
   const submit = (label) => `<button type="submit" class="button button--large"><span class="button-label">${label}</span></button>`;
   const prepIcons = { clock: 'clock-20', calendar: 'calendar', check: 'check-24', clipboard: 'file-20', vial: 'flask', info: 'info-16' };
   const SHEETS = {
+    payment: (data) => {
+      const { tests, draw, used, paid, back } = JSON.parse(data);
+      const dotted = (name, sum, cls = '') => `<p class="total-row ${cls}"><span>${esc(name)}</span><i></i><b>${esc(sum)}</b></p>`;
+      return `<h3>Детали оплаты</h3><div class="totals">
+        ${tests.map(([name, sum]) => dotted(name, sum)).join('')}
+        ${dotted('Взятие крови из вены', draw)}
+        ${used ? dotted('Оплата баллами', `−${C.rub(used)}`, 'total-row--points') : ''}
+        ${dotted('Оплачено', paid, 'total-row--paid')}
+        ${back ? dotted('Возвращено', back) : ''}
+      </div>${button('Понятно', act('close'))}`;
+    },
+    forms: (data) => `<h3>Бланки результатов</h3><ul class="files">${JSON.parse(data).map(([name, date, id]) => `<li><button type="button" class="file-open" ${openForm(id)}>${icon('file-pdf')}<span><span class="file-name">${esc(name)}</span><span class="line">${esc(date)}</span></span>${icon('chevron-24', 'card-chevron')}</button></li>`).join('')}</ul>`,
     prep: (tests) => `<h3>Подготовка к анализам</h3>${preparationContent(JSON.parse(tests), (name) => icon(prepIcons[name]), esc)}${button('Понятно', act('close'))}`,
     outside: () => `<div class="sheet-state"><h3>Вне НаПоправку</h3><p class="what-note">${esc(OUTSIDE_HINT)}</p></div>${button('Понятно', act('close'))}`,
     // Плюс на «Медданных». ТЗ 4574445575: уточняем тип документа, анализ уходит на расшифровку
@@ -598,7 +618,7 @@ import { preparationContent } from './shared/preparation.js';
 
   const ACTS = {
     note: (text) => { if (sheet) ACTS.close(); toast(text); },
-    close: () => { const hint = ['outside', 'prep'].includes(sheet?.[0]); closeSheet(); if (!hint) app.draw(); },
+    close: () => { const hint = ['outside', 'prep', 'payment', 'forms'].includes(sheet?.[0]); closeSheet(); if (!hint) app.draw(); },
     sheet: (arg) => { const [name, rest] = parse(arg); remember(); const inside = !!sheet; if (inside) before.push(sheet); sheet = [name, rest]; drawSheet(inside ? 'swap' : 'open'); },
     // «Назад» в шторке возвращает прежнее содержимое и фокус на строку, с которой ушли
     previous: () => { const from = sheet; sheet = before.pop(); drawSheet('swap'); const b = $(`.sheet [data-act="sheet"][data-arg="${CSS.escape(from.filter(Boolean).join('-'))}"]`); if (b) b.focus({ preventScroll: true }); },
@@ -695,7 +715,7 @@ import { preparationContent } from './shared/preparation.js';
     if (!b) return;
     $('#toast').classList.remove('is-on');
     ACTS[b.dataset.act](b.dataset.arg);
-    if (b.matches('.status-info, .prep')) opener = b;
+    if (b.matches('[data-act="sheet"][aria-haspopup="dialog"]')) opener = b;
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && sheet) ACTS.close();
@@ -739,7 +759,8 @@ import { preparationContent } from './shared/preparation.js';
   });
 
   window.LABS = {
-    connect: (host) => { app = host; }, valid, render, opened, top, toast, closeSheet, orderRow,
+    connect: (host) => { app = host; }, valid, render, opened, top, toast, closeSheet, orderRow, orderPayment, orderForms,
+    formsOpener: () => sheet?.[0] === 'forms' ? opener : null,
     openSheet: (name) => ACTS.sheet(name), hasMarkers: () => keysOf().length > 0,
     count: (id) => plural(D.keysOf(id).length, 'биомаркер', 'биомаркера', 'биомаркеров'),
   };

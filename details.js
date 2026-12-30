@@ -86,7 +86,6 @@
     }[state];
     const buttons = outside ? (recognized ? window.CARDS.buttons.OUTSIDE.map(big) : [])
       : state === 'visited' ? [AGAIN, extra.reviewed ? '' : REVIEW] : [AGAIN];
-    if (state === 'confirmed') buttons.unshift(MOVE);
     const made = created(date);
     const visitDay = parse(date);
     const attached = (outside ? [['узи.jpg', say(shift(visitDay, 0, 620))], ['заключение.jpg', say(shift(visitDay, 0, 621))]]
@@ -103,6 +102,7 @@
           buttons.length && `<div class="stack">${buttons.join('')}</div>`,
         ]),
         showContacts && island([contacts(clinic, link({ phone: clinic.phone })), (before || after || recognized) && map(clinic)], 'island--links island--place'),
+        state === 'confirmed' && island([MOVE], 'island--actions'),
         (before || after || outside) && (!points?.needDocument || attached.length > 0) && documents(attached),
         services(),
         about([['Пациент:', person], ...(outside ? [] : [['Запись:', `от ${say(made)}`], ['ID записи:', number(made, `${who.title}${who.name || ''}`), true]])]),
@@ -221,15 +221,15 @@
           S.box && `<div class="consent">${what('Результаты можно получить в лаборатории', 'При заказе вы не дали согласие на их передачу в НаПоправку')}${row('info-20', 'Как получить результаты')}</div>`,
           promo(extra.price),
           S.informer && informer(S.informer),
-          `<div class="links links--dark">${row('chat-20', 'Поддержка')}${before ? row('block-20', 'Отменить заказ') : ''}</div>`,
           S.again && big(REPEAT(order)),
-        ], S.again ? '' : 'island--links'),
+        ]),
         done.length && island([askAi(`order-${order.rec}`, done.length > 1)]),
         before && prep(def.prep && order.tests.map(([name]) => name)),
         before && place,
         composition, total,
         !before && results.length && forms(results),
         !before && place,
+        island([row('chat-20', 'Поддержка'), before && row('block-20', 'Отменить заказ')], 'island--actions links--dark'),
         about([['Пациент:', extra.person || person], ['Заказ:', `от ${say(made)}`], ['ID заказа:', number(made), true]]),
       ],
     };

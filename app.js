@@ -197,7 +197,7 @@
     if (isCard(over)) {
       const [, , who, card] = feed[over - 1];
       box.dataset.screen = 'card';
-      box.innerHTML = DETAILS.render(card, C.people[owner(who)], { points: card.informer && card.informer.points, reviewed: card.buttons && card.buttons.length < 2 });
+      box.innerHTML = DETAILS.render(card, C.people[owner(who)], { points: card.informer?.points, needDocument: card.informer?.needDocument, reviewed: card.buttons && card.buttons.length < 2 });
     } else {
       box.dataset.screen = PATIENT.screens[over] ? 'patient' : over.split('-')[0];
       box.innerHTML = PATIENT.screens[over] ? PATIENT.screens[over](patientId()) : LABS.render(over);

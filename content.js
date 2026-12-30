@@ -218,7 +218,7 @@
       };
     },
 
-    // Лента: группа, фильтр, пациент, карточка. В «Актуальном» только запись и анализы, остальное — в истории
+    // Лента: группа, фильтр, пациент, карточка. В «Актуальном» предстоящие записи и те, где нужно действие
     feed: ({ visit, request, telemed: online, lab, buttons }) => [
       ['now', 'clinic', 'alexandra', visit('confirmed', at(doctors, 'Лебедева'), at(clinics, 'Модерн'), '28 декабря, 18:30', { price: discount(at(doctors, 'Лебедева').price, 'hot') })],
       ['now', 'labs', 'alexandra', booked(lab, 'waiting', 'wait', { strong: 'До 31 декабря · осталось 5 дней' })],
@@ -238,6 +238,8 @@
       ['past', 'clinic', 'alexandra', outsideDoctor(visit)],
       ['past', 'clinic', 'alexandra', outsideService(visit)],
       ...['aug', 'may', 'feb', 'old'].map((rec) => ['past', 'labs', 'alexandra', booked(lab, 'ready', rec)]),
+      // Добавляем в конец, чтобы сохранить номера открытых записей в ссылках.
+      ['now', 'clinic', 'alexandra', visit('visited', at(doctors, 'Зимина'), at(clinics, 'Гавань'), '26 декабря, 09:00', { docs: 0, informer: { type: 'soon', points: 100, needDocument: true } })],
     ],
   };
 })();

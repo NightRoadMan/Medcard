@@ -69,9 +69,11 @@
       return `<div class="informer"><p class="informer-alert">${icon('warning')}Требуется подтвердить запись</p><div class="informer-question"><p>Вы были на приёме?</p><div><button type="button">Да</button><button type="button">Нет</button></div></div></div>`;
     }
     const text = i.text || { given: 'За эту запись вам начислены баллы', soon: 'За эту запись вам будут начислены баллы' }[i.type];
-    return `<div class="informer">${
-      i.needDocument ? '<p class="informer-alert informer-alert--round">Добавьте документ для подтверждения записи и получения баллов</p>' : ''
-    }<div class="informer-points informer-points--${i.type}"><p>${esc(text)}</p>${coins(i.points)}</div></div>`;
+    const points = `<div class="informer-points informer-points--${i.type}"><p>${esc(text)}</p>${coins(i.points)}</div>`;
+    if (i.needDocument) {
+      return `<div class="informer"><p class="informer-alert informer-alert--round">Добавьте документ для подтверждения записи и получения баллов</p><div class="informer-question">${points}<div><button type="button" class="add-document">Добавить документ</button></div></div></div>`;
+    }
+    return `<div class="informer">${points}</div>`;
   };
 
   // Перенос не продвигаем: вместо кнопки чёрная ссылка с шевроном
@@ -89,7 +91,6 @@
     c.note && `<p class="card-note">${esc(c.note)}</p>`,
     c.searching && `<p class="searching">${icon('loader')}${esc(c.searching)}</p>`,
     c.links && links(c.links),
-    c.addDocument && `<button type="button" class="add-document"><span class="add-document-icon">${icon('file')}${icon('warning-14')}</span><span class="link-text">Добавить документ${icon('chevron-20')}</span></button>`,
     c.buttons && `<div class="buttons">${c.buttons.map((b) => button(b.opens && c.open ? { ...b, open: c.open } : b)).join('')}</div>`,
   ].filter(Boolean).join('')}</article>`;
 
@@ -248,7 +249,7 @@
         ['С врачом', [...visits(doc), ['Вне НаПоправку', C.outsideDoctor(visit)]]],
         ['Услуга без врача', [...visits(srv), ['Вне НаПоправку', visit('outside', srv(), clinic(), past(), { recognized: true })]]],
         ['Частные случаи', [
-          special('visited', 'Списаны баллы, нужен документ', (w) => ({ ...paid(w), docs: 0, informer: { type: 'soon', points: 100, needDocument: true }, addDocument: true })),
+          special('visited', 'Списаны баллы, нужен документ', (w) => ({ ...paid(w), docs: 0, informer: { type: 'soon', points: 100, needDocument: true } })),
           special('visited', 'Списаны баллы, документ добавлен', (w) => ({ ...paid(w), docs: 1 })),
           special('visited', 'Отзыв уже оставлен', (w) => ({ ...paid(w), docs: 1, buttons: [AGAIN] })),
           special('confirmed', 'Нет даты приёма', { date: 'Дата не указана' }),
@@ -257,7 +258,7 @@
           special('confirmed', 'Скидка НаПоправку', (w) => ({ price: discount(w.price, 'brand') })),
           special('unconfirmed', 'Нужно подтвердить визит', { informer: { type: 'confirm' } }),
           special('visited', 'Баллы за запись, документ не нужен', { informer: { type: 'soon', points: 100 } }),
-          special('visited', 'Баллы за запись, нужен документ', { docs: 0, informer: { type: 'soon', points: 100, needDocument: true }, addDocument: true }),
+          special('visited', 'Баллы за запись, нужен документ', { docs: 0, informer: { type: 'soon', points: 100, needDocument: true } }),
           special('confirmed', 'Перенос недоступен', { buttons: [AGAIN] }),
         ]],
       ],

@@ -59,9 +59,11 @@
   };
   const links = (list) => `<div class="links">${list.map(link).join('')}</div>`;
 
-  const place = (p) => `<hr><div class="contacts"><p class="place-name${p.clip ? ' place-name--clip' : ''}">${esc(p.name)}</p>${
-    p.address ? `<div class="place"><p>${esc(p.address)}</p>${p.metro ? `<p class="metro metro--${p.line || 2}"><i></i>${esc(p.metro)}<span>${esc(p.distance)}</span></p>` : ''}</div>` : ''
-  }${links(p.links)}</div>`;
+  const address = (p) => `<div class="place"><p>${esc(p.address)}</p>${
+    p.metro ? `<p class="metro metro--${p.line || 2}"><i></i>${esc(p.metro)}<span>${esc(p.distance)}</span></p>`
+      : p.district ? `<p class="district">${icon('map-pin-fill')}${esc(p.district)}</p>` : ''
+  }</div>`;
+  const place = (p) => `<hr><div class="contacts"><p class="place-name${p.clip ? ' place-name--clip' : ''}">${esc(p.name)}</p>${address(p)}${links(p.links)}</div>`;
 
   const coins = (n) => `<span class="informer-coins">${n}${icon('coin-24')}</span>`;
   const informer = (i) => {
@@ -266,14 +268,10 @@
       requests: [
         ['С врачом', requests(doc)],
         ['Услуга без врача', requests(srv)],
-        ['Частные случаи', (() => {
-          const who = doc(), c1 = clinic(), c2 = clinic(), c3 = clinic();
-          return [
-            ['Дата не указана', request('sent', srv(), c1, 'Дата не указана', { datePrefix: null })],
-            ['Длинное название, клиника без метро', request('processing', C.longService, { ...c2, metro: null }, future())],
-            ['Без адреса и карты', request('calling', who, c3, future(), { place: { name: c3.name, links: [{ phone: c3.phone }] } })],
-          ];
-        })()],
+        ['Частные случаи', [
+          ['Дата не указана', request('sent', srv(), clinic(), 'Дата не указана', { datePrefix: null })],
+          ['Длинное название, клиника без метро, показываем район', C.districtRequest(request)],
+        ]],
       ],
       telemed: [
         ['Все состояния', Object.entries(telemedNames).map(([s, name]) => [name, telemed(s, tele(), s === 'slot' ? C.slot : ['survey', 'searching', 'waiting', 'active'].includes(s) ? C.onlineNow : C.online, s === 'searching' ? { title: 'Онлайн-консультация дерматолога' } : {})])],
@@ -322,7 +320,7 @@
       },
       {
         id: 'no-callback', title: 'Кнопка без звонка',
-        note: 'Клиника не перезванивает, или мы не узнаём итог звонка. Подтверждения нет сразу',
+        note: 'Клиника не перезванивает, или мы не узнаём итог звонка. Запись сразу получает статус «Нет подтверждения»',
         cards: [...uncertain, ...outcomes],
       },
       {
@@ -354,5 +352,5 @@
     return catalogue;
   };
 
-  window.CARDS = { render, fit, icon, parts: { esc, status, price, doctor, link, informer, button }, states: { VISIT, REQUEST, TELEMED, LAB }, visit, request, telemed, lab, sets, buttons: { AGAIN, REVIEW, OUTSIDE } };
+  window.CARDS = { render, fit, icon, parts: { esc, status, price, doctor, address, link, informer, button }, states: { VISIT, REQUEST, TELEMED, LAB }, visit, request, telemed, lab, sets, buttons: { AGAIN, REVIEW, OUTSIDE } };
 })();

@@ -1,7 +1,7 @@
 // Детальки. render() рисует экран по карточке: у неё в source лежит, из какой записи она собрана.
 (() => {
   const { icon, parts, states } = window.CARDS;
-  const { esc, status, price, doctor, link, informer, button } = parts;
+  const { esc, status, price, doctor, address, link, informer, button } = parts;
   const C = window.CONTENT;
   const D = window.LABDATA;
   const CARD = 'на карту •• 4417';
@@ -27,7 +27,7 @@
     return `<div class="promo promo--${p.type}">${icon(ic)}<div>${text ? `<p>${text(Math.round((1 - sum(p.now) / sum(p.old)) * 100))}</p>` : ''}${p.points ? `<p class="promo-points">Оплачено частично ${icon('coin-16')} баллами</p>` : ''}</div></div>`;
   };
 
-  const contacts = (p, links, extra = '') => `<div class="contacts"><button type="button" class="place-open"><span class="place-name">${esc(p.name)}</span>${icon('chevron-24', 'card-chevron')}</button><div class="place"><p>${esc(p.address)}</p><p class="metro metro--${p.line || 2}"><i></i>${esc(p.metro)}<span>${esc(p.distance)}</span></p></div>${links}${extra}</div>`;
+  const contacts = (p, links, extra = '') => `<div class="contacts"><button type="button" class="place-open"><span class="place-name">${esc(p.name)}</span>${icon('chevron-24', 'card-chevron')}</button>${address(p)}${links}${extra}</div>`;
   const map = (p) => `<div class="route">${p.map ? `<img src="./assets/maps/${p.map}.webp" alt="Карта: ${esc(p.address)}" width="370" height="132" loading="lazy">` : ''}${row('route', 'Построить маршрут')}</div>`;
 
   const files = (list, action) => `<ul class="files">${list.map(([name, date]) => `<li>${icon('file-jpeg')}<div><p>${esc(name)}</p><p class="line">${esc(date)}</p></div>${action(name)}</li>`).join('')}</ul>`;

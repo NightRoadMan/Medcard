@@ -77,7 +77,8 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 
 .contacts { display: flex; flex-direction: column; gap: 8px; }
 .place { display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 18px; }
-.metro { display: flex; align-items: center; gap: 6px; }
+.metro, .district { display: flex; align-items: center; gap: 6px; }
+.district .icon { width: 12px; height: 12px; color: var(--brand); }
 .metro i { width: 8px; height: 8px; border-radius: 50%; background: #66a3ff; }
 .metro span { color: var(--text-soft); }
 .links { display: flex; flex-direction: column; align-items: flex-start; }

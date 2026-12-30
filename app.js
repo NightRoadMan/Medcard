@@ -24,8 +24,7 @@
     const who = parts.find((p) => C.patients.some((x) => x.id === p));
     const [view, option, third, over] = parts.filter((p) => p !== count && p !== who && p !== 'dates' && p !== 'clip-arrow');
     const v = Object.hasOwn(VIEWS, view) ? view : 'phone';
-    // У старых ссылок на заявки своя нумерация. Без номера оба адреса ведут в общую галерею.
-    const options = v === 'cards' && option === 'requests' && cardNames('requests')[third - 1] ? TYPES : VIEWS[v];
+    const options = v === 'cards' ? TYPES : VIEWS[v];
     return { view: v, id: options.some(([id]) => id === option) ? option : options[0][0], third, over, count: count ? Number(count[1]) : 1, dates: parts.includes('dates'), who: who || null };
   };
 
@@ -73,6 +72,8 @@
   const openHash = () => {
     const { view, id, third, over, count, dates, who } = readHash();
     state.view = view; close();
+    // У заявок своя нумерация. Без номера или для удалённой заявки открываем общую галерею.
+    if (view === 'cards' && id === 'requests' && !cardNames(id)[third - 1]) { choose('visits'); return; }
     if (option() !== id) choose(id);
     if (view === 'phone') {
       state.patient = who;

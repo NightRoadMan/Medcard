@@ -1,6 +1,6 @@
 // Раздел «Анализы»: список показателей, биомаркер, чат с ИИ-врачом, ввод вручную и нижние шторки.
 // Экраны открываются поверх прототипа. Адресом, историей и выбранным пациентом управляет app.js, он передаёт себя в connect().
-import { preparationContent } from './shared/preparation.js';
+import { preparationContent } from './shared/preparation.js?v=80';
 
 (() => {
   const D = window.LABDATA;

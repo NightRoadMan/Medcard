@@ -169,7 +169,7 @@
 .composer-spin { flex: none; width: 20px; height: 20px; margin: 0 2px; border: 2px solid var(--brand); border-top-color: transparent; border-radius: 50%; animation: spin 1.1s linear infinite; }
 
 /* Шторка */
-html:has(.sheet .totals, .sheet .files) { overflow: hidden; }
+html:has(.sheet .totals, .sheet .files, .sheet .upload-patients) { overflow: hidden; }
 .sheet-layer { position: fixed; z-index: 20; inset: 0; display: flex; align-items: flex-end; justify-content: center; }
 .sheet-shade { position: absolute; inset: 0; background: rgb(13 13 13 / .48); }
 .sheet { position: relative; display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 480px; max-height: 92%; overflow-y: auto; padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; outline: 0; font-size: 14px; line-height: 20px; background: var(--surface); animation: rise .2s ease-out; }
@@ -207,10 +207,16 @@ html:has(.sheet .totals, .sheet .files) { overflow: hidden; }
 .menu-row span { flex: 1; min-width: 0; }
 .menu-row b { display: block; font-size: 16px; font-weight: 600; line-height: 20px; }
 .menu-row small { display: block; margin-top: 8px; font-size: 14px; font-weight: 500; line-height: 16px; color: var(--text-light); }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.chips button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px 6px 6px; border-radius: 20px; background: var(--canvas); }
-.chips [aria-pressed="true"] { color: #2a6d76; background: var(--brand-tint); }
-.chips img { border-radius: 50%; background: #fff; }
+.upload-patients { display: flex; flex-direction: column; gap: 24px; overflow-y: auto; overscroll-behavior: contain; }
+.upload-patients label { display: flex; flex: none; align-items: center; gap: 16px; padding: 11px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; }
+.upload-patients label:has(:checked) { padding: 10px; border: 2px solid var(--brand); }
+.upload-patients img { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--canvas); }
+.upload-patients .patient-name { flex: 1; min-width: 0; font-size: 16px; line-height: 20px; white-space: normal; overflow-wrap: anywhere; }
+.upload-patients small { margin-top: 4px; font-size: 14px; line-height: 16px; color: var(--text-light); }
+.upload-patients input { appearance: none; flex: none; width: 22px; height: 22px; margin: 1px; border: 2px solid color-mix(in srgb, var(--text-light) 38%, var(--surface)); border-radius: 50%; cursor: pointer; }
+.upload-patients input:checked { border: 7px solid var(--brand); }
+.upload-patients.keyboard input:focus { outline: 2px solid var(--brand-text); outline-offset: 2px; }
+.upload-patients + .button { flex: none; }
 .form { display: flex; flex-direction: column; gap: 16px; }
 /* Поле из UI Kit: пустое показывает подпись внутри, заполненное — на рамке. Высота 64 вместе с подписью */
 .field { position: relative; display: flex; align-items: center; gap: 8px; height: 56px; margin-top: 8px; padding: 0 14.5px; border: 1.5px solid #d7d7d9; border-radius: 16px; background: var(--surface); }

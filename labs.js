@@ -365,7 +365,6 @@ import { preparationContent } from './shared/preparation.js';
   // ——— Нижние шторки ———
   const OUTSIDE_HINT = 'Вы записались не через НаПоправку. Мы добавили эту запись, когда вы загрузили медицинское заключение в Медкарту';
   const menuRow = (ic, title, note, a) => `<button type="button" class="menu-row" ${a}>${icon(ic)}<span><b>${esc(title)}</b>${note ? `<small>${esc(note)}</small>` : ''}</span>${icon('chevron-24', 'card-chevron')}</button>`;
-  const chips = (list, chosen, name) => `<div class="chips" role="group" aria-label="Пациент">${list.map((p) => `<button type="button" aria-pressed="${p.id === chosen}" ${act(name, p.id)}>${window.PATIENT.chip(p)}</button>`).join('')}</div>`;
   const field = (id, label, attrs, unit = '') => `<label class="field" for="${id}"><span>${label}</span><input id="${id}" name="${id}" placeholder=" " ${attrs}>${/type="date"/.test(attrs) ? icon('calendar') : ''}${unit ? `<em>${esc(unit)}</em>` : ''}</label>`;
   const submit = (label) => `<button type="submit" class="button button--large"><span class="button-label">${label}</span></button>`;
   const prepIcons = { clock: 'clock-20', calendar: 'calendar', check: 'check-24', clipboard: 'file-20', vial: 'flask', info: 'info-16' };
@@ -388,8 +387,18 @@ import { preparationContent } from './shared/preparation.js';
       const other = (ic, title, note, place) => menuRow(ic, title, note, act('note', `Здесь откроется выбор файла. Документ сохраним в «${place}»`));
       return `<h3>Добавить документ</h3><div>${menuRow('flask', 'Анализы', 'Расшифруем и покажем динамику', act('sheet', 'upload'))}<hr>${other('file-lines', 'Заключение врача', 'После приёма или консультации', 'Заключения')}${other('svc-mrt', 'Обследование', 'УЗИ, МРТ, ЭКГ и другие', 'Обследования')}${other('file-lines', 'Другой документ', 'Справка, выписка, направление', 'Другие документы')}</div>`;
     },
-    upload: () => `<h3>Добавить анализы</h3>${app.patients().length > 1 ? `<div><p class="what-note">Чьи анализы</p>${chips(app.patients(), who(), 'patient')}</div>` : ''}
-      <div>${menuRow('file-lines', 'Выбрать файл', 'PDF, JPEG или PNG', act('upload'))}${menuRow('picture', 'Выбрать фото', 'Из галереи', act('upload'))}${menuRow('photo', 'Сфотографировать бланк', 'Чтобы была видна вся страница', act('upload'))}<hr>${menuRow('p-edit', 'Ввести вручную', 'Один показатель', act('entry'))}</div>`,
+    upload: () => {
+      const action = (method) => app.patients().length > 1 ? act('sheet', `recipient-${method}`) : act('addLab', method);
+      return `<h3>Добавить анализы</h3><div>
+        ${menuRow('file-lines', 'Выбрать файл', 'PDF, JPEG или PNG', action('file'))}
+        ${menuRow('picture', 'Выбрать фото', 'Из галереи', action('photo'))}
+        ${menuRow('photo', 'Сфотографировать бланк', 'Чтобы была видна вся страница', action('camera'))}<hr>
+        ${menuRow('p-edit', 'Ввести вручную', 'Один показатель', action('manual'))}
+      </div>`;
+    },
+    recipient: (method) => `<h3>Чьи это анализы?</h3><div class="upload-patients" role="radiogroup" aria-labelledby="sheet-title">
+      ${app.patients().map((p) => `<label>${window.PATIENT.chip(p)}<input type="radio" name="recipient" value="${p.id}"${p.id === who() ? ' checked' : ''}></label>`).join('')}
+    </div>${button('Подтвердить', act('addLab', method))}`,
     processing: () => `<div class="sheet-state">${icon('loader-64', 'job-spin')}<h3>Расшифровываем бланк</h3><p class="what-note">Можете продолжать свои дела. Пришлём уведомление, когда всё будет готово</p></div>${button('Понятно', act('close'))}`,
     success: (id) => {
       const r = recordOf(id);
@@ -477,7 +486,7 @@ import { preparationContent } from './shared/preparation.js';
     if (name === 'chat' && thinking !== chatKey(arg) && !(chatOf(arg) || {}).answered && !(chatOf(arg) || {}).end) reply(arg);
     return SCREENS[name](arg);
   };
-  // open — шторка выезжает, swap — та же шторка меняет содержимое, still — перерисовка без анимации
+  // open — шторка выезжает, swap — та же шторка меняет содержимое
   const drawSheet = (mode = 'open') => {
     const box = $('#sheet');
     // В галерее карточек и деталек сам телефон скрыт.
@@ -503,7 +512,13 @@ import { preparationContent } from './shared/preparation.js';
       }
     }
     $('h3', panel).id = 'sheet-title'; panel.setAttribute('aria-labelledby', 'sheet-title');
-    if (mode !== 'still') panel.focus({ preventScroll: true });
+    const patients = $('.upload-patients', panel);
+    if (patients) {
+      // WebKit не всегда показывает :focus-visible после переключения радио стрелками
+      patients.onkeydown = () => patients.classList.add('keyboard');
+      patients.onpointerdown = () => patients.classList.remove('keyboard');
+      $(':checked', patients).focus();
+    } else panel.focus({ preventScroll: true });
   };
 
   // Фокус возвращаем на кнопку, которая открыла шторку. Экран к этому моменту уже перерисован, поэтому ищем её заново
@@ -535,7 +550,9 @@ import { preparationContent } from './shared/preparation.js';
   // К списку показателей. Если вводили значение, сначала закрываем форму
   const toLabs = () => {
     state.query = '';
-    const open = () => { if (current() !== 'labs') app.go('labs'); else { app.draw(); top(); } };
+    // Возврат из формы по истории может восстановить прежнего пациента
+    const patient = who();
+    const open = () => { if (current() !== 'labs') app.go('labs', { changes: { patient } }); else { app.setPatient(patient); top(); } };
     if (/^(pick$|add-)/.test(current()) && entry.base !== undefined) app.unwind(entry.base, open); else open();
   };
   let toastTimer = 0;
@@ -648,7 +665,6 @@ import { preparationContent } from './shared/preparation.js';
     sheet: (arg) => { const [name, rest] = parse(arg); remember(); const inside = !!sheet; if (inside) before.push(sheet); sheet = [name, rest]; drawSheet(inside ? 'swap' : 'open'); },
     // «Назад» в шторке возвращает прежнее содержимое и фокус на строку, с которой ушли
     previous: () => { const from = sheet; sheet = before.pop(); drawSheet('swap'); const b = $(`.sheet [data-act="sheet"][data-arg="${CSS.escape(from.filter(Boolean).join('-'))}"]`); if (b) b.focus({ preventScroll: true }); },
-    patient: (id) => { state.query = ''; app.setPatient(id); drawSheet('still'); $(`.sheet [data-act="patient"][data-arg="${id}"]`).focus({ preventScroll: true }); },
     // С экрана биомаркера показатель уже известен, поэтому выбор пропускаем
     entry: (key) => {
       // Из неудачной загрузки: форма могла быть уже открыта
@@ -698,7 +714,15 @@ import { preparationContent } from './shared/preparation.js';
     finish: (id) => { const c = chatOf(id); if (thinking === chatKey(id)) { clearTimeout(answerTimer); thinking = null; } c.end = now(); draft = ''; app.draw(); top(); },
     rate: (n) => { chatOf(parse(current())[1]).stars = Number(n); app.draw(); $(`[data-act="rate"][data-arg="${n}"]`).focus({ preventScroll: true }); },
     results: () => { closeSheet(); toLabs(); },
-    upload: () => {
+    addLab: (method) => {
+      const selected = $('.upload-patients :checked');
+      if (selected && selected.value !== who()) {
+        state.query = '';
+        // Черновик открытой формы принадлежит прежнему пациенту
+        if (method === 'manual' && current().startsWith('add-')) entry = blank();
+        app.setPatient(selected.value);
+      }
+      if (method === 'manual') { ACTS.entry(); return; }
       const job = { patient: who(), status: 'work' };
       state.jobs = [...state.jobs.filter((j) => j.patient !== job.patient || j.status === 'work'), job]; // неудачную попытку заменяем новой
       // Файл отправлен: вернуться к выбору уже нельзя, та же шторка показывает расшифровку, а под ней открывается список
@@ -747,9 +771,12 @@ import { preparationContent } from './shared/preparation.js';
     if (e.key === 'Escape' && sheet) ACTS.close();
     // Пока шторка открыта, Tab ходит только внутри неё
     if (e.key === 'Tab' && sheet) {
-      const all = [...document.querySelectorAll('.sheet button, .sheet input')], at = all.indexOf(document.activeElement);
-      const to = e.shiftKey ? (at <= 0 ? all.length - 1 : null) : at === all.length - 1 ? 0 : null;
-      if (to !== null) { e.preventDefault(); all[to].focus(); }
+      const all = [...document.querySelectorAll('.sheet button, .sheet input:not([type="radio"]), .sheet input:checked')], at = all.indexOf(document.activeElement);
+      // В WebKit Tab может пропускать кнопки. Группа радио занимает одну позицию
+      const to = e.shiftKey ? (at <= 0 ? all.length - 1 : at - 1) : (at + 1) % all.length;
+      if (['document', 'upload', 'recipient'].includes(sheet[0]) || (e.shiftKey ? at <= 0 : at === all.length - 1)) {
+        e.preventDefault(); all[to].focus();
+      }
     }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.point')) { e.preventDefault(); ACTS.point(e.target.closest('.point').dataset.arg); }
   });

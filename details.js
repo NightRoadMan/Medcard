@@ -20,10 +20,17 @@
 
   // Чем оплачено и откуда скидка: small-информер из UI Kit. Процент считаем из цен на этом же экране
   const PROMO = { hot: ['fire', (n) => `−${n}% по горящей цене`], brand: ['service', (n) => `−${n}% скидка от НаПоправку, действует только на первый приём`], points: ['coin-line'] };
+  const sum = (s) => parseInt(s.replace(/\D/g, ''), 10);
   const promo = (p) => {
     if (!p || !PROMO[p.type]) return '';
-    const [ic, text] = PROMO[p.type], sum = (s) => parseInt(s.replace(/\D/g, ''), 10);
+    const [ic, text] = PROMO[p.type];
     return `<div class="promo promo--${p.type}">${icon(ic)}<div>${text ? `<p>${text(Math.round((1 - sum(p.now) / sum(p.old)) * 100))}</p>` : ''}${p.points ? `<p class="promo-points">Оплачено частично ${icon('coin-16')} баллами</p>` : ''}</div></div>`;
+  };
+
+  const bookingPayment = (title, { now, old, type }) => {
+    const label = { hot: 'Горящая цена', brand: 'Скидка НаПоправку', points: 'Оплата баллами' }[type];
+    const off = old ? sum(old) - sum(now) : 0;
+    return window.LABS.orderPayment({ items: [[title, old || now]], discount: label && off > 0 && [label, off], total: now });
   };
 
   const contacts = (p, links, extra = '') => `<div class="contacts"><button type="button" class="place-open"><span class="place-name">${esc(p.name)}</span>${icon('chevron-24', 'card-chevron')}</button>${address(p)}${links}${extra}</div>`;
@@ -69,6 +76,7 @@
   // ——— Очная запись ———
   const visits = ({ state, who, clinic, date, recognized }, person, extra) => {
     const def = states.VISIT[state];
+    const cost = def.price && extra.price;
     const before = state === 'confirmed' || state === 'pending';
     const after = state === 'visited' || state === 'unconfirmed';
     const outside = state === 'outside';
@@ -87,11 +95,12 @@
       title: 'Детали записи', date: def.hideDate ? null : date,
       body: [
         island([
-          head(def.status, who.title, def.price && extra.price, !showContacts ? `<p class="what-note head-note">${esc(clinic.name)}</p>` : ''),
+          head(def.status, who.title, cost, !showContacts ? `<p class="what-note head-note">${esc(clinic.name)}</p>` : ''),
           state === 'error' && what('Клиника не приняла запись', 'Приезжать не нужно. Выберите другое время или позвоните в клинику'),
           who.name && doctorOpen(who),
-          def.price && promo(extra.price),
+          promo(cost),
           points && informer(points),
+          cost && bookingPayment(who.title, cost),
           buttons.length && `<div class="stack">${buttons.join('')}</div>`,
         ]),
         showContacts && island([
@@ -117,6 +126,7 @@
   };
   const requests = ({ state, who, clinic, date }, person, extra) => {
     const def = states.REQUEST[state];
+    const cost = def.price && extra.price;
     const waiting = !!def.full;
     const dated = /\d/.test(date);
     const made = dated ? created(date) : shift(TODAY, 0, -52);
@@ -125,10 +135,11 @@
       title: 'Детали заявки', date: waiting && dated ? `Предварительно: ${date}` : date,
       body: [
         island([
-          head(def.status, who.title, def.price && extra.price),
+          head(def.status, who.title, cost),
           what(...text),
           who.name && doctorOpen(who),
           waiting && informer({ type: 'soon', text: 'Баллы будут начислены после подтверждения записи', points: 200 }),
+          cost && bookingPayment(who.title, cost),
           AGAIN,
         ]),
         island([contacts(clinic, link({ phone: clinic.phone })), waiting && map(clinic)], 'island--links island--place'),
@@ -155,7 +166,7 @@
     const def = states.LAB[state];
     const before = state === 'creating' || state === 'waiting';
     // Баллами оплачена та часть, что видна в цене карточки
-    const used = extra.points || (extra.price.type === 'points' ? order.sum - parseInt(extra.price.now.replace(/\D/g, ''), 10) : 0);
+    const used = extra.points || (extra.price.type === 'points' ? order.sum - sum(extra.price.now) : 0);
     const paid = C.rub(order.sum - used);
     const count = order.tests.length;
     const ready = extra.docs;
@@ -212,7 +223,10 @@
           S.box && `<div class="consent">${what('Результаты можно получить в лаборатории', 'При заказе вы не дали согласие на их передачу в НаПоправку')}</div>`,
           promo(extra.price),
           S.informer && informer(S.informer),
-          window.LABS.orderPayment({ tests: order.tests, draw: order.draw, used, paid, back: S.back }),
+          window.LABS.orderPayment({
+            items: [...order.tests, ['Взятие крови из вены', order.draw]],
+            discount: used && ['Оплата баллами', used], total: paid, paid: true, back: S.back,
+          }),
           S.again && big(REPEAT(order)),
         ], S.again ? '' : 'island--links'),
         done.length && island([askAi(`order-${order.rec}`, done.length > 1)]),

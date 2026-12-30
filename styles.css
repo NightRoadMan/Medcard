@@ -300,8 +300,8 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .total-row span { overflow-wrap: anywhere; }
 .total-row i { flex: 1; min-width: 12px; height: 1px; margin-bottom: 3px; background: repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px 3px); }
 .total-row b { flex: none; font-size: 14px; font-weight: 600; line-height: 18px; }
-.total-row--points { color: var(--positive); }
-.total-row--paid, .total-row--paid b { font-size: 16px; font-weight: 700; line-height: 20px; color: var(--text); }
+.total-row--discount { color: var(--positive); }
+.total-row--sum, .total-row--sum b { font-size: 16px; font-weight: 700; line-height: 20px; color: var(--text); }
 
 .about { padding: 8px 16px; font-size: 12px; line-height: 18px; color: var(--text-soft); }
 .about p { display: flex; align-items: baseline; gap: 4px; }

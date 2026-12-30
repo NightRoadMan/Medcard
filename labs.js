@@ -371,13 +371,12 @@ import { preparationContent } from './shared/preparation.js';
   const prepIcons = { clock: 'clock-20', calendar: 'calendar', check: 'check-24', clipboard: 'file-20', vial: 'flask', info: 'info-16' };
   const SHEETS = {
     payment: (data) => {
-      const { tests, draw, used, paid, back } = JSON.parse(data);
+      const { items, discount, total, paid, back } = JSON.parse(data);
       const dotted = (name, sum, cls = '') => `<p class="total-row ${cls}"><span>${esc(name)}</span><i></i><b>${esc(sum)}</b></p>`;
       return `<h3>Детали оплаты</h3><div class="totals">
-        ${tests.map(([name, sum]) => dotted(name, sum)).join('')}
-        ${dotted('Взятие крови из вены', draw)}
-        ${used ? dotted('Оплата баллами', `−${C.rub(used)}`, 'total-row--points') : ''}
-        ${dotted('Оплачено', paid, 'total-row--paid')}
+        ${items.map(([name, sum]) => dotted(name, sum)).join('')}
+        ${discount ? dotted(discount[0], `−${C.rub(discount[1])}`, 'total-row--discount') : ''}
+        ${dotted(paid ? 'Оплачено' : 'Оплата в клинике', total, 'total-row--sum')}
         ${back ? dotted('Возвращено', back) : ''}
       </div>${button('Понятно', act('close'))}`;
     },

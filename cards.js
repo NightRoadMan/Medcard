@@ -62,10 +62,7 @@
     return `<button type="button" class="island prep"${action}><img src="./assets/meddata/labs.webp" alt="" width="48" height="48"><span><b>Подготовка к анализам</b><small>Чтобы результаты были точными</small></span>${icon('chevron-24')}</button>`;
   };
 
-  const resultEta = (date) => {
-    const label = 'Результаты примерно', value = `к ${esc(date)}`;
-    return `<div class="result-eta" role="group" aria-label="${label} ${value}"><span aria-hidden="true">${label}</span> <b aria-hidden="true">${value}</b></div>`;
-  };
+  const resultEta = (state, date) => `<p class="link result-eta">${icon('clock-20')}<span class="link-text">${state === 'partial' ? 'Остальные' : 'Результаты'} примерно к ${esc(date)}</span></p>`;
 
   const address = (p) => `<div class="place"><p>${esc(p.address)}</p>${
     p.metro ? `<p class="metro metro--${p.line || 2}"><i></i>${esc(p.metro)}<span>${esc(p.distance)}</span></p>`
@@ -102,8 +99,8 @@
     c.note && `<p class="card-note">${esc(c.note)}</p>`,
     c.searching && `<p class="searching">${icon('loader')}${esc(c.searching)}</p>`,
     c.links && links(c.links),
+    c.source?.eta && resultEta(c.source.state, c.source.eta),
     c.buttons && `<div class="buttons">${c.buttons.map((b) => button(b.opens && c.open ? { ...b, open: c.open } : b)).join('')}</div>`,
-    c.source?.eta && resultEta(c.source.eta),
   ].filter(Boolean).join('')}</article>`;
 
   // ——— Состояния ———
@@ -185,13 +182,14 @@
   const REPEAT = { label: 'Заказать ещё раз' };
   const REPEAT_SOFT = { ...REPEAT, kind: 'secondary' };
   const RESULTS = { label: 'Посмотреть результаты', opens: true };
-  const resultsBy = (order, date) => {
-    if (!Number.isFinite(order.resultDays) || order.resultDays < 0) return;
+  const resultsBy = (order, date, ready = 0) => {
+    const days = order.resultDays?.slice(ready);
+    if (!days?.length || !days.every((n) => Number.isFinite(n) && n >= 0)) return;
     const D = window.LABDATA;
     const [day, month, year = D.today.slice(0, 4)] = date.split(' ');
     // В примерах анализы сдали сегодня, но не раньше даты заказа.
     const sampled = Math.max(Date.parse(D.today), Date.UTC(year, D.MONTHS.indexOf(month), day));
-    const eta = new Date(sampled + order.resultDays * 864e5).toISOString().slice(0, 10);
+    const eta = new Date(sampled + Math.max(...days) * 864e5).toISOString().slice(0, 10);
     return D.day(eta, !eta.startsWith(D.today.slice(0, 4)));
   };
   // docs — сколько бланков пришло, по одному на готовый анализ: столько же файлов в детальке
@@ -212,8 +210,9 @@
   const lab = (state, order, office, date, extra = {}) => {
     const { full, strong: strongDef, refund, ...base } = LAB[state];
     const { strong: strongExtra, returned, ...rest } = extra;
-    const strong = strongExtra !== undefined ? strongExtra : strongDef && strongDef(order, extra.docs || base.docs);
-    const eta = state === 'working' && resultsBy(order, date);
+    const ready = extra.docs ?? base.docs;
+    const strong = strongExtra !== undefined ? strongExtra : strongDef && strongDef(order, ready);
+    const eta = (state === 'working' || state === 'partial') && resultsBy(order, date, ready);
     const card = { ...base, title: order.title, tests: order.tests.map(([name]) => name), date: `Заказ от ${date}`, price: { now: order.price }, lines: [] };
     if (!full) card.lines.push({ text: office.name, clip: true });
     if (strong) card.lines.push({ text: strong, strong: true });

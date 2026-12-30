@@ -187,8 +187,8 @@
     }[state];
     const cost = used ? { type: 'points', now: paid, old: order.price, points: state === 'cancelled' ? null : `−${used} баллов` } : { now: order.price };
     const returned = state === 'cancelled' && used ? `<p class="returned">${icon('coin-16')}${used} баллов вернулись на баланс</p>` : '';
-    const summary = eta ? `<div class="what">${resultEta(eta)}<p class="what-note">Это ориентир: лаборатория может прислать их раньше или позже</p></div>`
-      : S.what ? what(S.what[0], S.what[1], returned) : '';
+    const summary = S.what ? what(S.what[0], S.what[1], returned) : '';
+    const estimate = eta ? `<div class="what">${resultEta(state, eta)}<p class="what-note">Это ориентир: лаборатория может прислать их раньше или позже</p></div>` : '';
     // Анализ из нескольких показателей открывает их список, из одного сразу ведёт в биомаркер
     const goes = (r) => (!r ? SAMPLE : r.rows.length > 1 ? `data-over="report-${r.id}"` : `data-over="marker-${r.rows[0].key}" data-pick="${r.id}"`);
     const test = ([name, sum], i) => {
@@ -210,7 +210,7 @@
       title: 'Детали заказа', date: `Заказ от ${date.replace(` ${TODAY.getFullYear()}`, '')}`,
       body: [
         island([
-          head(def.status, 'Заказ анализов', cost, summary),
+          head(def.status, 'Заказ анализов', cost, summary + estimate),
           S.box && `<div class="consent">${what('Результаты можно получить в лаборатории', 'При заказе вы не дали согласие на их передачу в НаПоправку')}${row('info-20', 'Как получить результаты')}</div>`,
           promo(extra.price),
           S.informer && informer(S.informer),

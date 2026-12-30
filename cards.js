@@ -111,12 +111,12 @@
 
   const VISIT = {
     confirmed: { status: ['check', 'Запись подтверждена', 'green'], full: true, price: true, buttons: [MOVE, AGAIN] },
-    visited: { status: ['check', 'Запись подтверждена', 'grey'], price: true, docs: 2, informer: { type: 'given', points: 200 }, buttons: [AGAIN, REVIEW] },
+    visited: { status: ['check', 'Запись подтверждена', 'green'], price: true, docs: 2, informer: { type: 'given', points: 200 }, buttons: [AGAIN, REVIEW] },
     pending: { status: ['clock', 'Нет подтверждения', 'yellow'], hideDate: true, full: true, price: true, buttons: [AGAIN] },
     unconfirmed: { status: ['clock', 'Нет подтверждения', 'grey'], hideDate: true, price: true, buttons: [AGAIN] },
     cancelled: { status: ['block', 'Отменена', 'grey'], buttons: [AGAIN] },
     error: { status: ['block', 'Ошибка записи', 'red'], buttons: [AGAIN] },
-    missed: { status: ['block', 'Пациент не был на приёме', 'grey'], buttons: [AGAIN] },
+    missed: { status: ['block', 'Пациент не был на приёме', 'red'], buttons: [AGAIN] },
     moderated: { status: ['block', 'Отменена модератором', 'red'], buttons: [AGAIN] },
     outside: { status: [null, 'Вне НаПоправку', 'grey', 'outside'], docs: 2 },
   };
@@ -127,7 +127,7 @@
     noAnswer: { status: ['block', 'Недозвон', 'red'], comment: 'Клиника не дозвонилась. Для подтверждения записи перезвоните в клинику', phone: true },
     failed: { status: ['block', 'Запись не состоялась', 'red'], comment: 'По телефону записаться не получилось' },
     self: { status: ['phone', 'Вы дозвонились сами', 'grey'] },
-    moved: { status: ['clock', 'Перенос обратного звонка', 'grey'] },
+    moved: { status: ['clock', 'Перенос обратного звонка', 'teal'] },
   };
 
   // who — врач или услуга, clinic — клиника, extra — отличия частного случая
@@ -167,8 +167,8 @@
     waiting: { details: false, status: ['clock', SOON, 'purple'], doctor: true, buttons: [CHAT] },
     active: { details: false, status: ['chat', 'Идёт консультация', 'green'], doctor: true, dated: true, buttons: [{ ...CHAT, unread: 2 }] },
     preparing: { status: ['clock', 'Медзаключение готовится', 'green'], doctor: true, dated: true, buttons: [HISTORY] },
-    ready: { status: ['check', 'Консультация завершена', 'grey'], doctor: true, dated: true, buttons: [{ label: 'Посмотреть медзаключение', kind: 'telemed' }] },
-    done: { status: ['check', 'Консультация завершена', 'grey'], doctor: true, dated: true, buttons: [HISTORY] },
+    ready: { status: ['check', 'Консультация завершена', 'green'], doctor: true, dated: true, buttons: [{ label: 'Посмотреть медзаключение', kind: 'telemed' }] },
+    done: { status: ['check', 'Консультация завершена', 'green'], doctor: true, dated: true, buttons: [HISTORY] },
   };
   const telemed = (state, doc, when, extra = {}) => {
     const { doctor: hasDoctor, dated, ...base } = TELEMED[state];
@@ -198,10 +198,10 @@
     waiting: { status: ['check', 'Ожидает сдачи', 'green'], full: true, prep: true },
     working: { status: ['clock', 'Анализы в работе', 'green'] },
     partial: { status: ['clock', 'Часть результатов готова', 'green'], docs: 2, strong: (o, ready) => `Готово ${ready} из ${o.tests.length} · ещё ${o.tests.length - ready} в работе`, buttons: [RESULTS] },
-    ready: { status: ['check', 'Результаты готовы', 'grey'], docs: 3, buttons: [RESULTS, REPEAT_SOFT] },
-    done: { status: ['check', 'Заказ выполнен', 'grey'], full: true, text: 'Результаты можно получить в лаборатории', buttons: [REPEAT] },
-    incomplete: { status: ['check', 'Заказ выполнен частично', 'grey'], docs: 2, strong: (o, ready) => `Выполнено ${ready} из ${o.tests.length} · вернули ${o.rest(ready)}`, buttons: [RESULTS, REPEAT_SOFT] },
-    expired: { status: ['block', 'Срок сдачи истёк', 'grey'], strong: (o) => `Вернули ${o.price} на карту •• 4417`, buttons: [REPEAT] },
+    ready: { status: ['check', 'Результаты готовы', 'green'], docs: 3, buttons: [RESULTS, REPEAT_SOFT] },
+    done: { status: ['check', 'Заказ выполнен', 'green'], full: true, text: 'Результаты можно получить в лаборатории', buttons: [REPEAT] },
+    incomplete: { status: ['check', 'Заказ выполнен частично', 'yellow'], docs: 2, strong: (o, ready) => `Выполнено ${ready} из ${o.tests.length} · вернули ${o.rest(ready)}`, buttons: [RESULTS, REPEAT_SOFT] },
+    expired: { status: ['block', 'Срок сдачи истёк', 'red'], strong: (o) => `Вернули ${o.price} на карту •• 4417`, buttons: [REPEAT] },
     cancelling: { status: ['clock', 'Отменяем заказ', 'yellow'], refund: true },
     cancelled: { status: ['block', 'Заказ отменён', 'grey'], strong: (o) => `Вернули ${o.price} на карту •• 4417`, buttons: [REPEAT] },
     rejected: { status: ['block', 'Лаборатория не приняла заказ', 'red'], strong: (o) => `Вернули ${o.price} на карту •• 4417`, buttons: [REPEAT] },

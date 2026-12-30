@@ -1,6 +1,6 @@
 // Детальки. render() рисует экран по карточке: у неё в source лежит, из какой записи она собрана.
 (() => {
-  const { icon, parts, states } = window.CARDS;
+  const { icon, parts, states, buttons: { REPEAT }, POINTS_PER_TEST } = window.CARDS;
   const { esc, status, price, doctor, address, link, prep, resultEta, informer, button } = parts;
   const C = window.CONTENT;
   const D = window.LABDATA;
@@ -13,7 +13,6 @@
   const big = (b) => button({ ...b, large: true });
   const AGAIN = big({ label: 'Записаться ещё раз', points: 100 });
   const REVIEW = big({ label: 'Оставить отзыв', points: 50, kind: 'secondary' });
-  const REORDER = big({ label: 'Заказать ещё раз' });
   const MOVE = row('calendar-move', 'Перенести или отменить');
 
   const what = (main, note, extra = '') => `<div class="what"><p class="what-main">${esc(main)}</p>${note ? `<p class="what-note">${esc(note)}</p>` : ''}${extra}</div>`;
@@ -165,9 +164,10 @@
     const paid = C.rub(order.sum - used);
     const count = order.tests.length;
     const ready = extra.docs;
-    const promise = { type: 'soon', text: 'Начислим по 50 баллов за каждый выполненный анализ', points: `до ${count * 50}` };
-    const partly = { type: 'soon', text: 'За выполненные анализы вам начислены баллы', points: ready * 50 };
-    const given = { type: 'given', text: 'За этот заказ вам начислены баллы', points: count * 50 };
+    const points = count * POINTS_PER_TEST;
+    const promise = { type: 'soon', text: `Начислим по ${POINTS_PER_TEST} баллов за каждый выполненный анализ`, points: `до ${points}` };
+    const partly = { type: 'soon', text: 'За выполненные анализы вам начислены баллы', points: ready * POINTS_PER_TEST };
+    const given = { type: 'given', text: 'За этот заказ вам начислены баллы', points };
     const WORK = ['work', '', 'В работе'], FAIL = ['fail', '', 'Не выполнен'];
     // Готовые анализы стоят в заказе первыми, итог у них тот же, что в разделе «Анализы»
     const done = order.rec ? D.testsOf(order.rec) : [];
@@ -215,7 +215,7 @@
           promo(extra.price),
           S.informer && informer(S.informer),
           `<div class="links links--dark">${row('chat-20', 'Поддержка')}${before ? row('block-20', 'Отменить заказ') : ''}</div>`,
-          S.again && REORDER,
+          S.again && big(REPEAT(order)),
         ], S.again ? '' : 'island--links'),
         done.length && island([askAi(`order-${order.rec}`, done.length > 1)]),
         before && prep(def.prep && order.tests.map(([name]) => name)),

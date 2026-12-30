@@ -179,9 +179,11 @@
     return { ...card, ...extra, ...(dated ? { source: { type: 'telemed', state, who: doc, date: when } } : {}) };
   };
 
-  const REPEAT = { label: 'Заказать ещё раз' };
-  const REPEAT_SOFT = { ...REPEAT, kind: 'secondary' };
+  const POINTS_PER_TEST = 50;
+  const REPEAT = (order) => ({ label: 'Заказать ещё раз', points: order.tests.length * POINTS_PER_TEST });
   const RESULTS = { label: 'Посмотреть результаты', opens: true };
+  const repeatOnly = (order) => [REPEAT(order)];
+  const repeatWithResults = (order) => [REPEAT(order), { ...RESULTS, kind: 'secondary' }];
   const resultsBy = (order, date, ready = 0) => {
     const days = order.resultDays?.slice(ready);
     if (!days?.length || !days.every((n) => Number.isFinite(n) && n >= 0)) return;
@@ -197,23 +199,24 @@
     creating: { status: ['clock', 'Оформляем заказ', 'yellow'], full: true, text: 'Оплата прошла. Дождитесь подтверждения лаборатории перед визитом' },
     waiting: { status: ['check', 'Ожидает сдачи', 'green'], full: true, prep: true },
     working: { status: ['clock', 'Анализы в работе', 'green'] },
-    partial: { status: ['clock', 'Часть результатов готова', 'green'], docs: 2, strong: (o, ready) => `Готово ${ready} из ${o.tests.length} · ещё ${o.tests.length - ready} в работе`, buttons: [RESULTS] },
-    ready: { status: ['check', 'Результаты готовы', 'green'], docs: 3, buttons: [RESULTS, REPEAT_SOFT] },
-    done: { status: ['check', 'Заказ выполнен', 'green'], full: true, text: 'Результаты можно получить в лаборатории', buttons: [REPEAT] },
-    incomplete: { status: ['check', 'Заказ выполнен частично', 'yellow'], docs: 2, strong: (o, ready) => `Выполнено ${ready} из ${o.tests.length} · вернули ${o.rest(ready)}`, buttons: [RESULTS, REPEAT_SOFT] },
-    expired: { status: ['block', 'Срок сдачи истёк', 'red'], strong: (o) => `Вернули ${o.price} на карту •• 4417`, buttons: [REPEAT] },
+    partial: { status: ['clock', 'Часть результатов готова', 'green'], docs: 2, strong: (o, ready) => `Готово ${ready} из ${o.tests.length} · ещё ${o.tests.length - ready} в работе`, buttons: () => [RESULTS] },
+    ready: { status: ['check', 'Результаты готовы', 'green'], docs: 3, buttons: repeatWithResults },
+    done: { status: ['check', 'Заказ выполнен', 'green'], full: true, text: 'Результаты можно получить в лаборатории', buttons: repeatOnly },
+    incomplete: { status: ['check', 'Заказ выполнен частично', 'yellow'], docs: 2, strong: (o, ready) => `Выполнено ${ready} из ${o.tests.length} · вернули ${o.rest(ready)}`, buttons: repeatWithResults },
+    expired: { status: ['block', 'Срок сдачи истёк', 'red'], strong: (o) => `Вернули ${o.price} на карту •• 4417`, buttons: repeatOnly },
     cancelling: { status: ['clock', 'Отменяем заказ', 'yellow'], refund: true },
-    cancelled: { status: ['block', 'Заказ отменён', 'grey'], strong: (o) => `Вернули ${o.price} на карту •• 4417`, buttons: [REPEAT] },
-    rejected: { status: ['block', 'Лаборатория не приняла заказ', 'red'], strong: (o) => `Вернули ${o.price} на карту •• 4417`, buttons: [REPEAT] },
+    cancelled: { status: ['block', 'Заказ отменён', 'grey'], strong: (o) => `Вернули ${o.price} на карту •• 4417`, buttons: repeatOnly },
+    rejected: { status: ['block', 'Лаборатория не приняла заказ', 'red'], strong: (o) => `Вернули ${o.price} на карту •• 4417`, buttons: repeatOnly },
   };
   // extra.strong заменяет чёрную строку под датой, extra.returned добавляет строку с монетой
   const lab = (state, order, office, date, extra = {}) => {
-    const { full, strong: strongDef, refund, ...base } = LAB[state];
+    const { full, strong: strongDef, refund, buttons, ...base } = LAB[state];
     const { strong: strongExtra, returned, ...rest } = extra;
     const ready = extra.docs ?? base.docs;
     const strong = strongExtra !== undefined ? strongExtra : strongDef && strongDef(order, ready);
     const eta = (state === 'working' || state === 'partial') && resultsBy(order, date, ready);
     const card = { ...base, title: order.title, tests: order.tests.map(([name]) => name), date: `Заказ от ${date}`, price: { now: order.price }, lines: [] };
+    if (buttons) card.buttons = buttons(order);
     if (!full) card.lines.push({ text: office.name, clip: true });
     if (strong) card.lines.push({ text: strong, strong: true });
     if (returned) card.lines.push({ text: returned, strong: true, coin: true });
@@ -306,7 +309,7 @@
         ['Частные случаи', [
           ['Последний день сдачи', labCard('waiting', { date: `Заказ от ${C.lastDayOrder}`, strong: 'Сдать можно сегодня' })],
           ['Списаны баллы', labCard('working', (o) => ({ price: discount(o.price, 'points') }))],
-          ['Начислены баллы за заказ', labCard('ready', { informer: { type: 'given', text: 'За этот заказ вам начислены баллы', points: 150 } })],
+          ['Начислены баллы за заказ', labCard('ready', (o) => ({ informer: { type: 'given', text: 'За этот заказ вам начислены баллы', points: o.tests.length * POINTS_PER_TEST } }))],
           ['Длинный список анализов', labCard('ready', { docs: 5 }, C.longLabs[2][2])],
           ['Нет данных по каждому анализу', labCard('incomplete', (o) => ({ strong: `Вернули ${o.rest(2)} на карту •• 4417` }))],
           ['Возврат ещё не запущен', labCard('expired', { strong: null })],
@@ -396,5 +399,5 @@
     return catalogue;
   };
 
-  window.CARDS = { render, fit, icon, parts: { esc, status, price, doctor, address, link, prep, resultEta, informer, button }, states: { VISIT, REQUEST, TELEMED, LAB }, visit, request, telemed, lab, sets, buttons: { AGAIN, REVIEW, OUTSIDE } };
+  window.CARDS = { render, fit, icon, parts: { esc, status, price, doctor, address, link, prep, resultEta, informer, button }, states: { VISIT, REQUEST, TELEMED, LAB }, visit, request, telemed, lab, sets, POINTS_PER_TEST, buttons: { AGAIN, REVIEW, OUTSIDE, REPEAT } };
 })();

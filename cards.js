@@ -199,8 +199,8 @@
     if (returned) card.lines.push({ text: returned, strong: true, coin: true });
     if (refund) card.text = `Вернём ${order.price} на карту •• 4417, когда лаборатория подтвердит отмену`;
     if (full) {
-      const links = state === 'done' ? ['map', 'how'] : [{ hours: office.hours }, 'map'];
-      if (state === 'waiting') links.push('prep');
+      const links = state === 'waiting' ? [{ hours: office.hours }, 'map', 'prep'] : ['map'];
+      if (state === 'done') links.push('how');
       card.place = { ...office, clip: true, links };
     }
     return { ...card, ...rest, source: { type: 'labs', state, who: order, clinic: office, date } };

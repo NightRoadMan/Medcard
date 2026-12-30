@@ -196,14 +196,20 @@
       `<ul class="markers">${order.tests.map(test).join('')}${forms.length ? window.LABS.orderForms(forms) : ''}</ul>`,
     ], 'island--list');
     const passport = `<p class="passport">${icon('info-16')}Не забудьте взять с собой паспорт<img src="./assets/details/passport.webp" alt="" width="47" height="59"></p>`;
-    const place = island([contacts(clinic, link({ hours: clinic.hours }), before ? passport : ''), map(clinic)], `island--links island--place${before ? ' island--passport' : ''}`);
+    const links = [
+      link({ hours: clinic.hours }),
+      S.box && link('how'),
+      row('chat-20', 'Поддержка'),
+      before && row('block-20', 'Отменить заказ'),
+    ].filter(Boolean).join('');
+    const place = island([contacts(clinic, links, before ? passport : ''), map(clinic)], `island--links island--place${before ? ' island--passport' : ''}`);
     const made = shift(parse(date), 0, (order.sum % 540) + 20);
     return {
       title: 'Детали заказа', date: `Заказ от ${date.replace(` ${TODAY.getFullYear()}`, '')}`,
       body: [
         island([
           head(def.status, 'Заказ анализов', cost, summary + estimate),
-          S.box && `<div class="consent">${what('Результаты можно получить в лаборатории', 'При заказе вы не дали согласие на их передачу в НаПоправку')}${row('info-20', 'Как получить результаты')}</div>`,
+          S.box && `<div class="consent">${what('Результаты можно получить в лаборатории', 'При заказе вы не дали согласие на их передачу в НаПоправку')}</div>`,
           promo(extra.price),
           S.informer && informer(S.informer),
           window.LABS.orderPayment({ tests: order.tests, draw: order.draw, used, paid, back: S.back }),
@@ -214,7 +220,6 @@
         before && place,
         composition,
         !before && place,
-        island([row('chat-20', 'Поддержка'), before && row('block-20', 'Отменить заказ')], 'island--actions links--dark'),
         about([['Пациент:', extra.person || person], ['Заказ:', `от ${say(made)}`], ['ID заказа:', number(made), true]]),
       ],
     };

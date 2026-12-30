@@ -16,7 +16,6 @@
   // Адрес хранит вид, экран и вариант Медкарты: #phone/labs, #phone/data/2, #cards/telemed.
   // Две и больше медкарт — хвост m: #phone/all/m3, #phone/data/2/m2.
   // Лента по датам — dates: #phone/all/dates. Выбранный пациент стоит последним: #phone/all/m3/misha.
-  // Скрепка у стрелки — clip-arrow: #phone/all/2/clip-arrow, #cards/visits/2/clip-arrow.
   // Экран поверх раздела — четвёртая часть: #phone/all/1/2 (деталька второй карточки ленты), #phone/data/1/patient («О пациенте»),
   // #phone/data/1/labs и #phone/data/1/marker-tsh («Анализы»). «Карточки» и «Детальки»: #details/labs — все состояния, #details/labs/3 — только третье
   const readHash = () => {
@@ -25,10 +24,10 @@
     const who = parts.find((p) => C.patients.some((x) => x.id === p));
     const [view, option, third, over] = parts.filter((p) => p !== count && p !== who && p !== 'dates' && p !== 'clip-arrow');
     const v = Object.hasOwn(VIEWS, view) ? view : 'phone';
-    return { view: v, id: VIEWS[v].some(([id]) => id === option) ? option : VIEWS[v][0][0], third, over, count: count ? Number(count[1]) : 1, dates: parts.includes('dates'), clip: parts.includes('clip-arrow') ? 'arrow' : 'status', who: who || null };
+    return { view: v, id: VIEWS[v].some(([id]) => id === option) ? option : VIEWS[v][0][0], third, over, count: count ? Number(count[1]) : 1, dates: parts.includes('dates'), who: who || null };
   };
 
-  const state = { view: 'phone', variant: '1', count: 1, section: 'feed', cards: 'visits', filter: null, patient: null, details: 'visits', shown: { cards: null, details: null }, over: null, dates: false, clip: 'status' };
+  const state = { view: 'phone', variant: '1', count: 1, section: 'feed', cards: 'visits', filter: null, patient: null, details: 'visits', shown: { cards: null, details: null }, over: null, dates: false };
   const screenId = () => (state.section === 'data' ? 'data' : state.filter || 'all');
   const option = () => (state.view === 'phone' ? screenId() : state[state.view]);
   const choose = (id) => {
@@ -62,8 +61,7 @@
   const close = () => { state.over = null; LABS.closeSheet(); };
 
   const openHash = () => {
-    const { view, id, third, over, count, dates, clip, who } = readHash();
-    state.clip = clip;
+    const { view, id, third, over, count, dates, who } = readHash();
     state.view = view; close();
     if (option() !== id) choose(id);
     if (view === 'phone') {
@@ -80,8 +78,6 @@
     document.body.dataset.view = state.view;
     document.querySelectorAll('.view-switch button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === state.view));
     document.body.dataset.variant = state.variant;
-    document.body.dataset.clip = state.clip;
-    $(`#clip input[value="${state.clip}"]`).checked = true;
     $(`#variants input[value="${state.variant}"]`).checked = true;
     $(`#count input[value="${state.count}"]`).checked = true;
     $(`#grouping input[value="${state.dates ? 'dates' : 'groups'}"]`).checked = true;
@@ -256,7 +252,7 @@
     CARDS.fit(document.body);
     const tail = state.view === 'phone' ? (state.over ? `/${state.variant}/${state.over}` : state.variant === '2' ? '/2' : '')
       : shown() === null ? '' : `/${shown() + 1}`;
-    const hash = `#${state.view}/${option()}${tail}${state.clip === 'arrow' ? '/clip-arrow' : ''}${settingsTail()}`;
+    const hash = `#${state.view}/${option()}${tail}${settingsTail()}`;
     if (location.hash !== hash) history.replaceState(history.state, '', hash);
   };
 
@@ -265,7 +261,6 @@
     if (b) { state.view = b.dataset.view; close(); draw(); toTop(); }
   });
   $('#variants').addEventListener('change', (e) => { state.variant = e.target.value; close(); draw(); toTop(); });
-  $('#clip').addEventListener('change', (e) => { state.clip = e.target.value; draw(); });
   $('#count').addEventListener('change', (e) => { close(); setCount(Number(e.target.value)); draw(); toTop(); });
   $('#grouping').addEventListener('change', (e) => { close(); state.dates = e.target.value === 'dates'; draw(); toTop(); });
   $('#options').addEventListener('change', (e) => { close(); choose(e.target.value); draw(); toTop(); });

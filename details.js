@@ -132,7 +132,7 @@
     const made = dated ? created(date) : shift(TODAY, 0, -52);
     const text = dated ? REQUEST_TEXT[state] : ['Клиника перезвонит, чтобы выбрать время', REQUEST_TEXT[state][1]];
     return {
-      title: 'Детали заявки', date: waiting && dated ? `Предварительно: ${date}` : date,
+      title: 'Детали заявки', date,
       body: [
         island([
           head(def.status, who.title, cost),

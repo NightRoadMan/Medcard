@@ -36,6 +36,8 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .card-top { display: flex; flex-direction: column; gap: 6px; }
 .card-state { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .card-marks { display: flex; align-items: center; gap: 4px; flex: none; }
+[data-clip="status"] .card-state:has(.docs) { gap: 8px; }
+[data-clip="status"] .card-marks:has(.docs) { flex-grow: 1; justify-content: space-between; gap: 24px; }
 .card-chevron { color: var(--text-light); }
 .status, .docs { display: flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 16px; font-size: 13px; font-weight: 600; line-height: 16px; white-space: nowrap; background: var(--canvas); }
 .docs .icon { color: var(--text-soft); }
@@ -343,6 +345,7 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 
 /* ——— Оболочка прототипа ——— */
 [data-view="phone"] .board, body:not([data-view="phone"]) .stage, body:not([data-view="phone"]) :is(#variants, #count, #grouping), [data-section="data"] #grouping { display: none; }
+[data-view="details"] #clip, [data-view="phone"][data-section="data"] #clip { display: none; }
 body > .sheet-layer { position: fixed; border-radius: 0; }
 .screen-scroll:has(> .details:not([hidden])) > :not(.details), .screen:has(.details:not([hidden])) .tabbar { display: none; }
 .panel h1 { font-size: 22px; font-weight: 700; line-height: 28px; }
@@ -389,7 +392,7 @@ body > .sheet-layer { position: fixed; border-radius: 0; }
 
 @media (max-width: 899px) {
   .panel { padding: 16px; display: flex; flex-direction: column; gap: 12px; background: var(--surface); border-bottom: 1px solid var(--border); }
-  .options legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .options:not(#clip) legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .options-list { display: flex; flex-wrap: wrap; gap: 0 16px; }
   .options label { min-height: 36px; }
   /* На телефоне экран занимает всю ширину, своя строка состояния уже есть */

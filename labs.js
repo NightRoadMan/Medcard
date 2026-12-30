@@ -316,7 +316,7 @@
     if (typed) $('#message').focus({ preventScroll: true });
   };
   // ——— Нижние шторки ———
-  const OUTSIDE_HINT = 'Эту запись вы сделали не через НаПоправку. Мы не видим её статус и не можем перенести или отменить её';
+  const OUTSIDE_HINT = 'Вы записались не через НаПоправку. Мы добавили эту запись, когда вы загрузили медицинское заключение в Медкарту';
   const menuRow = (ic, title, note, a) => `<button type="button" class="menu-row" ${a}>${icon(ic)}<span><b>${esc(title)}</b>${note ? `<small>${esc(note)}</small>` : ''}</span>${icon('chevron-24', 'card-chevron')}</button>`;
   const chips = (list, chosen, name) => `<div class="chips" role="group" aria-label="Пациент">${list.map((p) => `<button type="button" aria-pressed="${p.id === chosen}" ${act(name, p.id)}>${window.PATIENT.chip(p)}</button>`).join('')}</div>`;
   const field = (id, label, attrs, unit = '') => `<label class="field" for="${id}"><span>${label}</span><input id="${id}" name="${id}" placeholder=" " ${attrs}>${/type="date"/.test(attrs) ? icon('calendar') : ''}${unit ? `<em>${esc(unit)}</em>` : ''}</label>`;

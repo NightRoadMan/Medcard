@@ -244,7 +244,8 @@
       return lab(state, o, office(), state === 'waiting' ? C.fresh : ordered(), { ...(state === 'waiting' ? { strong: C.deadline } : {}), ...(typeof extra === 'function' ? extra(o) : extra) });
     };
 
-    return {
+    // Порядок в этих наборах задаёт номера старых ссылок и наполнение примеров.
+    const catalogue = {
       visits: [
         ['С врачом', [...visits(doc), ['Вне НаПоправку', C.outsideDoctor(visit)]]],
         ['Услуга без врача', [...visits(srv), ['Вне НаПоправку', visit('outside', srv(), clinic(), past(), { recognized: true })]]],
@@ -296,6 +297,61 @@
         ['Длинные названия', C.longLabs.map(([name, state, o, place, extra]) => [name, lab(state, o, place, state === 'waiting' ? C.fresh : ordered(), extra)])],
       ],
     };
+
+    // Для галереи переиспользуем готовые карточки, не меняя наборы по старым ссылкам.
+    const [[, doctors], [, services], [, visitExtras]] = catalogue.visits;
+    const [[, applications], [, serviceApplications], [, requestExtras]] = catalogue.requests;
+    const byState = (list) => Object.fromEntries(list.map((entry) => [entry[1].source.state, entry]));
+    const v = byState(doctors), service = byState(services), req = byState(applications);
+    const [spent, uploaded, reviewed, noDate, noClinic, hot, discountPrice, confirmVisit, credited, needDoc, noMove] = visitExtras;
+    const caption = (name, [, card]) => [name, card];
+    const confirmed = [v.confirmed, v.visited];
+    const uncertain = [v.pending, v.unconfirmed];
+    const outcomes = [v.cancelled, v.missed];
+
+    catalogue.clinic = [
+      {
+        id: 'rtz', title: 'РТЗ',
+        note: 'Запись сразу попадает в расписание клиники.',
+        cards: [...confirmed, v.error, ...outcomes],
+      },
+      {
+        id: 'callback', title: 'Кнопка со звонком',
+        note: 'Мы проверяем итог звонка клиники и для заявок по кнопке, и для РТЗ в режиме чтения.',
+        cards: [...applications, ...confirmed, ...uncertain, ...outcomes],
+      },
+      {
+        id: 'no-callback', title: 'Кнопка без звонка',
+        note: 'Без звонка или проверки его итога сразу нет подтверждения, в том числе при РТЗ в режиме чтения.',
+        cards: [req.sent, req.calling, req.processing, req.noAnswer, req.self, req.moved, ...uncertain, ...confirmed, ...outcomes],
+      },
+      {
+        id: 'phone', title: 'Телефон',
+        note: 'Пациент сам позвонил в клинику и договорился о приёме.',
+        cards: [...confirmed, ...outcomes],
+      },
+      {
+        id: 'points', title: 'После приёма: визит и баллы', chip: 'Визит и баллы',
+        note: 'Для начисления баллов иногда нужно подтвердить визит и добавить документ.',
+        cards: [confirmVisit, caption('Нужен документ', needDoc), spent, uploaded, caption('Баллы уже начислены', credited), reviewed],
+      },
+      {
+        id: 'outside', title: 'Вне НаПоправку',
+        note: 'Визит появился в Медкарте из загруженного заключения.',
+        cards: [caption('С врачом', v.outside), caption('Услуга без врача', service.outside), noClinic],
+      },
+      {
+        id: 'services', title: 'Услуга без врача', chip: 'Без врача',
+        note: 'Пациент записывается на услугу без выбора врача.',
+        cards: [...serviceApplications, ...services.filter(([, card]) => !['outside', 'moderated'].includes(card.source.state))],
+      },
+      {
+        id: 'special', title: 'Частные случаи',
+        note: 'Здесь собраны примеры скидок, неполных данных, длинных названий, недоступного переноса и редких отмен.',
+        cards: [hot, discountPrice, noDate, ...requestExtras, noMove, v.moderated, caption('Отменена модератором, услуга без врача', service.moderated)],
+      },
+    ];
+    return catalogue;
   };
 
   window.CARDS = { render, fit, icon, parts: { esc, status, price, doctor, link, informer, button }, states: { VISIT, REQUEST, TELEMED, LAB }, visit, request, telemed, lab, sets, buttons: { AGAIN, REVIEW, OUTSIDE } };

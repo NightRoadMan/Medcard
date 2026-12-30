@@ -366,6 +366,10 @@ body > .sheet-layer { position: fixed; border-radius: 0; }
 .state-picker button:focus-visible { outline-offset: -2px; }
 .board .details { border-radius: 32px; overflow: hidden; }
 .board figcaption { margin-bottom: 8px; font-size: 13px; line-height: 18px; color: var(--text-soft); }
+.board > [data-clinic] > h2 { margin-bottom: 4px; }
+.board > [data-clinic] > p { margin-bottom: 16px; font-size: 14px; line-height: 20px; color: var(--text-soft); }
+.board figcaption a { color: inherit; text-decoration: underline; text-decoration-color: #c4c5ca; text-underline-offset: 3px; }
+.board figcaption a:hover { color: var(--brand-text); text-decoration-color: currentColor; }
 
 @media (min-width: 900px) {
   body { display: grid; grid-template-columns: 304px minmax(0, 1fr); }
@@ -381,8 +385,8 @@ body > .sheet-layer { position: fixed; border-radius: 0; }
   .screen, .board .details { border-radius: 44px; box-shadow: 0 0 0 10px #0d0d0d; }
   .board--details .board-grid { gap: 48px 44px; padding: 0 10px 10px; }
   .board--details figcaption { margin: 0 -10px 18px; }
-  /* Чипов карточек больше, чем чипов деталек: в закреплённом виде они закрыли бы четверть экрана */
-  .board:not(.board--details) .state-picker { position: static; }
+  /* Длинную ленту чипов состояний не закрепляем, чтобы она не закрывала карточки */
+  .board:not(.board--details) .state-picker:not(.group-picker) { position: static; }
   /* Одна деталька или карточка стоит по центру, тип и состояние уже выбраны в панели и на чипе */
   .board--one .board-grid { grid-template-columns: repeat(auto-fit, 402px); justify-content: center; }
   .board--one figcaption { text-align: center; }
@@ -410,7 +414,9 @@ body > .sheet-layer { position: fixed; border-radius: 0; }
   .tabbar nav { width: min(360px, 100% - 16px); }
   .tab { flex-shrink: 1; }
   .board { padding: 0 0 48px; }
-  .board > section > h2 { padding: 0 16px; margin-bottom: 12px; }
+  .board > section > h2 { padding: 0 16px; }
+  .board > section:not([data-clinic]) > h2 { margin-bottom: 12px; }
+  .board > [data-clinic] > p { padding: 0 16px; }
   .board > section + section { margin-top: 32px; }
   .board figcaption { padding: 0 16px; }
   .board-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 24px 16px; }
@@ -432,7 +438,7 @@ body > .sheet-layer { position: fixed; border-radius: 0; }
   .board { padding-inline: 16px; }
   .board .state-picker { margin-inline: -16px; }
   .board--one:not(.board--details) .board-grid { grid-template-columns: repeat(auto-fit, 360px); justify-content: center; }
-  .board > section > h2, .board figcaption { padding-inline: 0; }
+  .board > section > h2, .board > [data-clinic] > p, .board figcaption { padding-inline: 0; }
 }
 @media (max-width: 345px) {
   [data-variant="2"] .sections button { font-size: 20px; }

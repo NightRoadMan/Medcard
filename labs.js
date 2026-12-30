@@ -96,6 +96,29 @@ import { preparationContent } from './shared/preparation.js';
   const latest = (key) => { const row = historyOf(key)[0]; return markerRow(row, shortDay(row.date)); };
 
   // ——— Карточка в блоке «Слежу»: значение и мини-график с нормой, без подписей осей ———
+  const miniPath = (x, y) => {
+    let path = `M${x[0]},${y[0]}`;
+    if (x.length === 2) return `${path} L${x[1]},${y[1]}`;
+    // В методе Fritsch–Carlson касательная на экстремуме горизонтальна. Сдачи в один день соединяем вертикально.
+    const slopes = x.slice(1).map((v, i) => (v === x[i] ? 0 : (y[i + 1] - y[i]) / (v - x[i])));
+    const m = [slopes[0]];
+    for (let i = 1; i < slopes.length; i++) {
+      const a = slopes[i - 1], b = slopes[i];
+      m.push(a * b > 0 ? (a + b) / 2 : 0);
+    }
+    m.push(slopes[slopes.length - 1]);
+    // Ограничиваем наклоны до построения кривой, так как у соседних участков общая касательная.
+    slopes.forEach((s, i) => {
+      const length = Math.hypot(m[i], m[i + 1]), limit = 3 * Math.abs(s);
+      if (length > limit) { m[i] *= limit / length; m[i + 1] *= limit / length; }
+    });
+    for (let i = 0; i < slopes.length; i++) {
+      const dx = (x[i + 1] - x[i]) / 3;
+      const end = `${x[i + 1]},${y[i + 1]}`;
+      path += dx ? ` C${x[i] + dx},${y[i] + dx * m[i]} ${x[i + 1] - dx},${y[i + 1] - dx * m[i + 1]} ${end}` : ` L${end}`;
+    }
+    return path;
+  };
   const miniChart = (all) => {
     const pts = all.slice().reverse(), last = pts[pts.length - 1];
     const W = 160, H = 56, P = 16;
@@ -112,7 +135,8 @@ import { preparationContent } from './shared/preparation.js';
       return `<rect x="${a}" y="${top}" width="${b - a}" height="${bottom - top}" class="chart-norm" shape-rendering="crispEdges"/>`;
     }).join('');
     const end = x[x.length - 1];
-    return `<svg class="mini mini--${VERDICT[assess(last)][0]}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${bands}<line x1="${end}" x2="${end}" y1="0" y2="${H}"/>${pts.length > 1 ? `<polyline points="${pts.map((p, i) => `${x[i]},${y(p.value)}`).join(' ')}"/>` : ''}<circle cx="${end}" cy="${y(last.value)}" r="6"/></svg>`;
+    const curve = pts.length > 1 ? `<path d="${miniPath(x, pts.map((p) => y(p.value)))}"/>` : '';
+    return `<svg class="mini mini--${VERDICT[assess(last)][0]}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${bands}<line x1="${end}" x2="${end}" y1="0" y2="${H}"/>${curve}<circle cx="${end}" cy="${y(last.value)}" r="6"/></svg>`;
   };
   const favCard = (key) => {
     const all = historyOf(key), row = all[0], m = D.markers[key], a = assess(row);

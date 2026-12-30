@@ -278,7 +278,7 @@ body:not([data-view="phone"]) .panel-more { display: none; }
 .fav-date { font-size: 12px; line-height: 18px; color: var(--text-soft); }
 .mini { position: absolute; left: 0; bottom: 4px; display: block; width: 100%; height: auto; color: #399fae; }
 .mini .chart-norm { fill: #d6f3d6; }
-.mini polyline { fill: none; stroke: #399fae; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.mini path { fill: none; stroke: #399fae; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .mini line { stroke: currentColor; stroke-width: 1; }
 .mini circle { fill: currentColor; stroke: var(--canvas); stroke-width: 2; }
 .mini--warn { color: var(--warning); }

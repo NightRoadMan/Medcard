@@ -1,7 +1,7 @@
 // Детальки. render() рисует экран по карточке: у неё в source лежит, из какой записи она собрана.
 (() => {
   const { icon, parts, states } = window.CARDS;
-  const { esc, status, price, doctor, address, link, prep, informer, button } = parts;
+  const { esc, status, price, doctor, address, link, prep, resultEta, informer, button } = parts;
   const C = window.CONTENT;
   const D = window.LABDATA;
   const CARD = 'на карту •• 4417';
@@ -157,7 +157,7 @@
   });
 
   // ——— Заказ анализов ———
-  const labs = ({ state, who: order, clinic, date, strong }, person, extra) => {
+  const labs = ({ state, who: order, clinic, date, eta }, person, extra) => {
     const def = states.LAB[state];
     const before = state === 'creating' || state === 'waiting';
     // Баллами оплачена та часть, что видна в цене карточки
@@ -175,7 +175,7 @@
     const S = {
       creating: { what: ['Оплата прошла', 'Дождитесь подтверждения лаборатории перед визитом'], informer: promise },
       waiting: { what: [`Сдать ${C.deadline.replace('До', 'до')}`], informer: promise },
-      working: { what: strong && [strong, 'Это ориентир: лаборатория может прислать их раньше или позже'], informer: promise, tests: () => WORK },
+      working: { informer: promise, tests: () => WORK },
       partial: { what: [`Готово ${ready} из ${count} · ещё ${count - ready} в работе`], informer: partly, tests: (i) => result(i) || WORK },
       ready: { informer: given, again: true, tests: result },
       done: { box: true, informer: given, again: true },
@@ -187,6 +187,8 @@
     }[state];
     const cost = used ? { type: 'points', now: paid, old: order.price, points: state === 'cancelled' ? null : `−${used} баллов` } : { now: order.price };
     const returned = state === 'cancelled' && used ? `<p class="returned">${icon('coin-16')}${used} баллов вернулись на баланс</p>` : '';
+    const summary = eta ? `<div class="what">${resultEta(eta)}<p class="what-note">Это ориентир: лаборатория может прислать их раньше или позже</p></div>`
+      : S.what ? what(S.what[0], S.what[1], returned) : '';
     // Анализ из нескольких показателей открывает их список, из одного сразу ведёт в биомаркер
     const goes = (r) => (!r ? SAMPLE : r.rows.length > 1 ? `data-over="report-${r.id}"` : `data-over="marker-${r.rows[0].key}" data-pick="${r.id}"`);
     const test = ([name, sum], i) => {
@@ -208,7 +210,7 @@
       title: 'Детали заказа', date: `Заказ от ${date.replace(` ${TODAY.getFullYear()}`, '')}`,
       body: [
         island([
-          head(def.status, 'Заказ анализов', cost, S.what ? what(S.what[0], S.what[1], returned) : ''),
+          head(def.status, 'Заказ анализов', cost, summary),
           S.box && `<div class="consent">${what('Результаты можно получить в лаборатории', 'При заказе вы не дали согласие на их передачу в НаПоправку')}${row('info-20', 'Как получить результаты')}</div>`,
           promo(extra.price),
           S.informer && informer(S.informer),

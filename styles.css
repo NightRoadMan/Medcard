@@ -108,6 +108,9 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .informer-points--soon p { max-width: 241px; }
 .informer-coins { display: flex; align-items: center; gap: 2px; flex: none; font-size: 16px; font-weight: 600; line-height: 20px; }
 
+.result-eta { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-radius: 16px; background: var(--canvas); font-size: 14px; line-height: 20px; }
+.result-eta b { font-size: 16px; font-weight: 600; white-space: nowrap; }
+
 .card-text { font-size: 13px; line-height: 18px; }
 .card-note { padding: 8px 12px; border-radius: 16px; font-size: 13px; line-height: 18px; background: #ffebeb; }
 .searching { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; }
@@ -442,6 +445,10 @@ body > .sheet-layer { position: fixed; border-radius: 0; }
   .board .state-picker { margin-inline: -16px; }
   .board--one:not(.board--details) .board-grid { grid-template-columns: repeat(auto-fit, 360px); justify-content: center; }
   .board > section > h2, .board > :is([data-clinic], [data-labs]) > p, .board figcaption { padding-inline: 0; }
+}
+@media (max-width: 374px) {
+  .result-eta { font-size: 13px; }
+  .result-eta b { font-size: 15px; }
 }
 @media (max-width: 345px) {
   [data-variant="2"] .sections button { font-size: 20px; }

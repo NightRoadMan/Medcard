@@ -419,13 +419,19 @@
   let level = depth();
   let waiting = null; // что сделать, когда браузер вернётся на нужный уровень
   const scroller = () => $('.screen-scroll');
+  // В галерее можно раскрыть несколько заказов. При возврате восстанавливаем их до прокрутки.
+  const totals = () => [...document.querySelectorAll(state.view === 'phone' ? '.stage .total' : '.board .total')];
+  const showTotal = (button, open) => {
+    button.setAttribute('aria-expanded', open);
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+  };
   // Деталька заказа открывается под номером его карточки в ленте
   const routeOf = (over) => (over.startsWith('order-') ? String(feed.findIndex(([, , , card]) => card.source && card.source.who && card.source.who.rec === over.slice(6)) + 1) : over);
   // changes — что ещё поменять в прототипе, pick — какую сдачу отметить на графике
   const openOver = (over, { pick, selector, changes = {} } = {}) => {
     // Из карточки ленты дальше идём к данным её владельца, даже если выбраны «Все»
     if (state.over && isCard(state.over) && !changes.patient) changes = { ...changes, patient: patientId() };
-    trail[level] = { top: scroller().scrollTop, page: scrollY, selector };
+    trail[level] = { top: scroller().scrollTop, page: scrollY, selector, expanded: totals().map((b) => b.getAttribute('aria-expanded') === 'true') };
     LABS.opened(pick);
     Object.assign(state, changes, { over: routeOf(over) });
     level += 1;
@@ -458,6 +464,8 @@
   const at = (who) => ({ view: 'phone', section: 'data', patient: who, count: Math.max(state.count, C.patients.findIndex((p) => p.id === who) + 1) });
 
   document.addEventListener('click', (e) => {
+    const total = e.target.closest('.total');
+    if (total) return showTotal(total, total.getAttribute('aria-expanded') !== 'true');
     const b = e.target.closest('[data-over]');
     if (!b) return;
     const { over, pick } = b.dataset, figure = b.closest('[data-who]');
@@ -505,6 +513,7 @@
     LABS.opened(); openHash(); draw();
     if (state.view === 'cards' && scrollY > $('.board').offsetTop) scrollTo(0, $('.board').offsetTop);
     if (place) {
+      totals().forEach((b, i) => { if (place.expanded[i]) showTotal(b, true); });
       scroller().scrollTop = place.top; scrollTo(0, place.page);
       const b = place.selector && $(`main ${place.selector}`);
       if (b) b.focus({ preventScroll: true });

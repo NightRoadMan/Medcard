@@ -28,9 +28,9 @@ import { preparationContent } from './shared/preparation.js';
   const historyOf = (key) => D.historyOf(key, who());
   const keysOf = () => D.keysOf(who());
   const current = () => app.route() || '';
-  const verdict = (row) => { const [tone, ic, text] = VERDICT[assess(row)]; return `<span class="test-status test-status--${tone}">${ic ? icon(ic) : ''}${row.manual && tone === 'none' ? 'Без нормы' : text}</span>`; };
-
-  const summaryHtml = (r) => { const [tone, ic, text] = summary(r); return `<span class="test-status test-status--${tone}">${ic ? icon(ic) : ''}${text}</span>`; };
+  const testStatus = ([tone, ic, text], manual) => `<span class="test-status test-status--${tone}">${ic ? icon(ic) : ''}${manual && tone === 'none' ? 'Без нормы' : text}</span>`;
+  const verdict = (row) => testStatus(VERDICT[assess(row)], row.manual);
+  const summaryHtml = (r) => testStatus(summary(r));
   const source = (r) => (r.manual ? 'Добавлено вручную' : r.upload ? `${r.lab}, ваш бланк` : r.lab);
   const inline = (r) => (r.manual ? source(r).replace('Д', 'д') : source(r));
   const findReport = (id) => D.reports.find((r) => r.id === id);
@@ -53,9 +53,19 @@ import { preparationContent } from './shared/preparation.js';
   const button = (label, a, kind = '') => `<button type="button" class="button button--large ${kind && `button--${kind}`}" ${a}><span class="button-label">${esc(label)}</span></button>`;
   const link = (ic, label, a) => `<button type="button" class="link" ${a}>${ic ? icon(ic) : ''}<span class="link-text">${esc(label)}${icon('chevron-20')}</span></button>`;
   const value = (row) => (typeof row.value === 'number' ? `<b>${num(row.value)}</b> <small>${esc(D.markers[row.key].unit)}</small>` : `<b class="value-text">${esc(row.value)}</b>`);
-  const markerRow = (row, note) => {
-    const m = D.markers[row.key];
-    return `<li><button type="button" class="marker" ${over(`marker-${row.key}`)}><span class="marker-name"><b>${esc(m.name)}</b><small>${note}</small></span><span class="marker-value"><span class="value">${value(row)}</span>${verdict(row)}</span>${icon('chevron-20', 'card-chevron')}</button></li>`;
+  const markerItem = (name, note, reading, action) => {
+    const label = `<span class="marker-name"><b>${esc(name)}</b>${note}</span>`;
+    if (!action) return `<li><div class="marker">${label}</div></li>`;
+    return `<li><button type="button" class="marker" ${action}>${label}<span class="marker-value">${reading}</span>${icon('chevron-20', 'card-chevron')}</button></li>`;
+  };
+  const markerValue = (row) => `<span class="value">${value(row)}</span>`;
+  const markerRow = (row, note) => markerItem(D.markers[row.key].name, `<small>${note}</small>`, markerValue(row) + verdict(row), over(`marker-${row.key}`));
+  const orderRow = (name, status, report) => {
+    const note = testStatus(status);
+    if (!report) return markerItem(name, note);
+    const { rows, id } = report;
+    if (rows.length > 1) return markerItem(name, note, `<span class="marker-count">${plural(rows.length, 'показатель', 'показателя', 'показателей')}</span>`, over(`report-${id}`));
+    return markerItem(name, note, markerValue(rows[0]), over(`marker-${rows[0].key}`, id));
   };
   const markerList = (rows) => `<ul class="markers">${rows.join('')}</ul>`;
 
@@ -729,7 +739,7 @@ import { preparationContent } from './shared/preparation.js';
   });
 
   window.LABS = {
-    connect: (host) => { app = host; }, valid, render, opened, top, toast, closeSheet,
+    connect: (host) => { app = host; }, valid, render, opened, top, toast, closeSheet, orderRow,
     openSheet: (name) => ACTS.sheet(name), hasMarkers: () => keysOf().length > 0,
     count: (id) => plural(D.keysOf(id).length, 'биомаркер', 'биомаркера', 'биомаркеров'),
   };

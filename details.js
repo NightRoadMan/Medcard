@@ -156,6 +156,7 @@
   });
 
   // ——— Заказ анализов ———
+  let priceId = 0;
   const labs = ({ state, who: order, clinic, date, eta }, person, extra) => {
     const def = states.LAB[state];
     const before = state === 'creating' || state === 'waiting';
@@ -189,19 +190,25 @@
     const returned = state === 'cancelled' && used ? `<p class="returned">${icon('coin-16')}${used} баллов вернулись на баланс</p>` : '';
     const summary = S.what ? what(S.what[0], S.what[1], returned) : '';
     const estimate = eta ? `<div class="what">${resultEta(state, eta)}<p class="what-note">Это ориентир: лаборатория может прислать их раньше или позже</p></div>` : '';
-    // Анализ из нескольких показателей открывает их список, из одного сразу ведёт в биомаркер
-    const goes = (r) => (!r ? SAMPLE : r.rows.length > 1 ? `data-over="report-${r.id}"` : `data-over="marker-${r.rows[0].key}" data-pick="${r.id}"`);
-    const test = ([name, sum], i) => {
-      const st = S.tests && i < count ? S.tests(i) : null;
-      const body = `<span><span class="test-name">${esc(name)}</span>${st ? `<span class="test-status test-status--${st[0]}">${st[1] ? icon(st[1]) : ''}${st[2]}</span>` : ''}<span class="test-price">${esc(sum)}</span></span>`;
-      return `<li>${st && result(i) ? `<button type="button" class="test-open" ${goes(done[i])}>${body}${icon('chevron-24', 'card-chevron')}</button>` : `<div class="test-open">${body}</div>`}</li>`;
+    const test = ([name], i) => {
+      const assessment = S.tests?.(i);
+      return assessment ? window.LABS.orderRow(name, assessment, i < ready && done[i]) : `<li class="test-name">${esc(name)}</li>`;
     };
-    const dotted = (name, sum, cls = '') => `<p class="total-row ${cls}"><span>${name}</span><i></i><b>${esc(sum)}</b></p>`;
-    const total = (name, sum) => `<p class="total"><span>${name}</span><b>${esc(sum)}</b></p>`;
     const composition = island([
-      `<div><h4>Состав заказа</h4><ul class="tests">${[...order.tests, ['Взятие крови из вены', order.draw]].map(test).join('')}</ul></div>`,
-      `<div class="totals">${used ? dotted('Стоимость', order.price) + dotted('Оплата баллами', `−${used} ₽`, 'total-row--points') + total('Оплачено', paid) : total('Итого', order.price)}${S.back ? dotted('Возвращено', S.back) : ''}</div>`,
-    ]);
+      `<h4>${S.tests ? 'Результаты' : 'Состав заказа'}</h4>`,
+      `<ul class="markers">${order.tests.map(test).join('')}</ul>`,
+    ], 'island--list');
+    const dotted = (name, sum, cls = '') => `<p class="total-row ${cls}"><span>${esc(name)}</span><i></i><b>${esc(sum)}</b></p>`;
+    const prices = `order-prices-${++priceId}`;
+    const total = island([
+      `<button type="button" class="total" aria-expanded="false" aria-controls="${prices}"><span>Итого</span><b>${esc(paid)}</b>${icon('chevron-20', 'card-chevron')}</button>`,
+      `<div class="totals" id="${prices}" hidden>
+        ${order.tests.map(([name, sum]) => dotted(name, sum)).join('')}
+        ${dotted('Взятие крови из вены', order.draw)}
+        ${used ? dotted('Оплата баллами', `−${C.rub(used)}`, 'total-row--points') : ''}
+        ${S.back ? dotted('Возвращено', S.back) : ''}
+      </div>`,
+    ], 'island--total');
     const passport = `<p class="passport">${icon('info-16')}Не забудьте взять с собой паспорт<img src="./assets/details/passport.webp" alt="" width="47" height="59"></p>`;
     const place = island([contacts(clinic, link({ hours: clinic.hours }), before ? passport : ''), map(clinic)], `island--links island--place${before ? ' island--passport' : ''}`);
     const made = shift(parse(date), 0, (order.sum % 540) + 20);
@@ -219,7 +226,10 @@
         ], S.again ? '' : 'island--links'),
         done.length && island([askAi(`order-${order.rec}`, done.length > 1)]),
         before && prep(def.prep && order.tests.map(([name]) => name)),
-        ...(before ? [place, composition] : [composition, results.length && forms(results), place]),
+        before && place,
+        composition, total,
+        !before && results.length && forms(results),
+        !before && place,
         about([['Пациент:', extra.person || person], ['Заказ:', `от ${say(made)}`], ['ID заказа:', number(made), true]]),
       ],
     };

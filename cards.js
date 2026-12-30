@@ -349,6 +349,30 @@
         cards: [hot, discountPrice, noDate, ...requestExtras, noMove, v.moderated, caption('Отменена модератором, услуга без врача', service.moderated)],
       },
     ];
+    const [[, statuses], [, labExtras], [, longNames]] = catalogue.labs;
+    const [lastDay, paidWithPoints, awarded, longList, noBreakdown, refundPending, refundedPoints] = labExtras;
+    catalogue.labGroups = [
+      {
+        id: 'status', title: 'Статусы',
+        note: 'Путь заказа от оплаты до результатов, затем отмены и возвраты',
+        cards: statuses,
+      },
+      {
+        id: 'deadlines', title: 'Сроки и возвраты',
+        note: 'Статус тот же, меняется строка о сроке или возврате',
+        cards: [lastDay, refundPending, noBreakdown],
+      },
+      {
+        id: 'points', title: 'Цена и баллы',
+        note: 'Как карточка показывает оплату баллами, начисление и возврат',
+        cards: [paidWithPoints, awarded, refundedPoints],
+      },
+      {
+        id: 'long-text', title: 'Длинные тексты',
+        note: 'Как карточка ведёт себя, когда названия, цена или адрес не помещаются',
+        cards: [longList, ...longNames],
+      },
+    ];
     return catalogue;
   };
 

@@ -367,8 +367,8 @@ body > .sheet-layer { position: fixed; border-radius: 0; }
 .state-picker button:focus-visible { outline-offset: -2px; }
 .board .details { border-radius: 32px; overflow: hidden; }
 .board figcaption { margin-bottom: 8px; font-size: 13px; line-height: 18px; color: var(--text-soft); }
-.board > [data-clinic] > h2 { margin-bottom: 4px; }
-.board > [data-clinic] > p { margin-bottom: 16px; font-size: 14px; line-height: 20px; color: var(--text-soft); }
+.board > :is([data-clinic], [data-labs]) > h2 { margin-bottom: 4px; }
+.board > :is([data-clinic], [data-labs]) > p { margin-bottom: 16px; font-size: 14px; line-height: 20px; color: var(--text-soft); }
 .board figcaption a { color: inherit; text-decoration: underline; text-decoration-color: #c4c5ca; text-underline-offset: 3px; }
 .board figcaption a:hover { color: var(--brand-text); text-decoration-color: currentColor; }
 
@@ -416,8 +416,8 @@ body > .sheet-layer { position: fixed; border-radius: 0; }
   .tab { flex-shrink: 1; }
   .board { padding: 0 0 48px; }
   .board > section > h2 { padding: 0 16px; }
-  .board > section:not([data-clinic]) > h2 { margin-bottom: 12px; }
-  .board > [data-clinic] > p { padding: 0 16px; }
+  .board > section:not([data-clinic], [data-labs]) > h2 { margin-bottom: 12px; }
+  .board > :is([data-clinic], [data-labs]) > p { padding: 0 16px; }
   .board > section + section { margin-top: 32px; }
   .board figcaption { padding: 0 16px; }
   .board-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 24px 16px; }
@@ -439,7 +439,7 @@ body > .sheet-layer { position: fixed; border-radius: 0; }
   .board { padding-inline: 16px; }
   .board .state-picker { margin-inline: -16px; }
   .board--one:not(.board--details) .board-grid { grid-template-columns: repeat(auto-fit, 360px); justify-content: center; }
-  .board > section > h2, .board > [data-clinic] > p, .board figcaption { padding-inline: 0; }
+  .board > section > h2, .board > :is([data-clinic], [data-labs]) > p, .board figcaption { padding-inline: 0; }
 }
 @media (max-width: 345px) {
   [data-variant="2"] .sections button { font-size: 20px; }

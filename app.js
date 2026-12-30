@@ -3,6 +3,7 @@
   const C = window.CONTENT;
   const feed = C.feed(window.CARDS);
   const sets = window.CARDS.sets(C);
+  const cardGroups = { visits: sets.clinic, labs: sets.labGroups };
   const $ = (s, root = document) => root.querySelector(s);
 
   const SCREENS = [['all', 'Все записи'], ['clinic', 'В клинику'], ['labs', 'Анализы'], ['online', 'Онлайн-консультации'], ['data', 'Медданные']];
@@ -50,11 +51,11 @@
 
   // Чипы состояний в «Карточках» и «Детальках». У карточек одно состояние бывает в двух группах: с врачом и без
   const cardNames = (id) => [...new Set(sets[id].flatMap(([, cards]) => cards.map(([name]) => name)))];
-  const clinicLinks = new Map();
-  for (const id of ['visits', 'requests']) {
+  const cardLinks = new Map();
+  for (const id of ['visits', 'requests', 'labs']) {
     const labels = cardNames(id);
     for (const [, cards] of sets[id]) {
-      for (const [name, card] of cards) clinicLinks.set(card, `#cards/${id}/${labels.indexOf(name) + 1}`);
+      for (const [name, card] of cards) cardLinks.set(card, `#cards/${id}/${labels.indexOf(name) + 1}`);
     }
   }
   const names = () => (state.view === 'cards' ? cardNames(state.cards) : DETAILS.sets[state.details].map(([name]) => name));
@@ -83,7 +84,7 @@
       state.over = over && isOverValid(over) ? over : null;
     }
     else {
-      if (view === 'cards') state.group = id === 'visits' && sets.clinic.some((g) => g.id === third) ? third : null;
+      if (view === 'cards') state.group = cardGroups[id]?.some((g) => g.id === third) ? third : null;
       state.shown[view] = names()[third - 1] ? third - 1 : null;
     }
   };
@@ -220,9 +221,11 @@
     rows().forEach((r, i) => { r.scrollLeft = moved[i] || 0; });
   };
 
-  const picker = () => {
+  const picker = (group) => {
     const chip = (name, i) => `<button type="button" data-shown="${i === null ? '' : i}" aria-pressed="${i === shown()}">${name}</button>`;
-    return `<div class="state-picker" role="group" aria-label="Состояние">${chip('Все', null)}${names().map(chip).join('')}</div>`;
+    const labels = names();
+    const chips = group ? group.cards.map(([name]) => chip(name, labels.indexOf(name))) : labels.map(chip);
+    return `<div class="state-picker" role="group" aria-label="Состояние">${chip('Все', null)}${chips.join('')}</div>`;
   };
 
   const drawDetails = () => {
@@ -236,22 +239,27 @@
       }</div></section>`;
   };
 
+  const drawCardGroups = (groups) => {
+    const chip = ({ id, title, chip: label = title }) => `<button type="button" data-group="${id}" aria-pressed="${id === (state.group || '')}">${label}</button>`;
+    const selected = groups.filter(({ id }) => !state.group || id === state.group);
+    const example = ([name, card]) => `<figure><figcaption><a href="${cardLinks.get(card)}" title="Показать только это состояние">${name}</a></figcaption>${render(card)}</figure>`;
+    const attribute = state.cards === 'visits' ? 'data-clinic' : 'data-labs';
+    $('.board').innerHTML = `<div class="state-picker group-picker" role="group" aria-label="Группа карточек">${chip({ id: '', title: 'Все' })}${groups.map(chip).join('')}</div>
+        ${selected.map(({ id, title, note, cards }) => `<section ${attribute}="${id}"><h2>${title}</h2><p>${note}</p><div class="board-grid">${cards.map(example).join('')}</div></section>`).join('')}`;
+  };
+
   const drawCards = () => {
-    if (shown() === null && state.cards === 'visits') {
-      const chip = ({ id, title, chip: label = title }) => `<button type="button" data-group="${id}" aria-pressed="${id === (state.group || '')}">${label}</button>`;
-      const groups = sets.clinic.filter(({ id }) => !state.group || id === state.group);
-      const example = ([name, card]) => `<figure><figcaption><a href="${clinicLinks.get(card)}" title="Показать только это состояние">${name}</a></figcaption>${render(card)}</figure>`;
-      $('.board').innerHTML = `<div class="state-picker group-picker" role="group" aria-label="Группа карточек">${chip({ id: '', title: 'Все' })}${sets.clinic.map(chip).join('')}</div>
-        ${groups.map(({ id, title, note, cards }) => `<section data-clinic="${id}"><h2>${title}</h2><p>${note}</p><div class="board-grid">${cards.map(example).join('')}</div></section>`).join('')}`;
-      return;
-    }
+    const groups = cardGroups[state.cards];
+    if (shown() === null && groups) return drawCardGroups(groups);
     const figure = ([name, card]) => `<figure><figcaption>${name}</figcaption>${render(card)}</figure>`;
     const section = (title, cards) => `<section><h2>${title}</h2><div class="board-grid">${cards.map(figure).join('')}</div></section>`;
     if (shown() === null) { $('.board').innerHTML = picker() + sets[state.cards].map(([title, cards]) => section(title, cards)).join(''); return; }
     const chosen = names()[shown()];
     const found = sets[state.cards].flatMap(([title, cards]) => cards.filter(([name]) => name === chosen).map(([, card]) => [title, card]));
     // Состояние уже названо на чипе. Если карточек две, подписываем, чем они отличаются
-    $('.board').innerHTML = picker() + section(chosen, found.length > 1 ? found : [[chosen, found[0][1]]]);
+    // В отдельных примерах анализов тоже не смешиваем статусы и частные случаи.
+    const group = state.cards === 'labs' && groups.find(({ cards }) => cards.some(([name]) => name === chosen));
+    $('.board').innerHTML = picker(group) + section(chosen, found.length > 1 ? found : [[chosen, found[0][1]]]);
   };
 
   const settingsTail = () => (state.view === 'phone' ? `${state.dates ? '/dates' : ''}${state.count > 1 ? `/m${state.count}` : ''}${state.count > 1 && state.patient && !(state.section === 'data' && state.patient === C.patients[0].id) ? `/${state.patient}` : ''}` : '');

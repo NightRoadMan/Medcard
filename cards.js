@@ -302,7 +302,7 @@
     const [[, doctors], [, services], [, visitExtras]] = catalogue.visits;
     const [[, applications], [, serviceApplications], [, requestExtras]] = catalogue.requests;
     const byState = (list) => Object.fromEntries(list.map((entry) => [entry[1].source.state, entry]));
-    const v = byState(doctors), service = byState(services), req = byState(applications);
+    const v = byState(doctors), service = byState(services);
     const [spent, uploaded, reviewed, noDate, noClinic, hot, discountPrice, confirmVisit, credited, needDoc, noMove] = visitExtras;
     const caption = (name, [, card]) => [name, card];
     const confirmed = [v.confirmed, v.visited];
@@ -317,13 +317,13 @@
       },
       {
         id: 'callback', title: 'Кнопка со звонком',
-        note: 'Мы проверяем итог звонка клиники и для заявок по кнопке, и для РТЗ в режиме чтения.',
+        note: 'Пациент оставил заявку, клиника перезванивает. Так же работает РТЗ в режиме чтения',
         cards: [...applications, ...confirmed, ...uncertain, ...outcomes],
       },
       {
         id: 'no-callback', title: 'Кнопка без звонка',
-        note: 'Без звонка или проверки его итога сразу нет подтверждения, в том числе при РТЗ в режиме чтения.',
-        cards: [req.sent, req.calling, req.processing, req.noAnswer, req.self, req.moved, ...uncertain, ...confirmed, ...outcomes],
+        note: 'Клиника не перезванивает, или мы не узнаём итог звонка. Подтверждения нет сразу',
+        cards: [...uncertain, ...outcomes],
       },
       {
         id: 'phone', title: 'Телефон',

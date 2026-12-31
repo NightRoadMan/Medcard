@@ -15,9 +15,10 @@
   const LABS = window.LABS;
   const VIEWS = { phone: SCREENS, cards: [['visits', 'Запись в клинику'], ...TYPES.slice(2)], details: TYPES };
 
-  // Адрес хранит вид, экран и вариант Медкарты: #phone/clinic+labs, #phone/data/2, #cards/telemed.
-  // Две и больше медкарт — хвост m: #phone/all/m3, #phone/data/2/m2.
+  // Адрес хранит вид и экран, например #phone/clinic+labs, #phone/data, #cards/telemed.
+  // Две и больше медкарт — хвост m: #phone/all/m3, #phone/data/m2.
   // Лента по датам — dates: #phone/all/dates. Выбранный пациент стоит последним: #phone/all/m3/misha.
+  // В старых ссылках #phone на третьем месте встречается 1 или 2. При чтении пропускаем это число.
   // Экран поверх раздела — четвёртая часть: #phone/all/1/2 (деталька второй карточки ленты), #phone/data/1/patient («О пациенте»),
   // #phone/data/1/labs и #phone/data/1/marker-tsh («Анализы»). «Карточки» и «Детальки»: #details/labs — все состояния, #details/labs/3 — только третье
   const readHash = () => {
@@ -31,7 +32,7 @@
     return { view: v, id, third, over, count: count ? Number(count[1]) : 1, dates: parts.includes('dates'), who: who || null };
   };
 
-  const state = { view: 'phone', variant: '1', count: 1, section: 'feed', cards: 'visits', group: null, filters: [], patient: null, details: 'visits', shown: { cards: null, details: null }, over: null, dates: false };
+  const state = { view: 'phone', count: 1, section: 'feed', cards: 'visits', group: null, filters: [], patient: null, details: 'visits', shown: { cards: null, details: null }, over: null, dates: false };
   const screenId = () => (state.section === 'data' ? 'data' : state.filters.join('+') || 'all');
   const option = () => (state.view === 'phone' ? screenId() : state[state.view]);
   const choose = (id) => {
@@ -90,7 +91,6 @@
     if (view === 'phone') {
       state.patient = who;
       setCount(count);
-      state.variant = third === '2' ? '2' : '1';
       state.dates = dates;
       state.over = over && isOverValid(over) ? over : null;
     }
@@ -103,8 +103,6 @@
   const drawControls = () => {
     document.body.dataset.view = state.view;
     document.querySelectorAll('.view-switch button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === state.view));
-    document.body.dataset.variant = state.variant;
-    $(`#variants input[value="${state.variant}"]`).checked = true;
     $(`#count input[value="${state.count}"]`).checked = true;
     $(`#grouping input[value="${state.dates ? 'dates' : 'groups'}"]`).checked = true;
     const box = $('#options');
@@ -294,7 +292,6 @@
   const settingsTail = () => (state.view === 'phone' ? `${state.dates ? '/dates' : ''}${state.count > 1 ? `/m${state.count}` : ''}${state.count > 1 && state.patient && !(state.section === 'data' && state.patient === C.patients[0].id) ? `/${state.patient}` : ''}` : '');
   const toTop = () => { $('.screen-scroll').scrollTop = 0; if (matchMedia('(max-width: 899px)').matches && state.view === 'phone') return; scrollTo(0, 0); };
   const draw = () => {
-    resetSwipe();
     drawControls();
     if (state.view === 'phone') drawOver();
     const board = $('.board');
@@ -310,7 +307,7 @@
       on.parentNode.scrollLeft = on.offsetLeft - (innerWidth - on.offsetWidth) / 2;
     }
     CARDS.fit(document.body);
-    const tail = state.view === 'phone' ? (state.over ? `/${state.variant}/${state.over}` : state.variant === '2' ? '/2' : '')
+    const tail = state.view === 'phone' ? (state.over ? `/1/${state.over}` : '')
       : state.view === 'cards' && state.group ? `/${state.group}`
       : shown() === null ? '' : `/${shown() + 1}`;
     const hash = `#${state.view}/${option()}${tail}${settingsTail()}`;
@@ -321,7 +318,6 @@
     const b = e.target.closest('button');
     if (b) { state.view = b.dataset.view; close(); draw(); toTop(); }
   });
-  $('#variants').addEventListener('change', (e) => { state.variant = e.target.value; close(); draw(); toTop(); });
   $('#count').addEventListener('change', (e) => { close(); setCount(Number(e.target.value)); draw(); toTop(); });
   $('#grouping').addEventListener('change', (e) => { close(); state.dates = e.target.value === 'dates'; draw(); toTop(); });
   $('#options').addEventListener('change', (e) => { close(); choose(e.target.value); draw(); toTop(); });
@@ -335,94 +331,6 @@
     const b = e.target.closest('button');
     if (b) switchSection(b.dataset.section);
   });
-
-  // Пока тянем, соседний раздел виден с начала. Состояние, адрес и прокрутку меняем только при переходе.
-  const screen = $('.screen'), scroll = $('.screen-scroll');
-  let swipe = null, suppressClick = false;
-  const resetSwipe = () => {
-    if (!swipe) return;
-    cancelAnimationFrame(swipe.frame);
-    swipe.next?.remove();
-    screen.style.removeProperty('--swipe-x');
-    screen.style.removeProperty('--swipe-progress');
-    screen.classList.remove('swiping', 'grabbing');
-    swipe = null;
-  };
-  const previewSection = () => {
-    const next = document.createElement('div');
-    next.className = 'swipe-next';
-    next.inert = true;
-    next.style.left = `${-swipe.dir * 100}%`;
-    next.style.top = `${Math.max(0, -screen.getBoundingClientRect().top)}px`;
-    next.innerHTML = '<div class="screen-head"><div class="patients"></div></div>' + (swipe.to === 'data'
-      ? '<div class="data"></div>'
-      : '<div class="filters"><div class="filters-row"></div></div><div class="feed"></div>');
-    const tabs = $('.sections');
-    $('.screen-head', next).style.paddingTop = `${tabs.offsetTop + tabs.offsetHeight}px`;
-    screen.classList.add('swiping');
-    screen.append(next);
-    drawSection(swipe.to, next);
-    if (swipe.to === 'data') {
-      const fab = $('.fab').cloneNode(true);
-      fab.hidden = false; next.append(fab);
-    } else CARDS.fit(next);
-    return next;
-  };
-  const moveSwipe = (distance) => {
-    screen.style.setProperty('--swipe-x', `${swipe.dir * distance}px`);
-    screen.style.setProperty('--swipe-progress', `${100 * distance / swipe.width}%`);
-  };
-  scroll.addEventListener('pointerdown', (e) => {
-    suppressClick = false;
-    if (state.view !== 'phone' || state.variant !== '2' || state.over || scroll.inert || swipe || !e.isPrimary || e.button !== 0) return;
-    // У чипов пациентов и фильтров своя горизонтальная прокрутка.
-    if (!e.target.closest('.feed, .data, .sections') || e.target.closest('.status-info, input, textarea, select, [contenteditable]')) return;
-    const fromFeed = state.section === 'feed';
-    swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, start: e.timeStamp, width: scroll.clientWidth,
-      to: fromFeed ? 'data' : 'feed', dir: fromFeed ? -1 : 1, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches };
-  });
-  scroll.addEventListener('dragstart', (e) => { if (swipe) e.preventDefault(); });
-  scroll.addEventListener('click', (e) => {
-    if (suppressClick && e.detail) { e.preventDefault(); e.stopPropagation(); suppressClick = false; }
-  }, true);
-  document.addEventListener('pointermove', (e) => {
-    if (!swipe || swipe.id !== e.pointerId) return;
-    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
-    if (!swipe.dragging) {
-      if (Math.hypot(dx, dy) < 10) return;
-      suppressClick = true;
-      if (Math.abs(dy) >= Math.abs(dx) || dx * swipe.dir < 0) { resetSwipe(); return; }
-      swipe.dragging = true;
-      scroll.setPointerCapture(e.pointerId);
-      screen.classList.add('grabbing');
-      if (!swipe.reduced) swipe.next = previewSection();
-    }
-    swipe.distance = Math.min(swipe.width, Math.max(0, dx * swipe.dir));
-    if (!swipe.reduced) moveSwipe(swipe.distance);
-  });
-  const endSwipe = (e) => {
-    if (!swipe || swipe.id !== e.pointerId) return;
-    if (!swipe.dragging) { resetSwipe(); return; }
-    const { distance, width, start, to } = swipe;
-    const fast = distance > 30 && distance / (e.timeStamp - start) > .5;
-    const commit = e.type === 'pointerup' && (distance > width * .3 || fast);
-    swipe.id = null;
-    screen.classList.remove('grabbing');
-    const finish = () => { if (commit) switchSection(to); else resetSwipe(); };
-    if (swipe.reduced) { finish(); return; }
-    const from = performance.now(), target = commit ? width : 0;
-    const settle = (now) => {
-      const t = Math.min(1, Math.max(0, now - from) / 200);
-      if (t >= 1) { finish(); return; }
-      moveSwipe(target + (distance - target) * (1 - t) ** 3);
-      swipe.frame = requestAnimationFrame(settle);
-    };
-    swipe.frame = requestAnimationFrame(settle);
-  };
-  document.addEventListener('pointerup', endSwipe);
-  document.addEventListener('pointercancel', endSwipe);
-  scroll.addEventListener('lostpointercapture', (e) => { if (e.target === scroll) endSwipe(e); });
-  addEventListener('blur', resetSwipe);
 
   $('.filters').addEventListener('click', (e) => {
     const b = e.target.closest('[data-filter]');

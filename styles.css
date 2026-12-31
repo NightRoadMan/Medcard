@@ -130,7 +130,7 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .status { min-width: 0; height: auto; min-height: 24px; padding-block: 4px; white-space: normal; }
 
 /* Montserrat 16 и 22 px в браузере садится на полпикселя выше, чем в Figma */
-.toolbar h2, .details h4, .prep b, .button-label, .button-points, .informer-coins, .screen-title, .feed h2, .search span, [data-variant="2"] .sections button { position: relative; top: .5px; }
+.toolbar h2, .details h4, .prep b, .button-label, .button-points, .informer-coins, .screen-title, .feed h2, .search span { position: relative; top: .5px; }
 
 /* ——— Экран приложения ——— */
 .segment { display: flex; border-radius: 16px; background: var(--canvas); }
@@ -155,26 +155,6 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .patient-name small { display: block; font-size: 11px; font-weight: 500; line-height: 12px; color: var(--text-soft); }
 [aria-pressed="true"] > .patient-name small { color: inherit; }
 .patient--add { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
-
-/* Вариант 2: разделы сами служат крупными заголовками */
-[data-variant="2"] .screen-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-[data-variant="2"] .sections { gap: 16px; border-radius: 0; background: none; }
-[data-variant="2"] .sections button { flex: none; height: 28px; border-radius: 0; font-size: 22px; font-weight: 700; line-height: 28px; white-space: nowrap; color: var(--text-light); background: none; box-shadow: none; }
-[data-variant="2"] .sections button[aria-pressed="true"] { color: var(--text); }
-
-/* Вариант 2: у лент чипов остаётся нативная прокрутка по обеим осям. */
-[data-variant="2"] .screen-scroll :is(.feed, .data, .sections) { touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; cursor: grab; }
-[data-variant="2"] .screen-scroll :where(.feed, .data) :is(.card-open, .tile) { cursor: grab; }
-[data-variant="2"] .screen.grabbing, [data-variant="2"] .screen.grabbing * { cursor: grabbing; }
-.screen.grabbing button:active { opacity: 1; }
-.swiping .sections button[aria-pressed="true"] { color: color-mix(in srgb, var(--text), var(--text-light) var(--swipe-progress)); }
-.swiping .sections button[aria-pressed="false"] { color: color-mix(in srgb, var(--text-light), var(--text) var(--swipe-progress)); }
-.swipe-next { position: absolute; display: flex; flex-direction: column; width: 100%; height: 100%; max-height: 100dvh; overflow: hidden; pointer-events: none; }
-.swipe-next > * { flex-shrink: 0; }
-.swipe-next .screen-head { position: static; }
-.swiping > .screen-scroll > :is(.screen-head, .filters, .feed, .data), .swiping > .fab, .swipe-next { transform: translateX(var(--swipe-x)); }
-/* Названия вкладок и строка состояния остаются на месте вместе с нижней навигацией. */
-.swiping .screen-head :is(.sections, .statusbar) { transform: translateX(calc(-1 * var(--swipe-x))); }
 
 .filters { overflow-x: auto; scrollbar-width: none; }
 .filters::-webkit-scrollbar { display: none; }
@@ -342,7 +322,7 @@ body { font-family: Montserrat, system-ui, sans-serif; font-feature-settings: "l
 .card:has(.card-open) button:not(.card-open) { position: relative; z-index: 1; }
 
 /* ——— Оболочка прототипа ——— */
-[data-view="phone"] .board, body:not([data-view="phone"]) .stage, body:not([data-view="phone"]) :is(#variants, #count, #grouping), [data-section="data"] #grouping { display: none; }
+[data-view="phone"] .board, body:not([data-view="phone"]) .stage, body:not([data-view="phone"]) :is(#count, #grouping), [data-section="data"] #grouping { display: none; }
 body > .sheet-layer { position: fixed; border-radius: 0; }
 .screen-scroll:has(> .details:not([hidden])) > :not(.details), .screen:has(.details:not([hidden])) .tabbar { display: none; }
 .panel h1 { font-size: 22px; font-weight: 700; line-height: 28px; }
@@ -409,7 +389,6 @@ body > .sheet-layer { position: fixed; border-radius: 0; }
   .details-head .statusbar { height: 8px; }
   .stage .details-head { position: sticky; top: 0; z-index: 2; }
   .screen-scroll { min-height: 100vh; min-height: 100dvh; }
-  .screen.swiping { overflow: clip; }
   .fab { position: fixed; bottom: calc(103px + env(safe-area-inset-bottom)); }
   .tabbar { position: fixed; padding-bottom: env(safe-area-inset-bottom); height: calc(103px + env(safe-area-inset-bottom)); }
   .tabbar nav { width: min(360px, 100% - 16px); }
@@ -440,8 +419,5 @@ body > .sheet-layer { position: fixed; border-radius: 0; }
   .board .state-picker { margin-inline: -16px; }
   .board--one:not(.board--details) .board-grid { grid-template-columns: repeat(auto-fit, 360px); justify-content: center; }
   .board > section > h2, .board > :is([data-clinic], [data-labs]) > p, .board figcaption { padding-inline: 0; }
-}
-@media (max-width: 345px) {
-  [data-variant="2"] .sections button { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .searching .icon { animation: none; } button { transition: none; } }
